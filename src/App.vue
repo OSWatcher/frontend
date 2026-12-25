@@ -18,6 +18,7 @@ import {
   NTabs,
   NTabPane,
   NCheckbox,
+  NAlert,
   type DataTableColumns
 } from 'naive-ui'
 import { SearchOutline } from '@vicons/ionicons5'
@@ -52,6 +53,7 @@ const isLoading = ref(false)
 const isStreaming = ref(false)
 const streamingResultCount = ref(0)
 const hasSearched = ref(false)
+const searchError = ref('')
 
 const router = useRouter()
 const route = useRoute()
@@ -68,6 +70,9 @@ const inspectorCommitHash = computed(() => {
 })
 
 const inspectorCommitName = ref<string>('')
+
+// The store is only filled by HomeView, so deep links carry the branch in the URL
+const branchQuery = computed(() => branchSelection.selectedBranchName || route.query.branch)
 
 // Fetch commit name when in inspector mode
 watch(
@@ -279,6 +284,7 @@ const performSearch = () => {
   // Reset state
   searchResults.value = []
   streamingResultCount.value = 0
+  searchError.value = ''
   isLoading.value = true
   isStreaming.value = true
   hasSearched.value = true
@@ -298,13 +304,14 @@ const performSearch = () => {
       endRef = inspectorCommitHash.value
     } else {
       // Global mode: search commit history
-      if (!branchSelection.selectedBranchHash) {
-        console.error('No branch selected for search')
+      const historyRef = branchSelection.selectedBranchHash || (route.params.diffeeHash as string)
+      if (!historyRef) {
+        searchError.value = 'No branch is selected. Select a branch on the home page first.'
         isLoading.value = false
         isStreaming.value = false
         return
       }
-      startRef = branchSelection.selectedBranchHash
+      startRef = historyRef
       direction = CommitHistoryDirection.Backward
       includeUpdates = true
     }
@@ -350,6 +357,7 @@ const performSearch = () => {
       error: (error) => {
         console.error('Search streaming error:', error)
         console.error('Error details:', JSON.stringify(error, null, 2))
+        searchError.value = 'The search stopped because of an error. Results may be missing.'
         isLoading.value = false
         isStreaming.value = false
       },
@@ -360,6 +368,7 @@ const performSearch = () => {
     })
   } catch (error) {
     console.error('Error starting search stream:', error)
+    searchError.value = 'The search could not start. Please try again.'
     isLoading.value = false
     isStreaming.value = false
   }
@@ -377,7 +386,7 @@ const handleRowClick = (row: SearchResult) => {
     router.push({
       path: `/inspect/${row.commit_hash}`,
       query: {
-        branch: branchSelection.selectedBranchName,
+        branch: branchQuery.value,
         directory: directory,
         highlight: filename
       }
@@ -390,7 +399,7 @@ const handleRowClick = (row: SearchResult) => {
       router.push({
         path: `/inspect/${row.commit_hash}`,
         query: {
-          branch: branchSelection.selectedBranchName,
+          branch: branchQuery.value,
           tab: 'registry',
           regHive: parsed.hiveName,
           regPath: parsed.parentPath,
@@ -402,7 +411,7 @@ const handleRowClick = (row: SearchResult) => {
       router.push({
         path: `/inspect/${row.commit_hash}`,
         query: {
-          branch: branchSelection.selectedBranchName,
+          branch: branchQuery.value,
           tab: 'registry'
         }
       })
@@ -412,7 +421,7 @@ const handleRowClick = (row: SearchResult) => {
     router.push({
       path: `/inspect/${row.commit_hash}`,
       query: {
-        branch: branchSelection.selectedBranchName,
+        branch: branchQuery.value,
         tab: 'pdb',
         pdbTab: 'symbols',
         symbolName: row.entity_path,
@@ -428,7 +437,7 @@ const handleRowClick = (row: SearchResult) => {
     router.push({
       path: `/inspect/${row.commit_hash}`,
       query: {
-        branch: branchSelection.selectedBranchName,
+        branch: branchQuery.value,
         tab: 'pdb',
         pdbTab: 'structs',
         structName: structName,
@@ -449,6 +458,7 @@ const clearSearch = () => {
   caseSensitive.value = false
   isStreaming.value = false
   streamingResultCount.value = 0
+  searchError.value = ''
   hasSearched.value = false
 }
 
@@ -581,6 +591,8 @@ onUnmounted(() => {
             <span>Streaming results... ({{ streamingResultCount }} found)</span>
           </div>
 
+          <NAlert v-if="searchError" type="error" title="Search failed">{{ searchError }}</NAlert>
+
           <!-- Results Tabs -->
           <NTabs
             v-if="searchResults.length > 0 || isLoading"
@@ -700,7 +712,12 @@ onUnmounted(() => {
 
           <div
             v-else-if="
-              hasSearched && searchTerm && !isLoading && !isStreaming && searchResults.length === 0
+              hasSearched &&
+              !searchError &&
+              searchTerm &&
+              !isLoading &&
+              !isStreaming &&
+              searchResults.length === 0
             "
             class="empty-search"
           >
