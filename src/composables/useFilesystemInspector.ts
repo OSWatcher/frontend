@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onScopeDispose } from 'vue'
 import gqlClient from '@/graphql-client'
 import {
   GET_FS_ROOT,
@@ -242,6 +242,7 @@ export function useFilesystemInspector(
         if (!targetTreeHash) {
           throw new Error(`Directory ${dirPath} not found`)
         }
+        if (request !== latestRequest) return
         const entries = await fetchEntriesForSingleMode(targetTreeHash)
         if (request !== latestRequest) return
         rawEntries.value = entries
@@ -332,6 +333,9 @@ export function useFilesystemInspector(
     },
     { immediate: true }
   )
+
+  // Leaving the inspector stops paging too
+  onScopeDispose(() => latestRequest++, true)
 
   return {
     currentPath,

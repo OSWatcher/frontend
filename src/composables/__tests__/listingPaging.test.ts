@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { effectScope } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import { useFilesystemInspector } from '@/composables/useFilesystemInspector'
 import { useRegistryInspector } from '@/composables/useRegistryInspector'
@@ -20,6 +21,7 @@ const API_MAX = 5000
 const commit = { hash: 'commit', name: 'commit' }
 let listings: string[]
 let onListing: (hash: string) => void
+let onTraverse: () => Promise<void> | void
 
 // Pages like the API: at most 5000 edges, and hasNextPage is false when `first` is missing
 function page(first?: number, after?: string | null) {
@@ -39,7 +41,7 @@ function page(first?: number, after?: string | null) {
 
 beforeEach(() => {
   listings = []
-  onListing = () => {}
+  onListing = onTraverse = () => {}
   query.mockImplementation(async ({ query, variables }: Operation) => {
     const { path, where, first, treesAfter, keysAfter } = variables
     switch (query.definitions[0].name.value) {
@@ -48,6 +50,7 @@ beforeEach(() => {
           data: { commits: [{ filesystemConnection: { edges: [{ node: { hash: '/' } }] } }] }
         }
       case 'TraversePath':
+        await onTraverse()
         return { data: { traversePath: path } }
       case 'HasWinReg':
         return { data: { blobs: [{ has_winreg: { hash: 'key' } }] } }
@@ -95,5 +98,23 @@ describe('directory or key with more entries than one API page', () => {
     await flushPromises()
     expect(listings.filter((hash) => hash === '/WinSxS')).toHaveLength(1)
     expect(fs.currentPath.value).toBe('/')
+  })
+
+  it('does not list a directory that was left while its path was resolved', async () => {
+    const fs = useFilesystemInspector('single', 'unified', commit)
+    await flushPromises()
+    onTraverse = () => fs.navigateToDirectory('/')
+    await fs.navigateToDirectory('/WinSxS')
+    expect(listings).not.toContain('/WinSxS')
+  })
+
+  it('stops paging when the inspector is closed', async () => {
+    const scope = effectScope()
+    onListing = () => scope.stop()
+    scope.run(() =>
+      useFilesystemInspector('single', 'unified', commit, undefined, undefined, '/WinSxS')
+    )
+    await flushPromises()
+    expect(listings).toEqual(['/WinSxS'])
   })
 })

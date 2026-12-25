@@ -5,7 +5,7 @@
  * Handles both single mode (viewing one commit) and comparison mode (diffing two commits).
  */
 
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onScopeDispose } from 'vue'
 import gqlClient from '@/graphql-client'
 import { DIFF_NODES, LIST_ENTRIES_FOR_KEY, LISTING_PAGE_SIZE, TRAVERSE_PATH } from '@/queries'
 import type { InspectorMode, InspectorLayout, CommitContext } from '@/types/inspector'
@@ -364,6 +364,9 @@ export function useRegistryInspector(
     },
     { immediate: true }
   )
+
+  // Leaving the inspector stops paging too
+  onScopeDispose(() => latestRequest++, true)
 
   return {
     currentPath,
