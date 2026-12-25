@@ -110,6 +110,10 @@ export function usePDBInspector(
   let symbolsFilterDebounceTimer: ReturnType<typeof setTimeout> | null = null
   let structsFilterDebounceTimer: ReturnType<typeof setTimeout> | null = null
 
+  // Only the latest request may update each list; older responses are dropped
+  let latestSymbolsRequest = 0
+  let latestStructsRequest = 0
+
   // Target search state (for search navigation)
   const isSearchingForTargetSymbol = ref(false)
   const targetSymbolNotFound = ref(false)
@@ -247,6 +251,12 @@ export function usePDBInspector(
     structsEndCursor.value = null
     hasMoreSymbols.value = true
     hasMoreStructs.value = true
+    latestSymbolsRequest++
+    latestStructsRequest++
+    isSearchingForTargetSymbol.value = false
+    targetSymbolNotFound.value = false
+    isSearchingForTargetStruct.value = false
+    targetStructNotFound.value = false
   }
 
   async function selectComparisonBlobs(
@@ -267,6 +277,7 @@ export function usePDBInspector(
     blobNotInDiffee.value = false
 
     await fetchSymbols()
+    if (selectedBlob.value?.blobPath !== baseBlob.blobPath) return
     if (activeSubTab.value === 'structs') {
       await fetchStructs()
     }
@@ -295,6 +306,7 @@ export function usePDBInspector(
 
     // Fetch initial data
     await fetchSymbols()
+    if (selectedBlob.value?.blobPath !== blob.blobPath) return
 
     // If navigating from search with a target symbol, fetch it if not already loaded
     if (mode === 'single' && targetSymbolName) {
@@ -332,6 +344,7 @@ export function usePDBInspector(
       return
     }
 
+    const request = ++latestSymbolsRequest
     isLoading.value = true
     error.value = null
 
@@ -349,6 +362,7 @@ export function usePDBInspector(
           after: null
         }
       })
+      if (request !== latestSymbolsRequest) return
 
       const connection = response.data?.blobs?.[0]?.has_symbolConnection
       if (connection) {
@@ -358,10 +372,11 @@ export function usePDBInspector(
         hasMoreSymbols.value = connection.pageInfo?.hasNextPage || false
       }
     } catch (err) {
+      if (request !== latestSymbolsRequest) return
       error.value = err instanceof Error ? err : new Error(String(err))
       console.error('Error fetching symbols:', err)
     } finally {
-      isLoading.value = false
+      if (request === latestSymbolsRequest) isLoading.value = false
     }
   }
 
@@ -375,6 +390,7 @@ export function usePDBInspector(
       return
     }
 
+    const request = ++latestSymbolsRequest
     isLoading.value = true
     error.value = null
 
@@ -400,14 +416,16 @@ export function usePDBInspector(
           options
         }
       })
+      if (request !== latestSymbolsRequest) return
 
       rawSymbols.value = response.data?.diffNodesAt?.items || []
       totalSymbols.value = response.data?.diffNodesAt?.total_count || 0
     } catch (err) {
+      if (request !== latestSymbolsRequest) return
       error.value = err instanceof Error ? err : new Error(String(err))
       console.error('Error fetching symbol diff:', err)
     } finally {
-      isLoading.value = false
+      if (request === latestSymbolsRequest) isLoading.value = false
     }
   }
 
@@ -421,6 +439,7 @@ export function usePDBInspector(
     }
 
     isLoadingMoreSymbols.value = true
+    const request = latestSymbolsRequest
 
     try {
       const response = await gqlClient.query({
@@ -431,6 +450,7 @@ export function usePDBInspector(
           after: symbolsEndCursor.value
         }
       })
+      if (request !== latestSymbolsRequest) return
 
       const connection = response.data?.blobs?.[0]?.has_symbolConnection
       if (connection) {
@@ -487,6 +507,7 @@ export function usePDBInspector(
       return
     }
 
+    const request = ++latestStructsRequest
     isLoading.value = true
     error.value = null
 
@@ -504,6 +525,7 @@ export function usePDBInspector(
           after: null
         }
       })
+      if (request !== latestStructsRequest) return
 
       const connection = response.data?.blobs?.[0]?.has_structConnection
       if (connection) {
@@ -513,10 +535,11 @@ export function usePDBInspector(
         hasMoreStructs.value = connection.pageInfo?.hasNextPage || false
       }
     } catch (err) {
+      if (request !== latestStructsRequest) return
       error.value = err instanceof Error ? err : new Error(String(err))
       console.error('Error fetching structs:', err)
     } finally {
-      isLoading.value = false
+      if (request === latestStructsRequest) isLoading.value = false
     }
   }
 
@@ -530,6 +553,7 @@ export function usePDBInspector(
       return
     }
 
+    const request = ++latestStructsRequest
     isLoading.value = true
     error.value = null
 
@@ -552,14 +576,16 @@ export function usePDBInspector(
           options: Object.keys(options).length > 0 ? options : undefined
         }
       })
+      if (request !== latestStructsRequest) return
 
       rawStructs.value = response.data?.diffNodesAt?.items || []
       totalStructs.value = response.data?.diffNodesAt?.total_count || 0
     } catch (err) {
+      if (request !== latestStructsRequest) return
       error.value = err instanceof Error ? err : new Error(String(err))
       console.error('Error fetching struct diff:', err)
     } finally {
-      isLoading.value = false
+      if (request === latestStructsRequest) isLoading.value = false
     }
   }
 
@@ -573,6 +599,7 @@ export function usePDBInspector(
     }
 
     isLoadingMoreStructs.value = true
+    const request = latestStructsRequest
 
     try {
       const response = await gqlClient.query({
@@ -583,6 +610,7 @@ export function usePDBInspector(
           after: structsEndCursor.value
         }
       })
+      if (request !== latestStructsRequest) return
 
       const connection = response.data?.blobs?.[0]?.has_structConnection
       if (connection) {
@@ -702,16 +730,18 @@ export function usePDBInspector(
 
       // Determine cache key: hash for single mode, name for comparison mode
       const cacheKey = mode === 'single' && structHash ? structHash : structName
+      // Selecting another binary replaces the Map, so late fields must go to this one
+      const cache = structFieldsCache.value
 
       // Fetch field-level data if not already cached
-      if (!structFieldsCache.value.has(cacheKey)) {
+      if (!cache.has(cacheKey)) {
         if (mode === 'comparison') {
           const fieldDiff = await fetchStructFieldDiff(structName)
-          structFieldsCache.value.set(cacheKey, fieldDiff)
+          cache.set(cacheKey, fieldDiff)
         } else if (structHash) {
           // Single mode: fetch fields by hash
           const fields = await fetchStructFields(structHash)
-          structFieldsCache.value.set(cacheKey, fields)
+          cache.set(cacheKey, fields)
         }
       }
     }
@@ -728,6 +758,7 @@ export function usePDBInspector(
     const existing = rawSymbols.value.find((s: any) => s.name === symbolName)
     if (existing) return
 
+    const request = latestSymbolsRequest
     isSearchingForTargetSymbol.value = true
     targetSymbolNotFound.value = false
 
@@ -739,6 +770,7 @@ export function usePDBInspector(
           symbolName: symbolName
         }
       })
+      if (request !== latestSymbolsRequest) return
 
       const edges = response.data?.blobs?.[0]?.has_symbolConnection?.edges || []
       if (edges.length > 0) {
@@ -750,10 +782,11 @@ export function usePDBInspector(
         targetSymbolNotFound.value = true
       }
     } catch (err) {
+      if (request !== latestSymbolsRequest) return
       console.error('Error fetching symbol by name:', err)
       targetSymbolNotFound.value = true
     } finally {
-      isSearchingForTargetSymbol.value = false
+      if (request === latestSymbolsRequest) isSearchingForTargetSymbol.value = false
     }
   }
 
@@ -764,6 +797,7 @@ export function usePDBInspector(
     const existing = rawStructs.value.find((s: any) => s.name === structName)
     if (existing) return
 
+    const request = latestStructsRequest
     isSearchingForTargetStruct.value = true
     targetStructNotFound.value = false
 
@@ -775,6 +809,7 @@ export function usePDBInspector(
           structName: structName
         }
       })
+      if (request !== latestStructsRequest) return
 
       const edges = response.data?.blobs?.[0]?.has_structConnection?.edges || []
       if (edges.length > 0) {
@@ -786,10 +821,11 @@ export function usePDBInspector(
         targetStructNotFound.value = true
       }
     } catch (err) {
+      if (request !== latestStructsRequest) return
       console.error('Error fetching struct by name:', err)
       targetStructNotFound.value = true
     } finally {
-      isSearchingForTargetStruct.value = false
+      if (request === latestStructsRequest) isSearchingForTargetStruct.value = false
     }
   }
 
