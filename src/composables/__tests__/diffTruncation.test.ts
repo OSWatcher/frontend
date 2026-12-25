@@ -42,13 +42,13 @@ query.mockImplementation(async ({ query, variables }: Operation) => {
 
 describe('diff of a directory or key with more than 1000 changes', () => {
   it('lists every filesystem change', async () => {
-    const { entries } = useFilesystemInspector('comparison', 'unified', undefined, base, diffee)
+    const { entries } = useFilesystemInspector('comparison', undefined, base, diffee)
     await flushPromises()
     expect(entries.value).toHaveLength(TOTAL)
   })
 
   it('lists every registry change', async () => {
-    const { entries } = useRegistryInspector('comparison', 'unified', undefined, base, diffee)
+    const { entries } = useRegistryInspector('comparison', undefined, base, diffee)
     await flushPromises()
     expect(entries.value).toHaveLength(TOTAL)
   })

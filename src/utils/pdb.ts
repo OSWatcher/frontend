@@ -197,15 +197,6 @@ export function formatDataType(dataType: ParsedDataType): string {
 }
 
 /**
- * Check if data type is a struct or union (for future linking feature)
- * @param dataType - Parsed data type structure
- * @returns True if type is struct or union
- */
-export function isStructType(dataType: ParsedDataType): boolean {
-  return dataType.type === 'struct' || dataType.type === 'union'
-}
-
-/**
  * Raw edge shape from has_structConnection
  */
 export interface StructConnectionEdge {
@@ -465,26 +456,4 @@ export function sortByOffset<T extends { offset: number }>(items: T[]): T[] {
  */
 export function sortSymbols<T extends SymbolEntry>(entries: T[]): T[] {
   return [...entries].sort((a, b) => a.name.localeCompare(b.name))
-}
-
-// ============================================
-// Status Helpers
-// ============================================
-
-/**
- * Map DiffStatus to Naive UI tag type for visual styling
- * @param status - DiffStatus from GraphQL
- * @returns Naive UI tag type (success, warning, error, default)
- */
-export function getStatusTagType(status: DiffStatus): 'success' | 'warning' | 'error' | 'default' {
-  switch (status) {
-    case DiffStatus.New:
-      return 'success' // Green
-    case DiffStatus.Mod:
-      return 'warning' // Yellow
-    case DiffStatus.Del:
-      return 'error' // Red
-    default:
-      return 'default' // Gray
-  }
 }

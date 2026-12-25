@@ -7,7 +7,7 @@
 import type { DiffStatus } from '@/types/inspector'
 
 // Types for export data
-export interface ExportedDiffEntry {
+interface ExportedDiffEntry {
   path: string
   name: string
   type: string
@@ -15,7 +15,7 @@ export interface ExportedDiffEntry {
   [key: string]: any // Allow additional fields based on component type
 }
 
-export interface DiffExportMetadata {
+interface DiffExportMetadata {
   exportedAt: string
   baseCommit: { name: string; hash: string }
   diffeeCommit: { name: string; hash: string }

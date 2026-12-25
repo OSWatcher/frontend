@@ -11,7 +11,7 @@ import type { DiffStatus } from '@/graphql-types'
  * Registry Entry Type
  * Represents either a registry key (tree) or value (blob)
  */
-export type RegistryEntryType = 'key' | 'value'
+type RegistryEntryType = 'key' | 'value'
 
 /**
  * Registry Hive Information

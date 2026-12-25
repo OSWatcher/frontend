@@ -60,7 +60,7 @@ export function parseRegistryDiffEntries(
 /**
  * Join registry path segments (uses forward slash like filesystem)
  */
-export function joinRegistryPath(base: string, segment: string): string {
+function joinRegistryPath(base: string, segment: string): string {
   const trimmedBase = base.endsWith('/') ? base.slice(0, -1) : base
   const trimmedSegment = segment.startsWith('/') ? segment.slice(1) : segment
   return `${trimmedBase}/${trimmedSegment}`
@@ -69,17 +69,8 @@ export function joinRegistryPath(base: string, segment: string): string {
 /**
  * Split registry path into segments
  */
-export function splitRegistryPath(path: string): string[] {
+function splitRegistryPath(path: string): string[] {
   return path.split('/').filter((segment) => segment !== '')
-}
-
-/**
- * Get parent path for registry
- */
-export function getParentRegistryPath(path: string): string {
-  const segments = splitRegistryPath(path)
-  if (segments.length <= 1) return '/'
-  return '/' + segments.slice(0, -1).join('/')
 }
 
 /**
@@ -103,25 +94,6 @@ export function generateRegistryBreadcrumbs(
   })
 
   return breadcrumbs
-}
-
-/**
- * Get status tag type for NaiveUI
- * Maps backend DiffStatus (NEW, MOD, DEL) to NaiveUI tag types
- */
-export function getRegistryStatusTagType(
-  status: DiffStatus
-): 'success' | 'warning' | 'error' | 'default' {
-  switch (status) {
-    case DiffStatus.New:
-      return 'success'
-    case DiffStatus.Mod:
-      return 'warning'
-    case DiffStatus.Del:
-      return 'error'
-    default:
-      return 'default'
-  }
 }
 
 /**
@@ -190,7 +162,7 @@ export function parseRegistryEntityPath(entityPath: string): {
 /**
  * Normalize hive names for comparison (handles /SOFTWARE, SOFTWARE/, etc.)
  */
-export function normalizeHiveName(hiveName: string): string {
+function normalizeHiveName(hiveName: string): string {
   return hiveName.replace(/^\/+|\/+$/g, '').toUpperCase()
 }
 

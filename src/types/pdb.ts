@@ -50,7 +50,7 @@ export interface StructFieldEntry {
 /**
  * Field diff status (extends DiffStatus with UNCHANGED)
  */
-export type FieldDiffStatus = 'NEW' | 'MOD' | 'DEL' | 'UNCHANGED'
+type FieldDiffStatus = 'NEW' | 'MOD' | 'DEL' | 'UNCHANGED'
 
 /**
  * Represents a struct field in comparison/diff mode

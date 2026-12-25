@@ -68,28 +68,21 @@ beforeEach(() => {
 
 describe('directory or key with more entries than one API page', () => {
   it('lists every folder once', async () => {
-    const { entries } = useFilesystemInspector(
-      'single',
-      'unified',
-      commit,
-      undefined,
-      undefined,
-      '/WinSxS'
-    )
+    const { entries } = useFilesystemInspector('single', commit, undefined, undefined, '/WinSxS')
     await flushPromises()
     expect(new Set(entries.value.map((e) => e.name)).size).toBe(TOTAL)
     expect(entries.value).toHaveLength(TOTAL)
   })
 
   it('lists every registry key once', async () => {
-    const { entries } = useRegistryInspector('single', 'unified', commit)
+    const { entries } = useRegistryInspector('single', commit)
     await flushPromises()
     expect(new Set(entries.value.map((e) => e.name)).size).toBe(TOTAL)
     expect(entries.value).toHaveLength(TOTAL)
   })
 
   it('stops paging when the user opens another directory', async () => {
-    const fs = useFilesystemInspector('single', 'unified', commit)
+    const fs = useFilesystemInspector('single', commit)
     await flushPromises()
     onListing = (hash) => {
       if (hash === '/WinSxS') fs.navigateToDirectory('/')
@@ -101,7 +94,7 @@ describe('directory or key with more entries than one API page', () => {
   })
 
   it('does not list a directory that was left while its path was resolved', async () => {
-    const fs = useFilesystemInspector('single', 'unified', commit)
+    const fs = useFilesystemInspector('single', commit)
     await flushPromises()
     onTraverse = () => fs.navigateToDirectory('/')
     await fs.navigateToDirectory('/WinSxS')
@@ -111,9 +104,7 @@ describe('directory or key with more entries than one API page', () => {
   it('stops paging when the inspector is closed', async () => {
     const scope = effectScope()
     onListing = () => scope.stop()
-    scope.run(() =>
-      useFilesystemInspector('single', 'unified', commit, undefined, undefined, '/WinSxS')
-    )
+    scope.run(() => useFilesystemInspector('single', commit, undefined, undefined, '/WinSxS'))
     await flushPromises()
     expect(listings).toEqual(['/WinSxS'])
   })

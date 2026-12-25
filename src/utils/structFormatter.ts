@@ -6,7 +6,7 @@
 
 import type { StructFieldEntry, StructFieldDiffEntry } from '@/types/pdb'
 
-export interface StructFieldHistoryTarget {
+interface StructFieldHistoryTarget {
   lineNumber: number
   fieldName: string
   fieldPath: string
@@ -133,41 +133,6 @@ export function generateStructRenderModel(
   }
 
   return buildStructRenderModel(structName, structSize, renderableFields)
-}
-
-/**
- * Generate C struct definition from field entries for single mode display
- *
- * Converts struct field metadata into a formatted C typedef declaration suitable
- * for displaying in Monaco Editor (single mode, not diff). Simpler than the diff
- * version as it doesn't need version-specific handling.
- *
- * @param structName - Name of the struct (e.g., "_EPROCESS" or "EPROCESS")
- *                     Leading underscore is handled automatically to avoid double underscores
- * @param structSize - Total size of the struct in bytes (must be non-negative)
- * @param fields - Array of struct field entries, sorted by offset
- * @returns Formatted C struct definition as a multi-line string
- *
- * @example
- * ```typescript
- * const fields = [
- *   { name: 'pid', offset: 0, dataType: 'unsigned long' }
- * ]
- * const code = generateStructTextSingle('_EPROCESS', 16, fields)
- * // Returns:
- * // typedef struct _EPROCESS {
- * //     /* 0x0000 *\/ unsigned long pid;
- * // } EPROCESS; /* size: 0x10 *\/
- * ```
- *
- * @throws {Error} If structSize is negative
- */
-export function generateStructTextSingle(
-  structName: string,
-  structSize: number,
-  fields: StructFieldEntry[]
-): string {
-  return generateStructRenderModelSingle(structName, structSize, fields).code
 }
 
 export function generateStructRenderModelSingle(

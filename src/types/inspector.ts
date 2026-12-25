@@ -6,8 +6,7 @@
  * single mode (exploring one commit) and comparison mode (diffing two commits).
  *
  * Design Philosophy:
- * - Type-safe interfaces for all inspector modes and layouts
- * - Discriminated unions for clear mode handling
+ * - Type-safe interfaces for all inspector modes
  * - Pure, composable type definitions
  * - LLM-readable documentation for automatic learning
  *
@@ -23,20 +22,9 @@ import { TreeNodeType } from '@/types'
  * or comparing two commits.
  *
  * - 'single': View one commit's data (filesystem, registry, PDB)
- * - 'comparison': Compare two commits side-by-side or unified
+ * - 'comparison': Compare two commits
  */
 export type InspectorMode = 'single' | 'comparison'
-
-/**
- * Inspector Layout
- *
- * Determines how comparison data is displayed.
- * Only applicable when mode is 'comparison'.
- *
- * - 'unified': Show diff in a single table with status indicators
- * - 'side-by-side': Show two tables side-by-side for direct comparison
- */
-export type InspectorLayout = 'unified' | 'side-by-side'
 
 /**
  * Commit Context
@@ -105,38 +93,6 @@ export interface FilesystemDiffEntry extends FilesystemEntry {
 }
 
 /**
- * Inspector Configuration
- *
- * Complete configuration for an inspector instance.
- * Uses discriminated union pattern for type-safe mode handling.
- *
- * Single Mode Example:
- * {
- *   mode: 'single',
- *   commit: { hash: 'abc123', name: 'Ubuntu 24.04' }
- * }
- *
- * Comparison Mode Example:
- * {
- *   mode: 'comparison',
- *   layout: 'unified',
- *   baseCommit: { hash: 'abc123', name: 'Ubuntu 22.04' },
- *   diffeeCommit: { hash: 'def456', name: 'Ubuntu 24.04' }
- * }
- */
-export type InspectorConfig =
-  | {
-      mode: 'single'
-      commit: CommitContext
-    }
-  | {
-      mode: 'comparison'
-      layout: InspectorLayout
-      baseCommit: CommitContext
-      diffeeCommit: CommitContext
-    }
-
-/**
  * Breadcrumb Item
  *
  * Represents a single segment in the breadcrumb navigation.
@@ -149,34 +105,4 @@ export interface BreadcrumbItem {
   label: string
   path?: string
   icon?: string
-}
-
-/**
- * Inspector Tab
- *
- * Represents a tab in the inspector (Filesystem, Registry, PDB).
- *
- * @property key - Unique identifier (e.g., 'filesystem')
- * @property label - Display text (e.g., 'Filesystem')
- * @property icon - Icon name (e.g., 'folder')
- * @property component - Vue component to render for this tab
- */
-export interface InspectorTab {
-  key: string
-  label: string
-  icon: string
-  component: any // Component type
-}
-
-/**
- * Navigation State
- *
- * Tracks the current navigation context within an inspector.
- *
- * @property currentPath - Current path being viewed (e.g., "/etc/systemd")
- * @property activeTab - Currently active tab key (e.g., 'filesystem')
- */
-export interface NavigationState {
-  currentPath: string
-  activeTab: string
 }

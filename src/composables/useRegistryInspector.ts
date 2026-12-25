@@ -8,7 +8,7 @@
 import { ref, computed, watch, onScopeDispose } from 'vue'
 import gqlClient from '@/graphql-client'
 import { DIFF_NODES, LIST_ENTRIES_FOR_KEY, LISTING_PAGE_SIZE, TRAVERSE_PATH } from '@/queries'
-import type { InspectorMode, InspectorLayout, CommitContext } from '@/types/inspector'
+import type { InspectorMode, CommitContext } from '@/types/inspector'
 import type { RegistryEntry, RegistryDiffEntry, RegistryHive } from '@/types/registry'
 import { DiffStatus, type ListEntriesForKeyQuery } from '@/graphql-types'
 import type { ApolloQueryResult } from '@apollo/client/core'
@@ -23,7 +23,6 @@ import { GetSystemHives } from '@/windows/registry'
 
 export function useRegistryInspector(
   mode: InspectorMode,
-  layout: InspectorLayout,
   commit?: CommitContext,
   baseCommit?: CommitContext,
   diffeeCommit?: CommitContext,

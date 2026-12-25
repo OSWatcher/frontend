@@ -9,7 +9,6 @@ import {
 } from '@/queries'
 import type {
   InspectorMode,
-  InspectorLayout,
   CommitContext,
   FilesystemEntry,
   FilesystemDiffEntry
@@ -43,7 +42,6 @@ type RawFilesystemDiffEntry = {
 
 export function useFilesystemInspector(
   mode: InspectorMode,
-  layout: InspectorLayout,
   commit?: CommitContext,
   baseCommit?: CommitContext,
   diffeeCommit?: CommitContext,
