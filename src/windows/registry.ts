@@ -62,11 +62,12 @@ export async function GetSystemHives(os_hash: string): Promise<WinRegHive[]> {
   // fetch winreg hash for each hive
   await Promise.all(
     CopyOfSystemHives.map(async (hive) => {
+      if (!hive.blob_hash) return
       const response = await gqlClient.query({
         query: HAS_WINREG,
         variables: { where: { hash: hive.blob_hash } }
       })
-      hive.winreg_hash = response.data.blobs[0].has_winreg.hash
+      hive.winreg_hash = response.data.blobs[0]?.has_winreg?.hash ?? null
     })
   )
   return CopyOfSystemHives

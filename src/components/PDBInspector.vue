@@ -91,6 +91,16 @@ const {
   props.targetBlobPath
 )
 
+async function toggleStruct(structName: string, structHash?: string) {
+  try {
+    await toggleStructExpansion(structName, structHash)
+  } catch {
+    // Collapse so the next click retries
+    expandedStructNames.value.delete(structName)
+    alert(`Could not load the fields of ${structName}. Please try again.`)
+  }
+}
+
 // ============================================
 // Git Log
 // ============================================
@@ -452,7 +462,7 @@ const structColumnsSingle = computed<DataTableColumns<any>>(() => [
           'div',
           {
             class: 'struct-name-row',
-            onClick: () => toggleStructExpansion(row.key, row.struct?.hash)
+            onClick: () => toggleStruct(row.key, row.struct?.hash)
           },
           [h('span', { class: 'expand-icon' }, row.isExpanded ? '▼ ' : '▶ '), h('span', row.name)]
         )
@@ -499,7 +509,7 @@ const structColumnsComparison = computed<DataTableColumns<any>>(() => [
         'div',
         {
           class: 'struct-name-row',
-          onClick: () => toggleStructExpansion(row.key)
+          onClick: () => toggleStruct(row.key)
         },
         [h('span', { class: 'expand-icon' }, row.isExpanded ? '▼ ' : '▶ '), h('span', row.name)]
       )
@@ -555,6 +565,11 @@ const structColumns = computed(() => {
       <p class="loading-text">Loading available symbols...</p>
     </div>
 
+    <!-- Error State -->
+    <NAlert v-else-if="error" type="error" title="Error Loading Debug Info">
+      {{ error.message }}
+    </NAlert>
+
     <!-- No PDB Data -->
     <NAlert v-else-if="allBlobsUnchanged" type="info" title="No Symbol Changes">
       All binaries with symbols are identical between the two commits. No differences to display.
@@ -562,11 +577,6 @@ const structColumns = computed(() => {
 
     <NAlert v-else-if="!hasPDBData" type="warning" title="No Debug Info">
       This commit does not contain any symbol or struct data.
-    </NAlert>
-
-    <!-- Error State -->
-    <NAlert v-else-if="error" type="error" title="Error Loading Debug Info">
-      {{ error.message }}
     </NAlert>
 
     <!-- Main Content -->

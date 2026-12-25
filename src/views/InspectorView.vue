@@ -23,7 +23,7 @@
 
 import { ref, computed, onMounted, watch, provide } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { NSpin, NAlert, NTabs, NTabPane } from 'naive-ui'
+import { NSpin, NAlert, NButton, NTabs, NTabPane } from 'naive-ui'
 import InspectorHeader from '@/components/InspectorHeader.vue'
 import FilesystemInspector from '@/components/FilesystemInspector.vue'
 import RegistryInspector from '@/components/RegistryInspector.vue'
@@ -98,6 +98,7 @@ const hasPDB = ref<boolean>(false)
  * Loading state for capabilities check
  */
 const isLoadingCapabilities = ref<boolean>(false)
+const capabilitiesFailed = ref<boolean>(false)
 
 /**
  * Bumped on every route change, so late responses for a previous route are dropped
@@ -284,6 +285,7 @@ async function fetchCommitInfo(commitHash: string): Promise<CommitContext> {
 async function checkCapabilities(commitHash: string) {
   const request = latestRequest
   isLoadingCapabilities.value = true
+  capabilitiesFailed.value = false
   try {
     const capabilitiesResponse = await gqlClient.query<GetCommitCapabilitiesQuery>({
       query: GetCommitCapabilitiesDocument,
@@ -299,9 +301,15 @@ async function checkCapabilities(commitHash: string) {
     // Capabilities check failure doesn't block the UI - just hide optional tabs
     hasRegistry.value = false
     hasPDB.value = false
+    capabilitiesFailed.value = true
   } finally {
     if (request === latestRequest) isLoadingCapabilities.value = false
   }
+}
+
+function retryCapabilities() {
+  const commit = singleCommit.value || baseCommit.value
+  if (commit) checkCapabilities(commit.hash)
 }
 
 /**
@@ -532,6 +540,10 @@ onMounted(() => {
             <div v-if="isLoadingCapabilities" class="capabilities-loading">
               <NSpin size="small" />
               <span>Checking for additional tabs...</span>
+            </div>
+            <div v-else-if="capabilitiesFailed" class="capabilities-loading">
+              <span>Could not check for Registry and Symbols tabs.</span>
+              <NButton size="tiny" @click="retryCapabilities">Retry</NButton>
             </div>
           </template>
           <!-- Filesystem Tab -->

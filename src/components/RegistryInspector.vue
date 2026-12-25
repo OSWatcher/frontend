@@ -490,6 +490,14 @@ function getRowProps(row: RegistryEntry | RegistryDiffEntry) {
       <p class="loading-text">Loading registry hives...</p>
     </div>
 
+    <!-- Hives Failed To Load -->
+    <NAlert
+      v-else-if="error && availableHives.length === 0"
+      type="error"
+      title="Error Loading Registry"
+      >{{ error.message }}</NAlert
+    >
+
     <!-- No Hives Available -->
     <NAlert
       v-else-if="availableHives.length === 0 && !isLoadingHives"
