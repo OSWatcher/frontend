@@ -180,12 +180,12 @@ async function exportFullDiff() {
         name: item.path.split('/').pop() || '',
         type: item.type === 'WinRegKey' ? 'key' : 'value',
         status: item.status,
-        valueType: item.new_props?.type || item.old_props?.type,
-        value: item.new_props?.value || item.old_props?.value,
-        baseValue: item.old_props?.value,
-        diffeeValue: item.new_props?.value,
-        baseValueType: item.old_props?.type,
-        diffeeValueType: item.new_props?.type
+        valueType: item.new_props?.properties?.type ?? item.old_props?.properties?.type,
+        value: item.new_props?.properties?.value ?? item.old_props?.properties?.value,
+        baseValue: item.old_props?.properties?.value,
+        diffeeValue: item.new_props?.properties?.value,
+        baseValueType: item.old_props?.properties?.type,
+        diffeeValueType: item.new_props?.properties?.type
       }))
     }
 
