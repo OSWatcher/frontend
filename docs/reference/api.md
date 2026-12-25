@@ -496,7 +496,6 @@ enum NodeType {
   Symbol
   Struct
   StructField
-  DataType
 }
 ```
 
