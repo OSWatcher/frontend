@@ -99,6 +99,11 @@ const hasPDB = ref<boolean>(false)
  */
 const isLoadingCapabilities = ref<boolean>(false)
 
+/**
+ * Bumped on every route change, so late responses for a previous route are dropped
+ */
+let latestRequest = 0
+
 // ===================================================================
 // GIT LOG
 // ===================================================================
@@ -277,22 +282,25 @@ async function fetchCommitInfo(commitHash: string): Promise<CommitContext> {
  * without blocking the main UI.
  */
 async function checkCapabilities(commitHash: string) {
+  const request = latestRequest
   isLoadingCapabilities.value = true
   try {
     const capabilitiesResponse = await gqlClient.query<GetCommitCapabilitiesQuery>({
       query: GetCommitCapabilitiesDocument,
       variables: { commitHash }
     })
+    if (request !== latestRequest) return
     const labels = capabilitiesResponse.data.getCommitExtractedDataLabels || []
     hasRegistry.value = labels.includes('WinRegKey') || labels.includes('WinRegValue')
     hasPDB.value = labels.includes('Symbol') || labels.includes('Struct')
   } catch (err) {
+    if (request !== latestRequest) return
     console.warn('Error checking commit capabilities:', err)
     // Capabilities check failure doesn't block the UI - just hide optional tabs
     hasRegistry.value = false
     hasPDB.value = false
   } finally {
-    isLoadingCapabilities.value = false
+    if (request === latestRequest) isLoadingCapabilities.value = false
   }
 }
 
@@ -304,6 +312,7 @@ async function checkCapabilities(commitHash: string) {
  * Shows UI immediately after commit details are loaded, then loads capabilities asynchronously.
  */
 async function initializeInspector() {
+  const request = ++latestRequest
   isLoading.value = true
   error.value = null
 
@@ -323,7 +332,10 @@ async function initializeInspector() {
         throw new Error('Commit hash is required for single mode')
       }
 
-      singleCommit.value = await fetchCommitInfo(commitHash)
+      const commit = await fetchCommitInfo(commitHash)
+      if (request !== latestRequest) return
+
+      singleCommit.value = commit
       baseCommit.value = undefined
       diffeeCommit.value = undefined
     } else {
@@ -340,6 +352,7 @@ async function initializeInspector() {
         fetchCommitInfo(baseHash),
         fetchCommitInfo(diffeeHash)
       ])
+      if (request !== latestRequest) return
 
       baseCommit.value = base
       diffeeCommit.value = diffee
@@ -351,6 +364,7 @@ async function initializeInspector() {
 
     // Reset capabilities state
     hasRegistry.value = false
+    hasPDB.value = false
 
     // Check capabilities asynchronously (doesn't block UI)
     const commitToCheck = singleCommit.value || baseCommit.value
