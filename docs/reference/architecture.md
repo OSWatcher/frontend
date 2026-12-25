@@ -11,7 +11,7 @@ This document provides a complete technical reference for the OSWatcher Frontend
 ├── docs/reference/          # Reference documentation
 ├── src/                     # Application source code
 ├── public/                  # Static assets
-├── CLAUDE.md               # AI assistant instructions
+├── AGENTS.md               # Coding agent instructions
 ├── README.md               # Project overview
 ├── package.json            # Dependencies and scripts
 ├── vite.config.ts          # Vite build configuration
@@ -280,7 +280,7 @@ The diff system operates on any two hashable nodes:
 
 #### Implementation Details
 
-The diff algorithm is implemented as a Neo4j stored procedure (`example.diffTreesRecursive`) with the following architecture:
+The diff algorithm is implemented as a Neo4j stored procedure (`oswatcher.diffTreesRecursive`) with the following architecture:
 
 **HashMap-Based Comparison:**
 - For each node, all outgoing relationships are collected into a HashMap

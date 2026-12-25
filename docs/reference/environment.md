@@ -36,9 +36,9 @@ if (!apiUri) {
 
 ## Environment File Setup
 
-### Standalone vs. OSWatcher Deploy
+### Backend Stack
 
-This frontend does not run standalone against a self-hosted backend. It is meant to be pointed at an `oswatcher` stack (the Docker Compose orchestration that provides the GraphQL API, Neo4j, and MinIO). When both repos are checked out as siblings, `.env` is conventionally a symlink to `../oswatcher/.env`.
+This frontend needs a running OSWatcher API. The [oswatcher](https://github.com/OSWatcher/oswatcher) Docker Compose stack provides it, along with Neo4j and MinIO.
 
 ### Development Environment
 
