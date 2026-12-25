@@ -199,8 +199,7 @@ export enum NodeType {
   WinRegKey = 'WinRegKey',
   Symbol = 'Symbol',
   Struct = 'Struct',
-  StructField = 'StructField',
-  DataType = 'DataType'
+  StructField = 'StructField'
 }
 ```
 

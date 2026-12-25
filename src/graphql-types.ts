@@ -1106,286 +1106,6 @@ export type CommitsConnection = {
   totalCount: Scalars['Int']['output']
 }
 
-export type DataType = Hashable & {
-  __typename?: 'DataType'
-  array_counter?: Maybe<Scalars['Int']['output']>
-  bit_length?: Maybe<Scalars['Int']['output']>
-  bit_position?: Maybe<Scalars['Int']['output']>
-  has_data_type?: Maybe<DataType>
-  has_data_typeAggregate?: Maybe<DataTypeDataTypeHas_Data_TypeAggregationSelection>
-  has_data_typeConnection: DataTypeHas_Data_TypeConnection
-  hash: Scalars['String']['output']
-  name?: Maybe<Scalars['String']['output']>
-  type: Scalars['String']['output']
-}
-
-export type DataTypeHas_Data_TypeArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<DataTypeOptions>
-  where?: InputMaybe<DataTypeWhere>
-}
-
-export type DataTypeHas_Data_TypeAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<DataTypeWhere>
-}
-
-export type DataTypeHas_Data_TypeConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<DataTypeHas_Data_TypeConnectionSort>>
-  where?: InputMaybe<DataTypeHas_Data_TypeConnectionWhere>
-}
-
-export type DataTypeAggregateSelection = {
-  __typename?: 'DataTypeAggregateSelection'
-  array_counter: IntAggregateSelection
-  bit_length: IntAggregateSelection
-  bit_position: IntAggregateSelection
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-  name: StringAggregateSelection
-  type: StringAggregateSelection
-}
-
-export type DataTypeDataTypeHas_Data_TypeAggregationSelection = {
-  __typename?: 'DataTypeDataTypeHas_data_typeAggregationSelection'
-  count: Scalars['Int']['output']
-  node?: Maybe<DataTypeDataTypeHas_Data_TypeNodeAggregateSelection>
-}
-
-export type DataTypeDataTypeHas_Data_TypeNodeAggregateSelection = {
-  __typename?: 'DataTypeDataTypeHas_data_typeNodeAggregateSelection'
-  array_counter: IntAggregateSelection
-  bit_length: IntAggregateSelection
-  bit_position: IntAggregateSelection
-  hash: StringAggregateSelection
-  name: StringAggregateSelection
-  type: StringAggregateSelection
-}
-
-export type DataTypeEdge = {
-  __typename?: 'DataTypeEdge'
-  cursor: Scalars['String']['output']
-  node: DataType
-}
-
-export type DataTypeHas_Data_TypeAggregateInput = {
-  AND?: InputMaybe<Array<DataTypeHas_Data_TypeAggregateInput>>
-  NOT?: InputMaybe<DataTypeHas_Data_TypeAggregateInput>
-  OR?: InputMaybe<Array<DataTypeHas_Data_TypeAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  node?: InputMaybe<DataTypeHas_Data_TypeNodeAggregationWhereInput>
-}
-
-export type DataTypeHas_Data_TypeConnection = {
-  __typename?: 'DataTypeHas_data_typeConnection'
-  edges: Array<DataTypeHas_Data_TypeRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type DataTypeHas_Data_TypeConnectionSort = {
-  node?: InputMaybe<DataTypeSort>
-}
-
-export type DataTypeHas_Data_TypeConnectionWhere = {
-  AND?: InputMaybe<Array<DataTypeHas_Data_TypeConnectionWhere>>
-  NOT?: InputMaybe<DataTypeHas_Data_TypeConnectionWhere>
-  OR?: InputMaybe<Array<DataTypeHas_Data_TypeConnectionWhere>>
-  node?: InputMaybe<DataTypeWhere>
-}
-
-export type DataTypeHas_Data_TypeNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<DataTypeHas_Data_TypeNodeAggregationWhereInput>>
-  NOT?: InputMaybe<DataTypeHas_Data_TypeNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<DataTypeHas_Data_TypeNodeAggregationWhereInput>>
-  array_counter_AVERAGE_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  array_counter_AVERAGE_GT?: InputMaybe<Scalars['Float']['input']>
-  array_counter_AVERAGE_GTE?: InputMaybe<Scalars['Float']['input']>
-  array_counter_AVERAGE_LT?: InputMaybe<Scalars['Float']['input']>
-  array_counter_AVERAGE_LTE?: InputMaybe<Scalars['Float']['input']>
-  array_counter_MAX_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MAX_GT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MAX_GTE?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MAX_LT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MAX_LTE?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MIN_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MIN_GT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MIN_GTE?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MIN_LT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_MIN_LTE?: InputMaybe<Scalars['Int']['input']>
-  array_counter_SUM_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  array_counter_SUM_GT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_SUM_GTE?: InputMaybe<Scalars['Int']['input']>
-  array_counter_SUM_LT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length_AVERAGE_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  bit_length_AVERAGE_GT?: InputMaybe<Scalars['Float']['input']>
-  bit_length_AVERAGE_GTE?: InputMaybe<Scalars['Float']['input']>
-  bit_length_AVERAGE_LT?: InputMaybe<Scalars['Float']['input']>
-  bit_length_AVERAGE_LTE?: InputMaybe<Scalars['Float']['input']>
-  bit_length_MAX_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MAX_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MAX_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MAX_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MAX_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MIN_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MIN_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MIN_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MIN_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_MIN_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length_SUM_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  bit_length_SUM_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_SUM_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length_SUM_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position_AVERAGE_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  bit_position_AVERAGE_GT?: InputMaybe<Scalars['Float']['input']>
-  bit_position_AVERAGE_GTE?: InputMaybe<Scalars['Float']['input']>
-  bit_position_AVERAGE_LT?: InputMaybe<Scalars['Float']['input']>
-  bit_position_AVERAGE_LTE?: InputMaybe<Scalars['Float']['input']>
-  bit_position_MAX_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MAX_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MAX_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MAX_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MAX_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MIN_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MIN_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MIN_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MIN_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_MIN_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position_SUM_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  bit_position_SUM_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_SUM_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position_SUM_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  name_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  type_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  type_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type DataTypeHas_Data_TypeRelationship = {
-  __typename?: 'DataTypeHas_data_typeRelationship'
-  cursor: Scalars['String']['output']
-  node: DataType
-}
-
-export type DataTypeOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more DataTypeSort objects to sort DataTypes by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<DataTypeSort>>
-}
-
-/** Fields to sort DataTypes by. The order in which sorts are applied is not guaranteed when specifying many fields in one DataTypeSort object. */
-export type DataTypeSort = {
-  array_counter?: InputMaybe<SortDirection>
-  bit_length?: InputMaybe<SortDirection>
-  bit_position?: InputMaybe<SortDirection>
-  hash?: InputMaybe<SortDirection>
-  name?: InputMaybe<SortDirection>
-  type?: InputMaybe<SortDirection>
-}
-
-export type DataTypeWhere = {
-  AND?: InputMaybe<Array<DataTypeWhere>>
-  NOT?: InputMaybe<DataTypeWhere>
-  OR?: InputMaybe<Array<DataTypeWhere>>
-  array_counter?: InputMaybe<Scalars['Int']['input']>
-  array_counter_GT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_GTE?: InputMaybe<Scalars['Int']['input']>
-  array_counter_IN?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>
-  array_counter_LT?: InputMaybe<Scalars['Int']['input']>
-  array_counter_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length?: InputMaybe<Scalars['Int']['input']>
-  bit_length_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_length_IN?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>
-  bit_length_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_length_LTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position?: InputMaybe<Scalars['Int']['input']>
-  bit_position_GT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_GTE?: InputMaybe<Scalars['Int']['input']>
-  bit_position_IN?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>
-  bit_position_LT?: InputMaybe<Scalars['Int']['input']>
-  bit_position_LTE?: InputMaybe<Scalars['Int']['input']>
-  has_data_type?: InputMaybe<DataTypeWhere>
-  has_data_typeAggregate?: InputMaybe<DataTypeHas_Data_TypeAggregateInput>
-  has_data_typeConnection?: InputMaybe<DataTypeHas_Data_TypeConnectionWhere>
-  has_data_typeConnection_NOT?: InputMaybe<DataTypeHas_Data_TypeConnectionWhere>
-  has_data_type_NOT?: InputMaybe<DataTypeWhere>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  name?: InputMaybe<Scalars['String']['input']>
-  name_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  name_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  name_IN?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>
-  name_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  type?: InputMaybe<Scalars['String']['input']>
-  type_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  type_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  type_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  type_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-}
-
-export type DataTypesConnection = {
-  __typename?: 'DataTypesConnection'
-  edges: Array<DataTypeEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
 export type DateTimeAggregateSelection = {
   __typename?: 'DateTimeAggregateSelection'
   max?: Maybe<Scalars['DateTime']['output']>
@@ -1570,7 +1290,6 @@ export type HashableEdge = {
 export enum HashableImplementation {
   Blob = 'Blob',
   Commit = 'Commit',
-  DataType = 'DataType',
   Struct = 'Struct',
   StructField = 'StructField',
   Symbol = 'Symbol',
@@ -1626,7 +1345,6 @@ export type IntAggregateSelection = {
 
 export enum NodeType {
   Blob = 'Blob',
-  DataType = 'DataType',
   Struct = 'Struct',
   StructField = 'StructField',
   Symbol = 'Symbol',
@@ -1654,9 +1372,6 @@ export type Query = {
   commits: Array<Commit>
   commitsAggregate: CommitAggregateSelection
   commitsConnection: CommitsConnection
-  dataTypes: Array<DataType>
-  dataTypesAggregate: DataTypeAggregateSelection
-  dataTypesConnection: DataTypesConnection
   diffNodesAt: DiffNodesAtResult
   fetchCommitHistory: Array<Commit>
   getBlobsWithSymbols: Array<BlobWithSymbols>
@@ -1729,22 +1444,6 @@ export type QueryCommitsConnectionArgs = {
   first?: InputMaybe<Scalars['Int']['input']>
   sort?: InputMaybe<Array<InputMaybe<CommitSort>>>
   where?: InputMaybe<CommitWhere>
-}
-
-export type QueryDataTypesArgs = {
-  options?: InputMaybe<DataTypeOptions>
-  where?: InputMaybe<DataTypeWhere>
-}
-
-export type QueryDataTypesAggregateArgs = {
-  where?: InputMaybe<DataTypeWhere>
-}
-
-export type QueryDataTypesConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<DataTypeSort>>>
-  where?: InputMaybe<DataTypeWhere>
 }
 
 export type QueryDiffNodesAtArgs = {
@@ -3491,24 +3190,6 @@ export type FetchStructFieldsQuery = {
   }>
 }
 
-export type SearchFsQueryVariables = Exact<{
-  input: SearchInput
-}>
-
-export type SearchFsQuery = {
-  __typename?: 'Query'
-  search: Array<{
-    __typename?: 'SearchResult'
-    type: EntityType
-    commit_name: string
-    commit_hash: string
-    blob_path: string
-    blob_hash: string
-    entity_path?: string | null
-    node_hash: string
-  }>
-}
-
 export type SearchFsStreamSubscriptionVariables = Exact<{
   input: SearchInput
 }>
@@ -3604,35 +3285,6 @@ export type GetBlobsWithSymbolsQuery = {
     blob_hash: string
     blob_path: string
   }>
-}
-
-export type GitLogQueryVariables = Exact<{
-  path: Scalars['String']['input']
-  context: EntityType
-  commitRange: CommitRange
-  options?: InputMaybe<GitLogOptions>
-}>
-
-export type GitLogQuery = {
-  __typename?: 'Query'
-  gitLog: {
-    __typename?: 'GitLogResult'
-    total_count: number
-    has_more: boolean
-    entries: Array<{
-      __typename?: 'GitLogEntry'
-      base_commit?: { __typename?: 'Commit'; hash: string; name: string; date: any } | null
-      diffee_commit: { __typename?: 'Commit'; hash: string; name: string; date: any }
-      diff: {
-        __typename?: 'DiffItem'
-        path: string
-        status: DiffStatus
-        type: NodeType
-        old_props?: { __typename?: 'HashableNodeProps'; hash: string; properties: any } | null
-        new_props?: { __typename?: 'HashableNodeProps'; hash: string; properties: any } | null
-      }
-    }>
-  }
 }
 
 export type GitLogStreamSubscriptionVariables = Exact<{
@@ -4672,79 +4324,6 @@ export type FetchStructFieldsQueryCompositionFunctionResult = VueApolloComposabl
   FetchStructFieldsQuery,
   FetchStructFieldsQueryVariables
 >
-export const SearchFsDocument = gql`
-  query SearchFs($input: SearchInput!) {
-    search(input: $input) {
-      type
-      commit_name
-      commit_hash
-      blob_path
-      blob_hash
-      entity_path
-      node_hash
-    }
-  }
-`
-
-/**
- * __useSearchFsQuery__
- *
- * To run a query within a Vue component, call `useSearchFsQuery` and pass it any options that fit your needs.
- * When your component renders, `useSearchFsQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useSearchFsQuery({
- *   input: // value for 'input'
- * });
- */
-export function useSearchFsQuery(
-  variables:
-    | SearchFsQueryVariables
-    | VueCompositionApi.Ref<SearchFsQueryVariables>
-    | ReactiveFunction<SearchFsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<SearchFsQuery, SearchFsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<SearchFsQuery, SearchFsQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<SearchFsQuery, SearchFsQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<SearchFsQuery, SearchFsQueryVariables>(
-    SearchFsDocument,
-    variables,
-    options
-  )
-}
-export function useSearchFsLazyQuery(
-  variables?:
-    | SearchFsQueryVariables
-    | VueCompositionApi.Ref<SearchFsQueryVariables>
-    | ReactiveFunction<SearchFsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<SearchFsQuery, SearchFsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<SearchFsQuery, SearchFsQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<SearchFsQuery, SearchFsQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<SearchFsQuery, SearchFsQueryVariables>(
-    SearchFsDocument,
-    variables,
-    options
-  )
-}
-export type SearchFsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  SearchFsQuery,
-  SearchFsQueryVariables
->
 export const SearchFsStreamDocument = gql`
   subscription SearchFsStream($input: SearchInput!) {
     searchStream(input: $input) {
@@ -5150,99 +4729,6 @@ export function useGetBlobsWithSymbolsLazyQuery(
 export type GetBlobsWithSymbolsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
   GetBlobsWithSymbolsQuery,
   GetBlobsWithSymbolsQueryVariables
->
-export const GitLogDocument = gql`
-  query GitLog(
-    $path: String!
-    $context: EntityType!
-    $commitRange: CommitRange!
-    $options: GitLogOptions
-  ) {
-    gitLog(path: $path, context: $context, commit_range: $commitRange, options: $options) {
-      total_count
-      has_more
-      entries {
-        base_commit {
-          hash
-          name
-          date
-        }
-        diffee_commit {
-          hash
-          name
-          date
-        }
-        diff {
-          path
-          status
-          type
-          old_props {
-            hash
-            properties
-          }
-          new_props {
-            hash
-            properties
-          }
-        }
-      }
-    }
-  }
-`
-
-/**
- * __useGitLogQuery__
- *
- * To run a query within a Vue component, call `useGitLogQuery` and pass it any options that fit your needs.
- * When your component renders, `useGitLogQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGitLogQuery({
- *   path: // value for 'path'
- *   context: // value for 'context'
- *   commitRange: // value for 'commitRange'
- *   options: // value for 'options'
- * });
- */
-export function useGitLogQuery(
-  variables:
-    | GitLogQueryVariables
-    | VueCompositionApi.Ref<GitLogQueryVariables>
-    | ReactiveFunction<GitLogQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<GitLogQuery, GitLogQueryVariables>
-    | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GitLogQuery, GitLogQueryVariables>>
-    | ReactiveFunction<VueApolloComposable.UseQueryOptions<GitLogQuery, GitLogQueryVariables>> = {}
-) {
-  return VueApolloComposable.useQuery<GitLogQuery, GitLogQueryVariables>(
-    GitLogDocument,
-    variables,
-    options
-  )
-}
-export function useGitLogLazyQuery(
-  variables?:
-    | GitLogQueryVariables
-    | VueCompositionApi.Ref<GitLogQueryVariables>
-    | ReactiveFunction<GitLogQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<GitLogQuery, GitLogQueryVariables>
-    | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GitLogQuery, GitLogQueryVariables>>
-    | ReactiveFunction<VueApolloComposable.UseQueryOptions<GitLogQuery, GitLogQueryVariables>> = {}
-) {
-  return VueApolloComposable.useLazyQuery<GitLogQuery, GitLogQueryVariables>(
-    GitLogDocument,
-    variables,
-    options
-  )
-}
-export type GitLogQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  GitLogQuery,
-  GitLogQueryVariables
 >
 export const GitLogStreamDocument = gql`
   subscription GitLogStream(

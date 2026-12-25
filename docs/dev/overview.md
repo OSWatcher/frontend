@@ -117,7 +117,7 @@ WinRegKey → child_keys (subkeys)
 **Hashable Interface**: All content nodes (Tree, Blob, WinRegKey, etc.) implement `Hashable { hash: String! }`
 
 **Enums**:
-- `NodeType`: Blob, Tree, WinRegValue, WinRegKey, Symbol, Struct, StructField, DataType
+- `NodeType`: Blob, Tree, WinRegValue, WinRegKey, Symbol, Struct, StructField
 - `DiffStatus`: NEW, MOD, DEL
 
 **Neo4j GraphQL Connection Pattern**: All relationship queries return:
