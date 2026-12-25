@@ -99,4 +99,4 @@ Example: `/inspect/<hash>?branch=windows&tab=pdb&pdbTab=structs&blobPath=/Window
 - The API returns diff statuses `NEW`/`MOD`/`DEL`; filesystem rows use `NEW`/`MODIFIED`/`DELETED`
   (`src/utils/filesystem.ts`).
 
-`docs/reference/architecture.md` and `docs/dev/` still describe removed files and views. Trust `src/`.
+`docs/reference/architecture.md` and `docs/dev/` are partly outdated. Trust `src/`.

@@ -313,8 +313,8 @@ Retrieves a specific struct by name (used for search result navigation).
 
 ### Search Operations
 
-#### `SEARCH_FS`
-Performs search across commits (non-streaming).
+#### `SEARCH_FS_STREAM` (Subscription)
+Performs search across commits with streaming results.
 
 **Parameters:**
 - `input: SearchInput!` - Search input object
@@ -336,10 +336,10 @@ enum EntityType {
 }
 ```
 
-**Returns:**
+**Returns (streamed):**
 ```typescript
 {
-  search: Array<{
+  searchStream: {
     type: EntityType      // Type of result (Filesystem, Registry, Symbol, Struct)
     commit_name: string   // Name of the commit containing the result
     commit_hash: string   // Hash of the commit
@@ -347,27 +347,6 @@ enum EntityType {
     blob_hash: string     // Hash of the blob
     entity_path: string   // Path within the entity (e.g., symbol name)
     node_hash: string     // Hash of the matched node
-  }>
-}
-```
-
-#### `SEARCH_FS_STREAM` (Subscription)
-Performs search across commits with streaming results.
-
-**Parameters:**
-- `input: SearchInput!` - Same as SEARCH_FS
-
-**Returns (streamed):**
-```typescript
-{
-  searchStream: {
-    type: EntityType
-    commit_name: string
-    commit_hash: string
-    blob_path: string
-    blob_hash: string
-    entity_path: string
-    node_hash: string
   }
 }
 ```
@@ -438,7 +417,7 @@ type Blob implements Hashable {
   hash: String!
   has_winreg: WinRegKey
   has_symbol: [Symbol!]!
-  has_struct: [WinStruct!]!
+  has_struct: [Struct!]!
 }
 ```
 
@@ -494,15 +473,14 @@ type Symbol implements Hashable {
 }
 ```
 
-#### `WinStruct`
-Represents a Windows structure from a PDB file.
+#### `Struct`
+Represents a structure from a PDB file.
 ```graphql
-type WinStruct implements Hashable {
+type Struct implements Hashable {
   hash: String!
-  name: String!
   size: Int!
   kind: String!
-  fields: [WinStructField!]!
+  fields: [StructField!]!
 }
 ```
 
@@ -516,9 +494,9 @@ enum NodeType {
   WinRegValue
   WinRegKey
   Symbol
-  WinStruct
-  WinStructField
-  WinDataType
+  Struct
+  StructField
+  DataType
 }
 ```
 

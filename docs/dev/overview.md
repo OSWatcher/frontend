@@ -46,10 +46,6 @@ The InspectorView replaces the old separate OSView/DiffView pattern with a singl
 - **Single Mode** (`/inspect/:commitHash`) - Explore a single OS snapshot
 - **Comparison Mode** (`/inspect/:baseHash/vs/:diffeeHash`) - Compare two OS snapshots
 
-**Layouts** (Comparison Mode Only):
-- **Unified** - Show diff in a single table with status indicators (NEW/MOD/DEL)
-- **Side-by-Side** - Show two tables side-by-side for direct comparison
-
 **Dynamic Tabs**:
 - **Filesystem** (always available) - Browse file/directory hierarchy with breadcrumb navigation, view metadata (name, hash, type, size), download file contents
 - **Registry** (Windows only) - Navigate Windows Registry hives (HKLM, HKU, etc.), view keys and values
@@ -105,7 +101,6 @@ WinRegKey → child_keys (subkeys)
 ### GraphQL API
 
 #### Configuration Files
-- **Schema**: `schema.graphql` - Complete GraphQL schema
 - **Code Generation**: `codegen.yml` - GraphQL Code Generator config
 - **Queries**: `src/queries.ts` - All GraphQL queries used by the frontend
 - **Generated Types**: `src/graphql-types.ts` - Auto-generated TypeScript types (run `npm run generate`)
@@ -122,7 +117,7 @@ WinRegKey → child_keys (subkeys)
 **Hashable Interface**: All content nodes (Tree, Blob, WinRegKey, etc.) implement `Hashable { hash: String! }`
 
 **Enums**:
-- `NodeType`: Blob, Tree, WinRegValue, WinRegKey, Symbol, WinStruct, WinStructField, WinDataType
+- `NodeType`: Blob, Tree, WinRegValue, WinRegKey, Symbol, Struct, StructField, DataType
 - `DiffStatus`: NEW, MOD, DEL
 
 **Neo4j GraphQL Connection Pattern**: All relationship queries return:
@@ -211,17 +206,7 @@ Raw file contents are stored by hash and can be downloaded via the backend REST 
 - `MonacoStructDiff.vue` - Side-by-side struct diff (comparison mode)
 
 ### Supporting Components
-- `CommitsTable.vue` - Displays commit history in a table
-- `CommitExpansion.vue` - Expandable row content for divergent commits
 - `CommitGraph.vue` - Visual git-style commit graph
-
-### Old Components (Legacy, to be removed)
-- `FilesystemTree.vue` - Old filesystem browser
-- `RegistryTree.vue` - Old registry browser
-- `TreeExplorer.vue` - Old base pattern
-- `OSView.vue` - Old single snapshot view
-- `DiffView.vue` - Old diff comparison view
-- Components in `components/diff/` - Old diff viewers
 
 ### Composables
 - `useFilesystemInspector.ts` - Filesystem state management
@@ -250,7 +235,7 @@ Raw file contents are stored by hash and can be downloaded via the backend REST 
 /inspect/:commitHash           → InspectorView (single mode)
   - Query params: ?path=<path>&branch=<name>
 /inspect/:baseHash/vs/:diffeeHash → InspectorView (comparison mode)
-  - Query params: ?path=<path>&layout=<layout>&branch=<name>
+  - Query params: ?path=<path>&branch=<name>
 ```
 
 ## Design Philosophy
@@ -323,9 +308,7 @@ src/
 │   ├── InspectorHeader.vue       # Commit info, breadcrumbs, controls
 │   ├── FilesystemInspector.vue   # Unified filesystem viewer
 │   ├── RegistryInspector.vue     # Unified registry viewer
-│   ├── CommitsTable.vue          # Commit history table
-│   ├── CommitGraph.vue           # Visual commit graph
-│   └── [legacy components]       # To be removed
+│   └── CommitGraph.vue           # Visual commit graph
 ├── composables/                   # Reusable reactive logic
 │   ├── useFilesystemInspector.ts
 │   ├── useRegistryInspector.ts
@@ -349,7 +332,6 @@ src/
 ## Known Issues & Future Work
 
 ### Short Term
-- Remove legacy components (OSView, DiffView, old tree components)
 - Add unit tests for utils and composables
 - Add component tests for Inspectors
 - Implement error boundaries

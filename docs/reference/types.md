@@ -20,7 +20,7 @@ export enum TreeNodeType {
 
 **Usage:**
 ```typescript
-import TreeNodeType from '@/types'
+import { TreeNodeType } from '@/types'
 
 const nodeType = TreeNodeType.Blob
 if (nodeType === TreeNodeType.Tree) {
@@ -47,28 +47,6 @@ export function treeNodeTypeToString(type: TreeNodeType): string {
 **Usage:**
 ```typescript
 const nodeTypeString = treeNodeTypeToString(TreeNodeType.Blob) // "Blob"
-```
-
-#### `HashDiff`
-**File:** `src/types.ts:11-15`
-
-Interface for representing hash differences in diff operations.
-
-```typescript
-export interface HashDiff {
-  base_hash: string | null      // Hash of the base node for comparison
-  diffee_hash: string | null    // Hash of the node being compared against
-  label: string                 // Type label ('Commit', 'Tree', 'WinRegKey', etc.)
-}
-```
-
-**Usage:**
-```typescript
-const commitDiff: HashDiff = {
-  base_hash: 'abc123...',
-  diffee_hash: 'def456...',
-  label: 'Commit'
-}
 ```
 
 ## GraphQL Generated Types
@@ -109,7 +87,7 @@ export type Blob = Hashable & {
   hash: Scalars['String']['output']
   has_winreg?: Maybe<WinRegKey>
   has_symbol: Array<Symbol>
-  has_struct: Array<WinStruct>
+  has_struct: Array<Struct>
   // ... connection and aggregation fields
 }
 ```
@@ -181,30 +159,29 @@ export type Symbol = Hashable & {
 }
 ```
 
-#### `WinStruct`
-Represents Windows structures from PDB files.
+#### `Struct`
+Represents structures from PDB files.
 
 ```typescript
-export type WinStruct = Hashable & {
-  __typename?: 'WinStruct'
+export type Struct = Hashable & {
+  __typename?: 'Struct'
   hash: Scalars['String']['output']
-  name: Scalars['String']['output']
   size: Scalars['Int']['output']
   kind: Scalars['String']['output']
-  fields: Array<WinStructField>
+  fields: Array<StructField>
   // ... connection and aggregation fields
 }
 ```
 
-#### `WinStructField`
-Represents fields within Windows structures.
+#### `StructField`
+Represents fields within structures.
 
 ```typescript
-export type WinStructField = {
-  __typename?: 'WinStructField'
-  name: Scalars['String']['output']
+export type StructField = Hashable & {
+  __typename?: 'StructField'
+  hash: Scalars['String']['output']
   offset: Scalars['Int']['output']
-  data_type: Scalars['String']['output']
+  data_type: Scalars['JSON']['output']
   // ... parent relationship fields
 }
 ```
@@ -221,9 +198,9 @@ export enum NodeType {
   WinRegValue = 'WinRegValue',
   WinRegKey = 'WinRegKey',
   Symbol = 'Symbol',
-  WinStruct = 'WinStruct',
-  WinStructField = 'WinStructField',
-  WinDataType = 'WinDataType'
+  Struct = 'Struct',
+  StructField = 'StructField',
+  DataType = 'DataType'
 }
 ```
 
@@ -366,7 +343,7 @@ export interface StructDiffEntry {
 Extended diff status that includes UNCHANGED for struct fields.
 
 ```typescript
-export type FieldDiffStatus = 'NEW' | 'MOD' | 'DEL' | 'UNCHANGED'
+type FieldDiffStatus = 'NEW' | 'MOD' | 'DEL' | 'UNCHANGED'
 ```
 
 **Note:** Unlike the GraphQL `DiffStatus` enum which only includes NEW/MOD/DEL, struct field comparisons also track UNCHANGED fields to show complete struct definitions.
@@ -451,14 +428,14 @@ export type SymbolOptions = {
 }
 ```
 
-#### `WinStructOptions`
-Pagination and filtering options for Windows structure queries.
+#### `StructOptions`
+Pagination and filtering options for structure queries.
 
 ```typescript
-export type WinStructOptions = {
+export type StructOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<WinStructSort>>
+  sort?: InputMaybe<Array<StructSort>>
 }
 ```
 
@@ -544,7 +521,8 @@ export type ReactiveFunction<TParam> = () => TParam
 Types are automatically generated using GraphQL Code Generator with the following configuration (`codegen.yml`):
 
 ```yaml
-schema: schema.graphql
+schema: http://localhost:4000/graphql
+documents: "src/queries.ts"
 generates:
   src/graphql-types.ts:
     plugins:
