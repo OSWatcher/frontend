@@ -131,12 +131,8 @@ export function usePDBInspector(
     }
   })
 
-  const hasPDBData = computed(() => {
-    if (mode === 'single') {
-      return availableBlobs.value.length > 0
-    }
-    return availableBlobs.value.length > 0 && diffeeAvailableBlobs.value.length > 0
-  })
+  // Whether the commits have debug data at all, even when no binary can be compared
+  const hasPDBData = ref(false)
   const allBlobsUnchanged = ref(false)
 
   const structs = computed<StructEntry[] | StructDiffEntry[]>(() => {
@@ -174,6 +170,7 @@ export function usePDBInspector(
       if (!commit?.hash) return
       availableBlobs.value = await fetchBlobsWithSymbols(commit.hash)
       diffeeAvailableBlobs.value = []
+      hasPDBData.value = availableBlobs.value.length > 0
     } else {
       if (!baseCommit?.hash || !diffeeCommit?.hash) return
       // Filter unchanged entries by exact path+hash identity
@@ -181,6 +178,8 @@ export function usePDBInspector(
         fetchBlobsWithSymbols(baseCommit.hash),
         fetchBlobsWithSymbols(diffeeCommit.hash)
       ])
+
+      hasPDBData.value = baseBlobs.length > 0 && diffeeBlobs.length > 0
 
       const makeIdentity = (blob: SymbolBlob) => `${blob.blobPath}::${blob.blobHash}`
       const baseIdentities = new Set(baseBlobs.map(makeIdentity))

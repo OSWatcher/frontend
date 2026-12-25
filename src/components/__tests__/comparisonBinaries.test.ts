@@ -14,8 +14,10 @@ vi.mock('@/components/MonacoStructDiff.vue', () => ({ default: { template: '<i /
 vi.mock('@/components/MonacoStructView.vue', () => ({ default: { template: '<i />' } }))
 
 let binaries: Record<string, string[]>
+let unchanged: string[]
 
 beforeEach(() => {
+  unchanged = []
   query.mockImplementation(async ({ query, variables }: Operation) => {
     if (query.definitions[0].name.value !== 'GetBlobsWithSymbols') {
       return { data: { diffNodesAt: { total_count: 0, items: [] } } }
@@ -23,7 +25,7 @@ beforeEach(() => {
     const { commitHash } = variables
     const blobs = binaries[commitHash].map((blob_path) => ({
       blob_path,
-      blob_hash: `${commitHash}${blob_path}`
+      blob_hash: unchanged.includes(blob_path) ? blob_path : `${commitHash}${blob_path}`
     }))
     return { data: { getBlobsWithSymbols: blobs } }
   })
@@ -56,6 +58,12 @@ describe('binary dropdown in comparison mode', () => {
 
   it('selects nothing when no binary exists in both commits', async () => {
     binaries = { base: ['/WinSxS/1.0/ntdll.dll'], diffee: ['/WinSxS/2.0/ntdll.dll'] }
+    expect(await selectProps()).toEqual({ value: null, paths: [] })
+  })
+
+  it('does not claim missing debug info when a binary was only added', async () => {
+    binaries = { base: ['/ntdll.dll'], diffee: ['/ntdll.dll', '/new.dll'] }
+    unchanged = ['/ntdll.dll']
     expect(await selectProps()).toEqual({ value: null, paths: [] })
   })
 })
