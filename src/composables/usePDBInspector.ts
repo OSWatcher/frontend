@@ -236,6 +236,7 @@ export function usePDBInspector(
 
   function resetLoadedData(): void {
     // Reset data state
+    symbolsCurrentPage.value = 1
     rawSymbols.value = []
     rawStructs.value = []
     totalSymbols.value = 0
@@ -798,6 +799,7 @@ export function usePDBInspector(
 
   function setSymbolsStatusFilter(statuses: DiffStatus[]): void {
     symbolsStatusFilter.value = statuses
+    symbolsCurrentPage.value = 1
 
     // Cancel pending debounce
     if (symbolsFilterDebounceTimer) {
