@@ -135,12 +135,8 @@ export function usePDBInspector(
     }
   })
 
-  const hasPDBData = computed(() => {
-    if (mode === 'single') {
-      return availableBlobs.value.length > 0
-    }
-    return availableBlobs.value.length > 0 && diffeeAvailableBlobs.value.length > 0
-  })
+  // Whether the commits have debug data at all, even when no binary can be compared
+  const hasPDBData = ref(false)
   const allBlobsUnchanged = ref(false)
 
   const structs = computed<StructEntry[] | StructDiffEntry[]>(() => {
@@ -178,6 +174,7 @@ export function usePDBInspector(
       if (!commit?.hash) return
       availableBlobs.value = await fetchBlobsWithSymbols(commit.hash)
       diffeeAvailableBlobs.value = []
+      hasPDBData.value = availableBlobs.value.length > 0
     } else {
       if (!baseCommit?.hash || !diffeeCommit?.hash) return
       // Filter unchanged entries by exact path+hash identity
@@ -185,6 +182,8 @@ export function usePDBInspector(
         fetchBlobsWithSymbols(baseCommit.hash),
         fetchBlobsWithSymbols(diffeeCommit.hash)
       ])
+
+      hasPDBData.value = baseBlobs.length > 0 && diffeeBlobs.length > 0
 
       const makeIdentity = (blob: SymbolBlob) => `${blob.blobPath}::${blob.blobHash}`
       const baseIdentities = new Set(baseBlobs.map(makeIdentity))
@@ -229,12 +228,15 @@ export function usePDBInspector(
     }
 
     if (mode === 'comparison') {
-      const initialBaseBlob =
-        availableBlobs.value.find((b) => b.blobPath === targetBlobPath) || availableBlobs.value[0]
-      const initialDiffeeBlob =
-        diffeeAvailableBlobs.value.find((b) => b.blobPath === targetBlobPath) ||
-        diffeeAvailableBlobs.value[0]
-      await selectComparisonBlobs(initialBaseBlob, initialDiffeeBlob)
+      const diffeeByPath = new Map(diffeeAvailableBlobs.value.map((b) => [b.blobPath, b]))
+      const commonBlobs = availableBlobs.value.filter((b) => diffeeByPath.has(b.blobPath))
+      const initialBlob = commonBlobs.find((b) => b.blobPath === targetBlobPath) || commonBlobs[0]
+      if (!initialBlob) {
+        selectedBlob.value = null
+        selectedDiffeeBlob.value = null
+        return
+      }
+      await selectComparisonBlobs(initialBlob, diffeeByPath.get(initialBlob.blobPath)!)
     }
   }
 
