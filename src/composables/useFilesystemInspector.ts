@@ -151,11 +151,8 @@ export function useFilesystemInspector(
     path: string
   ): Promise<RawFilesystemDiffEntry[]> {
     try {
-      // Build options with optional status filter
-      const options: { offset: number; limit: number; status_filter?: DiffStatus[] } = {
-        offset: 0,
-        limit: 1000
-      }
+      // No limit: a truncated directory would hide changes from the table, filter and export
+      const options: { status_filter?: DiffStatus[] } = {}
       if (statusFilter.value.length > 0) {
         options.status_filter = statusFilter.value
       }
