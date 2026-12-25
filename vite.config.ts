@@ -24,7 +24,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: 'jsdom',
+    environment: 'happy-dom',
     setupFiles: ['./src/tests/setup.ts'],
     env: {
       VITE_OSWATCHER_API_URI: 'http://localhost:4000/graphql'

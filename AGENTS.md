@@ -28,8 +28,8 @@ CI builds with Node 21.
 | `npm run generate` | Regenerates `src/graphql-types.ts`. Needs a live API on `localhost:4000` |
 | `npm run docs:dev` / `npm run docs:build` | VitePress site in `docs/` |
 
-CI runs `format-check`, `lint`, `type-check`, `build-only` and a container smoke test
-(`scripts/smoke-test.mjs`). It does not run `npm test`.
+CI runs `format-check`, `lint`, `type-check`, `test`, `build-only` and a container smoke test
+(`scripts/smoke-test.mjs`).
 
 ## Environment
 
