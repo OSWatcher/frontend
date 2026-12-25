@@ -27,6 +27,12 @@ function slow<T>(response: T): Promise<T> {
   })
 }
 
+function slowFailure(): Promise<never> {
+  return new Promise((_, reject) => {
+    answerSlow = () => reject(new Error('Backend is down'))
+  })
+}
+
 function treeWith(name: string) {
   const child_blobsConnection = { edges: [{ properties: { name }, node: { hash: name } }] }
   return { data: { trees: [{ child_blobsConnection }] } }
@@ -65,6 +71,8 @@ beforeEach(() => {
         const { hash } = variables.where
         return hash.endsWith('/SOFTWARE') ? slow(keyWith('stale')) : keyWith('fresh')
       }
+      case 'FetchSymbolByName':
+        return variables.blobHash === 'A' ? slowFailure() : symbolsWith('target')
       case 'GetBlobsWithSymbols':
         return {
           data: {
@@ -118,6 +126,19 @@ describe('responses that arrive after the user moved on', () => {
     await flushPromises()
     expect(pdb.symbols.value.map((s) => s.name)).toEqual(['B'])
     expect(pdb.isLoading.value).toBe(false)
+  })
+
+  it('does not report the searched symbol of the selected binary as missing', async () => {
+    slowFirstPage = false
+    const pdb = usePDBInspector('single', commit, undefined, undefined, 'target')
+    await flushPromises()
+    pdb.selectBlob(pdb.availableBlobs.value[0])
+    await flushPromises()
+    await pdb.selectBlob(pdb.availableBlobs.value[1])
+    answerSlow()
+    await flushPromises()
+    expect(pdb.symbols.value.map((s) => s.name)).toContain('target')
+    expect(pdb.targetSymbolNotFound.value).toBe(false)
   })
 
   it('does not append the previous binary next page to the selected one', async () => {

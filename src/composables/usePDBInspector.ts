@@ -253,6 +253,10 @@ export function usePDBInspector(
     hasMoreStructs.value = true
     latestSymbolsRequest++
     latestStructsRequest++
+    isSearchingForTargetSymbol.value = false
+    targetSymbolNotFound.value = false
+    isSearchingForTargetStruct.value = false
+    targetStructNotFound.value = false
   }
 
   async function selectComparisonBlobs(
@@ -778,10 +782,11 @@ export function usePDBInspector(
         targetSymbolNotFound.value = true
       }
     } catch (err) {
+      if (request !== latestSymbolsRequest) return
       console.error('Error fetching symbol by name:', err)
       targetSymbolNotFound.value = true
     } finally {
-      isSearchingForTargetSymbol.value = false
+      if (request === latestSymbolsRequest) isSearchingForTargetSymbol.value = false
     }
   }
 
@@ -816,10 +821,11 @@ export function usePDBInspector(
         targetStructNotFound.value = true
       }
     } catch (err) {
+      if (request !== latestStructsRequest) return
       console.error('Error fetching struct by name:', err)
       targetStructNotFound.value = true
     } finally {
-      isSearchingForTargetStruct.value = false
+      if (request === latestStructsRequest) isSearchingForTargetStruct.value = false
     }
   }
 
