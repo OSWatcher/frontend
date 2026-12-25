@@ -1,6 +1,12 @@
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onScopeDispose } from 'vue'
 import gqlClient from '@/graphql-client'
-import { GET_FS_ROOT, TRAVERSE_PATH, LIST_ENTRIES_FOR_TREE, DIFF_NODES } from '@/queries'
+import {
+  GET_FS_ROOT,
+  TRAVERSE_PATH,
+  LIST_ENTRIES_FOR_TREE,
+  LISTING_PAGE_SIZE,
+  DIFF_NODES
+} from '@/queries'
 import type {
   InspectorMode,
   InspectorLayout,
@@ -9,7 +15,8 @@ import type {
   FilesystemDiffEntry
 } from '@/types/inspector'
 import { TreeNodeType } from '@/types'
-import { DiffStatus } from '@/graphql-types'
+import { DiffStatus, type ListEntriesForTreeQuery } from '@/graphql-types'
+import type { ApolloQueryResult } from '@apollo/client/core'
 import {
   parseFilesystemEntries,
   parseFilesystemDiffEntries,
@@ -121,28 +128,44 @@ export function useFilesystemInspector(
 
   async function fetchEntriesForSingleMode(treeHash: string): Promise<RawFilesystemEntry[]> {
     try {
-      const response = await gqlClient.query({
-        query: LIST_ENTRIES_FOR_TREE,
-        variables: { where: { hash: treeHash } }
-      })
-      const tree = response.data?.trees?.[0]
-      if (!tree) {
-        return []
+      const request = latestRequest
+      const entries: RawFilesystemEntry[] = []
+      let blobsAfter: string | null = null
+      let treesAfter: string | null = null
+      let hasMore = true
+      // Stops early when another navigation started, its result is dropped anyway
+      while (hasMore && request === latestRequest) {
+        const response: ApolloQueryResult<ListEntriesForTreeQuery> = await gqlClient.query({
+          query: LIST_ENTRIES_FOR_TREE,
+          variables: {
+            where: { hash: treeHash },
+            first: LISTING_PAGE_SIZE,
+            blobsAfter,
+            treesAfter
+          }
+        })
+        const blobs = response.data?.trees?.[0]?.child_blobsConnection
+        const trees = response.data?.trees?.[0]?.child_treesConnection
+        for (const edge of blobs?.edges ?? []) {
+          entries.push({
+            name: edge.properties.name,
+            type: TreeNodeType.Blob,
+            hash: edge.node.hash
+          })
+        }
+        for (const edge of trees?.edges ?? []) {
+          entries.push({
+            name: edge.properties.name,
+            type: TreeNodeType.Tree,
+            hash: edge.node.hash
+          })
+        }
+        // A finished list keeps its last cursor, so its next page is empty
+        blobsAfter = blobs?.pageInfo?.endCursor ?? blobsAfter
+        treesAfter = trees?.pageInfo?.endCursor ?? treesAfter
+        hasMore = Boolean(blobs?.pageInfo?.hasNextPage || trees?.pageInfo?.hasNextPage)
       }
-      const blobs =
-        tree.child_blobsConnection?.edges?.map((edge: any) => ({
-          name: edge.properties.name,
-          type: TreeNodeType.Blob,
-          hash: edge.node.hash,
-          size: edge.node.size
-        })) || []
-      const trees =
-        tree.child_treesConnection?.edges?.map((edge: any) => ({
-          name: edge.properties.name,
-          type: TreeNodeType.Tree,
-          hash: edge.node.hash
-        })) || []
-      return [...blobs, ...trees]
+      return entries
     } catch (err) {
       console.error('Error fetching entries:', err)
       throw err
@@ -216,6 +239,7 @@ export function useFilesystemInspector(
         if (!targetTreeHash) {
           throw new Error(`Directory ${dirPath} not found`)
         }
+        if (request !== latestRequest) return
         const entries = await fetchEntriesForSingleMode(targetTreeHash)
         if (request !== latestRequest) return
         rawEntries.value = entries
@@ -306,6 +330,9 @@ export function useFilesystemInspector(
     },
     { immediate: true }
   )
+
+  // Leaving the inspector stops paging too
+  onScopeDispose(() => latestRequest++, true)
 
   return {
     currentPath,

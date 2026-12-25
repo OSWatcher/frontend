@@ -5,12 +5,13 @@
  * Handles both single mode (viewing one commit) and comparison mode (diffing two commits).
  */
 
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onScopeDispose } from 'vue'
 import gqlClient from '@/graphql-client'
-import { DIFF_NODES, LIST_ENTRIES_FOR_KEY, TRAVERSE_PATH } from '@/queries'
+import { DIFF_NODES, LIST_ENTRIES_FOR_KEY, LISTING_PAGE_SIZE, TRAVERSE_PATH } from '@/queries'
 import type { InspectorMode, InspectorLayout, CommitContext } from '@/types/inspector'
 import type { RegistryEntry, RegistryDiffEntry, RegistryHive } from '@/types/registry'
-import { DiffStatus } from '@/graphql-types'
+import { DiffStatus, type ListEntriesForKeyQuery } from '@/graphql-types'
+import type { ApolloQueryResult } from '@apollo/client/core'
 import {
   parseRegistryEntries,
   parseRegistryDiffEntries,
@@ -155,6 +156,7 @@ export function useRegistryInspector(
    */
   async function fetchEntriesForSingleMode(regKeyHash: string, path: string): Promise<any[]> {
     try {
+      const request = latestRequest
       // First, traverse to the target path to get the actual hash
       let targetHash = regKeyHash
       if (path !== '/') {
@@ -173,34 +175,33 @@ export function useRegistryInspector(
       }
 
       // Now list entries at this path
-      const response = await gqlClient.query({
-        query: LIST_ENTRIES_FOR_KEY,
-        variables: {
-          where: { hash: targetHash }
-        }
-      })
-
-      const regKey = response.data?.winRegKeys?.[0]
-      if (!regKey) {
-        return []
-      }
-
       const entries: any[] = []
+      let keysAfter: string | null = null
+      let valuesAfter: string | null = null
+      let hasMore = true
+      // Stops early when another navigation started, its result is dropped anyway
+      while (hasMore && request === latestRequest) {
+        const response: ApolloQueryResult<ListEntriesForKeyQuery> = await gqlClient.query({
+          query: LIST_ENTRIES_FOR_KEY,
+          variables: {
+            where: { hash: targetHash },
+            first: LISTING_PAGE_SIZE,
+            keysAfter,
+            valuesAfter
+          }
+        })
+        const keys = response.data?.winRegKeys?.[0]?.child_keysConnection
+        const values = response.data?.winRegKeys?.[0]?.child_valuesConnection
 
-      // Add child keys
-      if (regKey.child_keysConnection?.edges) {
-        for (const edge of regKey.child_keysConnection.edges) {
+        for (const edge of keys?.edges ?? []) {
           entries.push({
             name: edge.properties?.name,
             type: 'WinRegKey',
             hash: edge.node?.hash
           })
         }
-      }
 
-      // Add child values
-      if (regKey.child_valuesConnection?.edges) {
-        for (const edge of regKey.child_valuesConnection.edges) {
+        for (const edge of values?.edges ?? []) {
           entries.push({
             name: edge.properties?.name,
             type: 'WinRegValue',
@@ -209,6 +210,11 @@ export function useRegistryInspector(
             hash: edge.node?.hash
           })
         }
+
+        // A finished list keeps its last cursor, so its next page is empty
+        keysAfter = keys?.pageInfo?.endCursor ?? keysAfter
+        valuesAfter = values?.pageInfo?.endCursor ?? valuesAfter
+        hasMore = Boolean(keys?.pageInfo?.hasNextPage || values?.pageInfo?.hasNextPage)
       }
 
       return entries
@@ -358,6 +364,9 @@ export function useRegistryInspector(
     },
     { immediate: true }
   )
+
+  // Leaving the inspector stops paging too
+  onScopeDispose(() => latestRequest++, true)
 
   return {
     currentPath,

@@ -1435,10 +1435,15 @@ export type GitLogEntry = {
 }
 
 export type GitLogOptions = {
-  direction?: InputMaybe<CommitHistoryDirection>
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
+  order?: InputMaybe<GitLogOrder>
   status_filter?: InputMaybe<Array<DiffStatus>>
+}
+
+export enum GitLogOrder {
+  Asc = 'ASC',
+  Desc = 'DESC'
 }
 
 export type GitLogResult = {
@@ -3359,6 +3364,9 @@ export type TraversePathQuery = { __typename?: 'Query'; traversePath?: string | 
 
 export type ListEntriesForKeyQueryVariables = Exact<{
   where?: InputMaybe<WinRegKeyWhere>
+  first?: InputMaybe<Scalars['Int']['input']>
+  keysAfter?: InputMaybe<Scalars['String']['input']>
+  valuesAfter?: InputMaybe<Scalars['String']['input']>
 }>
 
 export type ListEntriesForKeyQuery = {
@@ -3367,6 +3375,7 @@ export type ListEntriesForKeyQuery = {
     __typename?: 'WinRegKey'
     child_keysConnection: {
       __typename?: 'WinRegKeyChild_keysConnection'
+      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
       edges: Array<{
         __typename?: 'WinRegKeyChild_keysRelationship'
         node: { __typename?: 'WinRegKey'; hash: string }
@@ -3375,6 +3384,7 @@ export type ListEntriesForKeyQuery = {
     }
     child_valuesConnection: {
       __typename?: 'WinRegKeyChild_valuesConnection'
+      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
       edges: Array<{
         __typename?: 'WinRegKeyChild_valuesRelationship'
         node: { __typename?: 'WinRegValue'; hash: string; type: string; value: string }
@@ -3386,6 +3396,9 @@ export type ListEntriesForKeyQuery = {
 
 export type ListEntriesForTreeQueryVariables = Exact<{
   where?: InputMaybe<TreeWhere>
+  first?: InputMaybe<Scalars['Int']['input']>
+  blobsAfter?: InputMaybe<Scalars['String']['input']>
+  treesAfter?: InputMaybe<Scalars['String']['input']>
 }>
 
 export type ListEntriesForTreeQuery = {
@@ -3394,6 +3407,7 @@ export type ListEntriesForTreeQuery = {
     __typename?: 'Tree'
     child_blobsConnection: {
       __typename?: 'TreeChild_blobsConnection'
+      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
       edges: Array<{
         __typename?: 'TreeChild_blobsRelationship'
         properties: { __typename?: 'HasFilenameRel'; name: string }
@@ -3402,6 +3416,7 @@ export type ListEntriesForTreeQuery = {
     }
     child_treesConnection: {
       __typename?: 'TreeChild_treesConnection'
+      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
       edges: Array<{
         __typename?: 'TreeChild_treesRelationship'
         properties: { __typename?: 'HasFilenameRel'; name: string }
@@ -4177,9 +4192,18 @@ export type TraversePathQueryCompositionFunctionResult = VueApolloComposable.Use
   TraversePathQueryVariables
 >
 export const ListEntriesForKeyDocument = gql`
-  query ListEntriesForKey($where: WinRegKeyWhere) {
+  query ListEntriesForKey(
+    $where: WinRegKeyWhere
+    $first: Int
+    $keysAfter: String
+    $valuesAfter: String
+  ) {
     winRegKeys(where: $where) {
-      child_keysConnection {
+      child_keysConnection(first: $first, after: $keysAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           node {
             hash
@@ -4191,7 +4215,11 @@ export const ListEntriesForKeyDocument = gql`
           }
         }
       }
-      child_valuesConnection {
+      child_valuesConnection(first: $first, after: $valuesAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           node {
             hash
@@ -4220,6 +4248,9 @@ export const ListEntriesForKeyDocument = gql`
  * @example
  * const { result, loading, error } = useListEntriesForKeyQuery({
  *   where: // value for 'where'
+ *   first: // value for 'first'
+ *   keysAfter: // value for 'keysAfter'
+ *   valuesAfter: // value for 'valuesAfter'
  * });
  */
 export function useListEntriesForKeyQuery(
@@ -4267,9 +4298,18 @@ export type ListEntriesForKeyQueryCompositionFunctionResult = VueApolloComposabl
   ListEntriesForKeyQueryVariables
 >
 export const ListEntriesForTreeDocument = gql`
-  query ListEntriesForTree($where: TreeWhere) {
+  query ListEntriesForTree(
+    $where: TreeWhere
+    $first: Int
+    $blobsAfter: String
+    $treesAfter: String
+  ) {
     trees(where: $where) {
-      child_blobsConnection {
+      child_blobsConnection(first: $first, after: $blobsAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           properties {
             name
@@ -4279,7 +4319,11 @@ export const ListEntriesForTreeDocument = gql`
           }
         }
       }
-      child_treesConnection {
+      child_treesConnection(first: $first, after: $treesAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           properties {
             name
@@ -4306,6 +4350,9 @@ export const ListEntriesForTreeDocument = gql`
  * @example
  * const { result, loading, error } = useListEntriesForTreeQuery({
  *   where: // value for 'where'
+ *   first: // value for 'first'
+ *   blobsAfter: // value for 'blobsAfter'
+ *   treesAfter: // value for 'treesAfter'
  * });
  */
 export function useListEntriesForTreeQuery(

@@ -82,9 +82,18 @@ const TRAVERSE_PATH = gql`
 `
 
 const LIST_ENTRIES_FOR_KEY = gql`
-  query ListEntriesForKey($where: WinRegKeyWhere) {
+  query ListEntriesForKey(
+    $where: WinRegKeyWhere
+    $first: Int
+    $keysAfter: String
+    $valuesAfter: String
+  ) {
     winRegKeys(where: $where) {
-      child_keysConnection {
+      child_keysConnection(first: $first, after: $keysAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           node {
             hash
@@ -96,7 +105,11 @@ const LIST_ENTRIES_FOR_KEY = gql`
           }
         }
       }
-      child_valuesConnection {
+      child_valuesConnection(first: $first, after: $valuesAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           node {
             hash
@@ -113,9 +126,18 @@ const LIST_ENTRIES_FOR_KEY = gql`
 `
 
 const LIST_ENTRIES_FOR_TREE = gql`
-  query ListEntriesForTree($where: TreeWhere) {
+  query ListEntriesForTree(
+    $where: TreeWhere
+    $first: Int
+    $blobsAfter: String
+    $treesAfter: String
+  ) {
     trees(where: $where) {
-      child_blobsConnection {
+      child_blobsConnection(first: $first, after: $blobsAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           properties {
             name
@@ -125,7 +147,11 @@ const LIST_ENTRIES_FOR_TREE = gql`
           }
         }
       }
-      child_treesConnection {
+      child_treesConnection(first: $first, after: $treesAfter) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         edges {
           properties {
             name
@@ -389,7 +415,11 @@ const GIT_LOG_STREAM = gql`
   }
 `
 
+// Largest page the API returns. It must be sent: without it, hasNextPage is always false.
+const LISTING_PAGE_SIZE = 5000
+
 export {
+  LISTING_PAGE_SIZE,
   fetchBranches,
   fetchCommitHistory,
   fetchCommitDetails,
