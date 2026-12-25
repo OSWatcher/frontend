@@ -229,20 +229,6 @@ const FETCH_STRUCT_FIELDS = gql`
   }
 `
 
-const SEARCH_FS = gql`
-  query SearchFs($input: SearchInput!) {
-    search(input: $input) {
-      type
-      commit_name
-      commit_hash
-      blob_path
-      blob_hash
-      entity_path
-      node_hash
-    }
-  }
-`
-
 const SEARCH_FS_STREAM = gql`
   subscription SearchFsStream($input: SearchInput!) {
     searchStream(input: $input) {
@@ -341,45 +327,6 @@ const GET_BLOBS_WITH_SYMBOLS = gql`
 `
 
 // git log
-const GIT_LOG = gql`
-  query GitLog(
-    $path: String!
-    $context: EntityType!
-    $commitRange: CommitRange!
-    $options: GitLogOptions
-  ) {
-    gitLog(path: $path, context: $context, commit_range: $commitRange, options: $options) {
-      total_count
-      has_more
-      entries {
-        base_commit {
-          hash
-          name
-          date
-        }
-        diffee_commit {
-          hash
-          name
-          date
-        }
-        diff {
-          path
-          status
-          type
-          old_props {
-            hash
-            properties
-          }
-          new_props {
-            hash
-            properties
-          }
-        }
-      }
-    }
-  }
-`
-
 const GIT_LOG_STREAM = gql`
   subscription GitLogStream(
     $path: String!
@@ -432,12 +379,10 @@ export {
   LIST_SYMBOLS_CONNECTION,
   LIST_WINSTRUCT,
   FETCH_STRUCT_FIELDS,
-  SEARCH_FS,
   SEARCH_FS_STREAM,
   DIFF_NODES,
   FETCH_SYMBOL_BY_NAME,
   FETCH_STRUCT_BY_NAME,
   GET_BLOBS_WITH_SYMBOLS,
-  GIT_LOG,
   GIT_LOG_STREAM
 }

@@ -9,10 +9,8 @@ import {
   formatSize,
   sortSymbols,
   sortByOffset,
-  getStatusTagType,
   parseDataType,
   formatDataType,
-  isStructType,
   parseStructEntries,
   sortStructs
 } from '../pdb'
@@ -277,24 +275,6 @@ describe('pdb utils', () => {
 
       expect(result).toHaveLength(1)
       expect(result[0].address).toBe('0x0000000000000000')
-    })
-  })
-
-  describe('getStatusTagType', () => {
-    it('maps NEW status to success', () => {
-      expect(getStatusTagType(DiffStatus.New)).toBe('success')
-    })
-
-    it('maps MOD status to warning', () => {
-      expect(getStatusTagType(DiffStatus.Mod)).toBe('warning')
-    })
-
-    it('maps DEL status to error', () => {
-      expect(getStatusTagType(DiffStatus.Del)).toBe('error')
-    })
-
-    it('returns default for unknown status', () => {
-      expect(getStatusTagType('UNKNOWN' as DiffStatus)).toBe('default')
     })
   })
 
@@ -585,40 +565,6 @@ describe('pdb utils', () => {
         subtype: { kind: 'struct', name: '_KPROCESS' }
       }
       expect(formatDataType(parseDataType(json))).toBe('struct _KPROCESS*')
-    })
-  })
-
-  describe('isStructType', () => {
-    it('returns true for struct type', () => {
-      const dataType = { type: 'struct', name: '_EPROCESS' }
-      expect(isStructType(dataType)).toBe(true)
-    })
-
-    it('returns true for union type', () => {
-      const dataType = { type: 'union', name: '_LARGE_INTEGER' }
-      expect(isStructType(dataType)).toBe(true)
-    })
-
-    it('returns false for base type', () => {
-      const dataType = { type: 'base', name: 'int' }
-      expect(isStructType(dataType)).toBe(false)
-    })
-
-    it('returns false for pointer type', () => {
-      const dataType = {
-        type: 'pointer',
-        hasDataType: { type: 'base', name: 'void' }
-      }
-      expect(isStructType(dataType)).toBe(false)
-    })
-
-    it('returns false for array type', () => {
-      const dataType = {
-        type: 'array',
-        arrayCounter: 10,
-        hasDataType: { type: 'base', name: 'char' }
-      }
-      expect(isStructType(dataType)).toBe(false)
     })
   })
 

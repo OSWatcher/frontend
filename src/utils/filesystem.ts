@@ -58,7 +58,7 @@ function determineDiffStatus(
   return 'UNCHANGED'
 }
 
-export function joinPath(base: string, segment: string): string {
+function joinPath(base: string, segment: string): string {
   const normalizedBase = base.startsWith('/') ? base : `/${base}`
   const trimmedBase = normalizedBase.endsWith('/') ? normalizedBase.slice(0, -1) : normalizedBase
   const trimmedSegment = segment.startsWith('/') ? segment.slice(1) : segment
@@ -68,7 +68,7 @@ export function joinPath(base: string, segment: string): string {
   return `${trimmedBase}/${trimmedSegment}`
 }
 
-export function splitPath(path: string): string[] {
+function splitPath(path: string): string[] {
   return path.split('/').filter((segment) => segment !== '')
 }
 
@@ -128,32 +128,6 @@ export async function downloadBlob(
   a.click()
   document.body.removeChild(a)
   URL.revokeObjectURL(downloadUrl)
-}
-
-export function formatFileSize(bytes: number | undefined, decimals = 1): string {
-  if (bytes === undefined || bytes === null) return '-'
-  if (bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + sizes[i]
-}
-
-export function getStatusTagType(status: DiffStatus): 'success' | 'warning' | 'error' | 'default' {
-  switch (status) {
-    case 'NEW':
-      return 'success'
-    case 'MODIFIED':
-      return 'warning'
-    case 'DELETED':
-      return 'error'
-    case 'UNCHANGED':
-      return 'default'
-  }
-}
-
-export function getEntryIcon(type: TreeNodeType): string {
-  return type === TreeNodeType.Blob ? 'document-outline' : 'folder-outline'
 }
 
 export function sortEntries<T extends FilesystemEntry>(entries: T[]): T[] {

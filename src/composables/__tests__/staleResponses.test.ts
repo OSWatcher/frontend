@@ -94,7 +94,7 @@ let slowFirstPage = false
 
 describe('responses that arrive after the user moved on', () => {
   it('does not jump back to a slow directory', async () => {
-    const fs = useFilesystemInspector('single', 'unified', commit)
+    const fs = useFilesystemInspector('single', commit)
     await flushPromises()
     fs.navigateToDirectory('/slow')
     await flushPromises()
@@ -106,7 +106,7 @@ describe('responses that arrive after the user moved on', () => {
   })
 
   it('does not list the previous hive under the selected one', async () => {
-    const registry = useRegistryInspector('single', 'unified', commit)
+    const registry = useRegistryInspector('single', commit)
     await flushPromises()
     const system = registry.availableHives.value.find((h) => h.mountPath.endsWith('/SYSTEM'))!
     await registry.selectHive(system)

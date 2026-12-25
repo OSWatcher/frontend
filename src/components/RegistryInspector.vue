@@ -27,9 +27,9 @@ import {
 } from '@vicons/ionicons5'
 import { useRegistryInspector } from '@/composables/useRegistryInspector'
 import { useTableFilter } from '@/composables/useTableFilter'
-import type { InspectorMode, InspectorLayout, CommitContext } from '@/types/inspector'
+import type { InspectorMode, CommitContext } from '@/types/inspector'
 import type { RegistryEntry, RegistryDiffEntry } from '@/types/registry'
-import { DiffStatus, type EntityType } from '@/graphql-types'
+import type { EntityType } from '@/graphql-types'
 import { formatRegistryValue, getCanonicalHiveName } from '@/utils/registry'
 import { downloadJsonFile, generateExportFilename } from '@/utils/exportDiff'
 import gqlClient from '@/graphql-client'
@@ -38,7 +38,6 @@ import DiffStatusFilter from './DiffStatusFilter.vue'
 
 const props = defineProps({
   mode: { type: String as PropType<InspectorMode>, required: true },
-  layout: { type: String as PropType<InspectorLayout>, default: 'unified' },
   commit: { type: Object as PropType<CommitContext>, default: undefined },
   baseCommit: { type: Object as PropType<CommitContext>, default: undefined },
   diffeeCommit: { type: Object as PropType<CommitContext>, default: undefined },
@@ -63,7 +62,6 @@ const {
   highlightedKey
 } = useRegistryInspector(
   props.mode,
-  props.layout,
   props.commit,
   props.baseCommit,
   props.diffeeCommit,
@@ -344,82 +342,6 @@ const comparisonModeColumns = computed<DataTableColumns<RegistryDiffEntry>>(() =
   }
 ])
 
-// Side-by-side columns (simpler, no status)
-const sideBySideColumns = computed<DataTableColumns<RegistryEntry>>(() => [
-  {
-    key: 'icon',
-    title: '',
-    width: 50,
-    render: (row) =>
-      h(
-        NIcon,
-        { size: 20 },
-        { default: () => h(row.type === 'value' ? DocumentOutline : FolderOutline) }
-      )
-  },
-  {
-    key: 'name',
-    title: 'Name',
-    render: (row) =>
-      h(
-        'span',
-        {
-          onClick: () => row.type === 'key' && navigateToPath(row.path),
-          style: {
-            cursor: row.type === 'key' ? 'pointer' : 'default',
-            fontWeight: row.type === 'key' ? '600' : '400',
-            fontFamily: 'monospace'
-          }
-        },
-        row.name
-      )
-  },
-  { key: 'type', title: 'Type', width: 140, render: (row) => row.valueType || '-' },
-  {
-    key: 'value',
-    title: 'Value',
-    ellipsis: { tooltip: true },
-    render: (row) =>
-      h(
-        'span',
-        { style: { fontFamily: 'monospace', fontSize: '12px' } },
-        formatRegistryValue(row.value, 150)
-      )
-  }
-])
-
-// Base entries for side-by-side
-const baseEntries = computed<RegistryEntry[]>(() => {
-  if (props.mode !== 'comparison') return []
-  const query = searchQuery.value.toLowerCase().trim()
-  return (entries.value as RegistryDiffEntry[])
-    .filter((entry) => entry.status !== DiffStatus.New)
-    .filter((entry) => !query || entry.name.toLowerCase().includes(query))
-    .map((entry) => ({
-      name: entry.name,
-      type: entry.type,
-      path: entry.path,
-      value: entry.baseValue,
-      valueType: entry.baseValueType
-    }))
-})
-
-// Diffee entries for side-by-side
-const diffeeEntries = computed<RegistryEntry[]>(() => {
-  if (props.mode !== 'comparison') return []
-  const query = searchQuery.value.toLowerCase().trim()
-  return (entries.value as RegistryDiffEntry[])
-    .filter((entry) => entry.status !== DiffStatus.Del)
-    .filter((entry) => !query || entry.name.toLowerCase().includes(query))
-    .map((entry) => ({
-      name: entry.name,
-      type: entry.type,
-      path: entry.path,
-      value: entry.diffeeValue,
-      valueType: entry.diffeeValueType
-    }))
-})
-
 const tableColumns = computed(() => {
   if (props.mode === 'single') {
     return singleModeColumns.value
@@ -571,8 +493,7 @@ function getRowProps(row: RegistryEntry | RegistryDiffEntry) {
 
       <!-- Data Tables -->
       <div v-else>
-        <!-- Unified View -->
-        <div v-if="mode === 'single' || layout === 'unified'">
+        <div>
           <div v-if="filteredEntries.length > 0" class="table-container">
             <NDataTable
               :columns="tableColumns"
@@ -588,33 +509,6 @@ function getRowProps(row: RegistryEntry | RegistryDiffEntry) {
               :description="
                 searchQuery ? `No entries matching '${searchQuery}'` : 'No entries found'
               "
-            />
-          </div>
-        </div>
-
-        <!-- Side-by-Side View -->
-        <div
-          v-else-if="mode === 'comparison' && layout === 'side-by-side'"
-          class="side-by-side-container"
-        >
-          <div class="side-by-side-panel">
-            <h3 class="panel-title">Base ({{ baseCommit?.name }})</h3>
-            <NDataTable
-              :columns="sideBySideColumns"
-              :data="baseEntries"
-              striped
-              virtual-scroll
-              :max-height="900"
-            />
-          </div>
-          <div class="side-by-side-panel">
-            <h3 class="panel-title">Diffee ({{ diffeeCommit?.name }})</h3>
-            <NDataTable
-              :columns="sideBySideColumns"
-              :data="diffeeEntries"
-              striped
-              virtual-scroll
-              :max-height="900"
             />
           </div>
         </div>
@@ -800,34 +694,6 @@ function getRowProps(row: RegistryEntry | RegistryDiffEntry) {
 :deep(.n-data-table-tr.diff-row-del:hover),
 :deep(.n-data-table-tr.diff-row-del:hover .n-data-table-td) {
   background-color: #fecaca !important; /* red-300 */
-}
-
-/* Side-by-side container */
-.side-by-side-container {
-  display: flex;
-  gap: 16px;
-  height: 100%;
-  margin-top: 16px;
-}
-
-.side-by-side-panel {
-  flex: 1;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-}
-
-.panel-title {
-  font-size: 14px;
-  font-weight: 600;
-  padding: 8px 12px;
-  border-bottom: 1px solid #e5e7eb;
-  margin: 0 0 12px 0;
 }
 
 /* Highlighted row for deep-linking */

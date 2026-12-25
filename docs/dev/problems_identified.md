@@ -41,8 +41,6 @@ This document summarizes technical debt and issues found in the OSWatcher fronte
 - **Composables**: `useFilesystemInspector` and `useRegistryInspector` for state management
 
 **Remaining Duplication** (low priority):
-- Old components still exist (OSView, DiffView, FilesystemTree, RegistryTree)
-  - Marked for deletion once fully migrated
 - Some GraphQL connection parsing could be extracted further
 
 ---
@@ -57,7 +55,6 @@ This document summarizes technical debt and issues found in the OSWatcher fronte
 
 **Remaining Hard-Coded Values**:
 - `useFetchHomeData.ts:25` - `MAIN_BRANCHES = ['ubuntu-server']` (should be configurable)
-- `PDBExplorer.vue:14` - `NTOSKRNL_PATH = '/Windows/System32/ntoskrnl.exe'` (should be dynamic)
 - `windows/registry.ts` - Hard-coded system hive paths
 
 **Impact**: Medium - makes configuration less flexible
@@ -189,12 +186,7 @@ function retry() {
 **Severity**: 🟢 Low
 **Status**: 🟢 **IMPROVED** (new code avoids `any`)
 
-**Examples** (legacy code):
-- `CommitsTable.vue:7` - `commits: any[]`
-- `CommitExpansion.vue:9` - `commit: any`
-- `TreeExplorer.vue:111` - `item: any` in function parameters
-
-**Status**: New Inspector code uses proper TypeScript types throughout. Legacy components still have `any` usage.
+**Status**: New Inspector code uses proper TypeScript types throughout.
 
 ---
 
@@ -267,7 +259,6 @@ InspectorView (orchestrator)
 **Benefits**:
 - Single source of truth for navigation/diff logic
 - Mode detection automatic (single vs comparison)
-- Layout switching built-in (unified vs side-by-side)
 - Easy to add new tabs (e.g., PDB)
 - Consistent UX across all features
 
@@ -307,7 +298,6 @@ InspectorView (orchestrator)
 ### Immediate (High Priority)
 1. **Add Error Boundaries** - Wrap InspectorView and HomeView
 2. **Add Basic Tests** - Start with utils and composables
-3. **Remove Legacy Components** - Delete OSView, DiffView, old tree components
 
 ### Short Term (Medium Priority)
 4. **Extract Hard-Coded Values** - Make MAIN_BRANCHES configurable
@@ -335,7 +325,6 @@ InspectorView (orchestrator)
 - ❌ Error boundaries and error handling
 - ❌ Test coverage (0% currently)
 - ⚠️ Hard-coded configuration values
-- ⚠️ Legacy components cleanup
 
 ### Key Architecture Decisions
 1. **Mode-Aware Components** - Single component handles both single and comparison modes

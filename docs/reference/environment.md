@@ -32,7 +32,7 @@ if (!apiUri) {
 }
 ```
 
-**File Location:** `src/graphql-client.ts:6-8`, `src/download.ts`, `src/utils/filesystem.ts`
+**File Location:** `src/graphql-client.ts:6-8`, `src/utils/filesystem.ts`
 
 ## Environment File Setup
 

@@ -27,7 +27,6 @@ import { useFilesystemInspector } from '@/composables/useFilesystemInspector'
 import { useTableFilter } from '@/composables/useTableFilter'
 import type {
   InspectorMode,
-  InspectorLayout,
   CommitContext,
   FilesystemEntry,
   FilesystemDiffEntry
@@ -42,7 +41,6 @@ import DiffStatusFilter from './DiffStatusFilter.vue'
 
 const props = defineProps({
   mode: { type: String as PropType<InspectorMode>, required: true },
-  layout: { type: String as PropType<InspectorLayout>, default: 'unified' },
   commit: { type: Object as PropType<CommitContext>, default: undefined },
   baseCommit: { type: Object as PropType<CommitContext>, default: undefined },
   diffeeCommit: { type: Object as PropType<CommitContext>, default: undefined },
@@ -62,7 +60,6 @@ const {
   setStatusFilter
 } = useFilesystemInspector(
   props.mode,
-  props.layout,
   props.commit,
   props.baseCommit,
   props.diffeeCommit,
@@ -418,66 +415,6 @@ const comparisonModeColumns = computed<DataTableColumns<FilesystemDiffEntry>>(()
   }
 ])
 
-const sideBySideColumns = computed<DataTableColumns<FilesystemEntry>>(() => [
-  {
-    key: 'icon',
-    title: '',
-    width: 50,
-    render: (row) =>
-      h(
-        NIcon,
-        { size: 20 },
-        { default: () => h(row.type === TreeNodeType.Blob ? DocumentOutline : FolderOutline) }
-      )
-  },
-  {
-    key: 'name',
-    title: 'Name',
-    render: (row) =>
-      h(
-        'span',
-        {
-          onClick: () => row.type === TreeNodeType.Tree && navigateToPath(row.path, row.type),
-          style: {
-            cursor: row.type === TreeNodeType.Tree ? 'pointer' : 'default',
-            fontWeight: row.type === TreeNodeType.Tree ? '600' : '400'
-          }
-        },
-        row.name
-      )
-  }
-])
-
-const baseEntries = computed<FilesystemEntry[]>(() => {
-  if (props.mode !== 'comparison') return []
-  const query = searchQuery.value.toLowerCase().trim()
-  return (entries.value as FilesystemDiffEntry[])
-    .filter((entry) => entry.status !== 'NEW')
-    .filter((entry) => !query || entry.name.toLowerCase().includes(query))
-    .map((entry) => ({
-      name: entry.name,
-      type: entry.type,
-      hash: entry.baseHash || entry.hash,
-      size: entry.baseSize || entry.size,
-      path: entry.path
-    }))
-})
-
-const diffeeEntries = computed<FilesystemEntry[]>(() => {
-  if (props.mode !== 'comparison') return []
-  const query = searchQuery.value.toLowerCase().trim()
-  return (entries.value as FilesystemDiffEntry[])
-    .filter((entry) => entry.status !== 'DELETED')
-    .filter((entry) => !query || entry.name.toLowerCase().includes(query))
-    .map((entry) => ({
-      name: entry.name,
-      type: entry.type,
-      hash: entry.diffeeHash || entry.hash,
-      size: entry.diffeeSize || entry.size,
-      path: entry.path
-    }))
-})
-
 const tableColumns = computed(() => {
   if (props.mode === 'single') {
     return singleModeColumns.value
@@ -591,8 +528,7 @@ function getRowProps(row: FilesystemEntry | FilesystemDiffEntry) {
         />
       </div>
 
-      <!-- Unified View (Single Mode or Unified Layout) -->
-      <div v-else-if="mode === 'single' || layout === 'unified'" class="table-container">
+      <div v-else class="table-container">
         <NDataTable
           :columns="tableColumns"
           :data="filteredEntries as any"
@@ -601,33 +537,6 @@ function getRowProps(row: FilesystemEntry | FilesystemDiffEntry) {
           virtual-scroll
           :max-height="900"
         />
-      </div>
-
-      <!-- Side-by-Side View (Comparison Mode Only) -->
-      <div
-        v-else-if="mode === 'comparison' && layout === 'side-by-side'"
-        class="side-by-side-container"
-      >
-        <div class="side-by-side-panel">
-          <h3 class="panel-title">Base ({{ baseCommit?.name }})</h3>
-          <NDataTable
-            :columns="sideBySideColumns"
-            :data="baseEntries"
-            striped
-            virtual-scroll
-            :max-height="900"
-          />
-        </div>
-        <div class="side-by-side-panel">
-          <h3 class="panel-title">Diffee ({{ diffeeCommit?.name }})</h3>
-          <NDataTable
-            :columns="sideBySideColumns"
-            :data="diffeeEntries"
-            striped
-            virtual-scroll
-            :max-height="900"
-          />
-        </div>
       </div>
     </div>
   </div>
@@ -746,33 +655,6 @@ function getRowProps(row: FilesystemEntry | FilesystemDiffEntry) {
 :deep(.n-data-table-tr.highlighted-file:hover .n-data-table-td) {
   background-color: #dbeafe !important;
   /* blue-100 - slightly darker on hover */
-}
-
-.side-by-side-container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-
-.side-by-side-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  padding: 16px;
-}
-
-.panel-title {
-  margin: 0 -16px 12px -16px;
-  font-size: 16px;
-  font-weight: 600;
-  color: #374151;
-  padding: 12px 16px;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
 }
 
 /* Improve row hover state */

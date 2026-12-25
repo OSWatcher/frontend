@@ -123,7 +123,6 @@ describe('commit without one of the registry hives', () => {
     missingHive = '/Windows/System32/config/SAM'
     const { availableHives, error } = useRegistryInspector(
       'comparison',
-      'unified',
       undefined,
       { hash: 'base', name: 'base' },
       { hash: 'diffee', name: 'diffee' }

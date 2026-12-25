@@ -18,7 +18,7 @@ COPY package*.json ./
 RUN npm install --include=dev
 
 # Copy TypeScript, Vue, ESLint, and other configuration files
-COPY tsconfig.json tsconfig.node.json tsconfig.app.json .eslintrc.cjs vue.config.js vite.config.ts ./
+COPY tsconfig.json tsconfig.node.json tsconfig.app.json .eslintrc.cjs vite.config.ts ./
 
 # Copy the rest of the source code
 COPY src/ src/

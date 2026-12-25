@@ -5,8 +5,8 @@ import gqlClient from '@/graphql-client'
 import { TRAVERSE_PATH, HAS_WINREG } from '@/queries'
 import { fetchFsRootHash } from '@/utils'
 const S32_CONFIG = '/Windows/System32/config'
-export const HKLM = 'HKEY_LOCAL_MACHINE'
-export const HKU = 'HKEY_USERS'
+const HKLM = 'HKEY_LOCAL_MACHINE'
+const HKU = 'HKEY_USERS'
 
 export interface WinRegHive {
   path: string

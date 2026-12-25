@@ -17,9 +17,7 @@ This document provides a complete technical reference for the OSWatcher Frontend
 ├── vite.config.ts          # Vite build configuration
 ├── tsconfig.json           # TypeScript configuration
 ├── codegen.yml             # GraphQL code generation config
-├── schema.graphql          # GraphQL schema definition
-├── env.d.ts                # Environment variable types
-└── vue.config.js           # Vue configuration
+└── env.d.ts                # Environment variable types
 ```
 
 ### Source Code Structure (`src/`)
@@ -33,7 +31,7 @@ src/
 │   ├── FilesystemInspector.vue  # Filesystem inspector (single/comparison)
 │   ├── RegistryInspector.vue    # Registry inspector (single/comparison)
 │   ├── PDBInspector.vue         # PDB inspector (single/comparison)
-│   ├── InspectorHeader.vue      # Mode switcher and layout controls
+│   ├── InspectorHeader.vue      # Commit info, breadcrumbs, controls
 │   ├── DiffStatusFilter.vue     # Diff status filtering component
 │   ├── MonacoStructDiff.vue     # Monaco diff editor for C structs
 │   └── CommitGraph.vue          # D3.js commit visualization
@@ -50,14 +48,12 @@ src/
 ├── router/                 # Vue Router configuration
 │   └── index.ts
 ├── stores/                 # Pinia state stores
-│   └── auth.ts             # Authentication state
 ├── monaco-setup.ts         # Monaco Editor configuration
 ├── main.ts                 # Application entry point
 ├── App.vue                 # Root component
 ├── queries.ts              # GraphQL queries
 ├── graphql-client.ts       # Apollo Client configuration
-├── graphql-types.ts        # Generated GraphQL types
-└── download.ts             # File download utilities
+└── graphql-types.ts        # Generated GraphQL types
 ```
 
 ## Core Application Architecture
@@ -155,7 +151,7 @@ Execute DIFF_NODES Query
     ↓
 Process Diff Results (NEW/MOD/DEL)
     ↓
-Render Side-by-Side Diff View
+Render Diff View
     ↓
 Handle User Navigation within Diff
 ```
@@ -236,24 +232,23 @@ Every piece of data in the system is identified by a cryptographic hash:
 - Efficient comparison operations
 - Tamper detection
 
-### 2. Three-View Architecture
+### 2. View Architecture
 
 #### HomeView - Commit History
 - **Purpose**: Browse commit timeline
 - **Data Source**: `fetchCommitHistory` query
-- **Navigation**: Click commit → OSView
+- **Navigation**: Click commit → InspectorView
 - **Features**: Branch selection, commit metadata display
 
-#### OSView - Operating System Exploration
+#### InspectorView (single mode) - Operating System Exploration
 - **Purpose**: Explore individual commit contents
 - **Data Sources**: Multiple queries based on available data types
 - **Navigation**: Multi-tab interface (Filesystem, Registry, PDB)
 - **Features**: Tree navigation, search, content viewing
 
-#### DiffView - Commit Comparison
+#### InspectorView (comparison mode) - Commit Comparison
 - **Purpose**: Compare two commits
 - **Data Source**: `DIFF_NODES` query
-- **Navigation**: Side-by-side diff display
 - **Features**: Hierarchical diff, status filtering (NEW/MOD/DEL)
 
 ### 3. Tree Exploration Pattern
@@ -317,10 +312,9 @@ The diff algorithm is implemented as a Neo4j stored procedure (`oswatcher.diffTr
 The algorithm can recurse into these node types:
 - `Tree` - Filesystem directories
 - `WinRegKey` - Windows Registry keys
-- `WinStruct` - Windows struct definitions (from PDB)
-- `WinStructField` - Struct field definitions
+- `Struct` - Struct definitions (from PDB)
 
-Non-recursable nodes (like `Blob`, `Symbol`, `Syscall`) are treated as leaf nodes.
+Non-recursable nodes (like `Blob`, `Symbol`, `StructField`) are treated as leaf nodes.
 
 **Relationship Property Limitations:**
 - Currently, only the `name` relationship property is exposed in diff results
@@ -353,7 +347,6 @@ Frontend Display:
 **Implementation Files:**
 - Java Procedure: `/oswatcher-procedures/src/main/java/io/oswatcher/TreeDiffRecursiveProcedure.java`
 - GraphQL API: `/graphql-api/src/diff/diff.ts`
-- Frontend Components: `/src/components/diff/TreeDiffExplorer.vue`
 
 ## Component Architecture
 
@@ -363,7 +356,7 @@ The inspector architecture supports both single-commit and comparison modes:
 
 ```
 InspectorView (View)
-├── InspectorHeader (Mode switcher, layout controls)
+├── InspectorHeader (Commit info, breadcrumbs, controls)
 └── Inspector Components (Mode-aware)
     ├── FilesystemInspector
     ├── RegistryInspector

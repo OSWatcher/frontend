@@ -43,9 +43,8 @@ The unified Inspector architecture replaces the old separate OSView/DiffView pat
 **Key Principles:**
 1. **Single Responsibility**: One view orchestrates everything (InspectorView)
 2. **Mode-Aware Components**: Components adapt based on mode (single vs comparison)
-3. **Layout Flexibility**: Support both unified and side-by-side layouts
-4. **Type Safety**: Full TypeScript coverage with discriminated unions
-5. **Async Loading**: Don't block UI while checking capabilities
+3. **Type Safety**: Full TypeScript coverage
+4. **Async Loading**: Don't block UI while checking capabilities
 
 ### Architecture Overview
 
@@ -72,7 +71,6 @@ InspectorView (Orchestrator)
 
 **Query Parameters**:
 - `path` - Initial filesystem path to navigate to
-- `layout` - Layout mode for comparison ('unified' | 'side-by-side')
 - `branch` - Branch name for display in breadcrumbs
 
 **Key Features**:
@@ -107,13 +105,12 @@ async function initializeInspector() {
 
 **Location**: `src/components/InspectorHeader.vue`
 
-**Responsibility**: Displays commit information, breadcrumbs, and controls (layout toggle, comparison management).
+**Responsibility**: Displays commit information, breadcrumbs, and controls (comparison management).
 
 **Props**:
 ```typescript
 interface Props {
   mode: InspectorMode           // 'single' | 'comparison'
-  layout: InspectorLayout       // 'unified' | 'side-by-side'
   commit?: CommitContext        // For single mode
   baseCommit?: CommitContext    // For comparison mode
   diffeeCommit?: CommitContext  // For comparison mode
@@ -127,7 +124,6 @@ interface Props {
 - Breadcrumb navigation (Home → Branch → Commit)
 - "Add vs" button in single mode
 - "Remove comparison" button in comparison mode
-- Layout toggle (unified ↔ side-by-side) in comparison mode
 
 ### FilesystemInspector.vue
 
@@ -149,14 +145,9 @@ const singleModeColumns = [
   { icon, name, type, size, actions (download) }
 ]
 
-// Comparison Mode (Unified)
+// Comparison Mode
 const comparisonModeColumns = [
   { icon, name, status, size }
-]
-
-// Side-by-Side
-const sideBySideColumns = [
-  { icon, name, type, size }
 ]
 ```
 
@@ -206,7 +197,6 @@ interface RegistryHive {
 ```typescript
 export function useFilesystemInspector(
   mode: InspectorMode,
-  layout: InspectorLayout,
   commit?: CommitContext,
   baseCommit?: CommitContext,
   diffeeCommit?: CommitContext,
@@ -244,7 +234,6 @@ export function useFilesystemInspector(
 ```typescript
 export function useRegistryInspector(
   mode: InspectorMode,
-  layout: InspectorLayout,
   commit?: CommitContext,
   baseCommit?: CommitContext,
   diffeeCommit?: CommitContext
@@ -294,20 +283,13 @@ export function parseFilesystemEntries(rawEntries, currentPath): FilesystemEntry
 export function parseFilesystemDiffEntries(rawDiffEntries, currentPath): FilesystemDiffEntry[]
 
 // Path manipulation
-export function joinPath(base: string, segment: string): string
-export function splitPath(path: string): string[]
 export function getParentPath(path: string): string
-
-// Display helpers
-export function formatFileSize(bytes?: number): string
-export function getStatusTagType(status: DiffStatus): 'success' | 'warning' | 'error'
-export function getDownloadUrl(hash: string): string
 
 // Breadcrumbs
 export function generateBreadcrumbs(path: string, includeHome = true): BreadcrumbItem[]
 
 // Sorting
-export function sortFilesystemEntries<T extends FilesystemEntry>(entries: T[]): T[]
+export function sortEntries<T extends FilesystemEntry>(entries: T[]): T[]
 ```
 
 ### registry.ts
@@ -324,14 +306,8 @@ export function parseRegistryEntries(rawEntries, currentPath): RegistryEntry[]
 // Parse GraphQL diff response into RegistryDiffEntry[]
 export function parseRegistryDiffEntries(rawDiffEntries, currentPath): RegistryDiffEntry[]
 
-// Path manipulation (uses '/' like filesystem)
-export function joinRegistryPath(base: string, segment: string): string
-export function splitRegistryPath(path: string): string[]
-export function getParentRegistryPath(path: string): string
-
 // Display helpers
 export function formatRegistryValue(value?: string, maxLength = 100): string
-export function getRegistryStatusTagType(status: DiffStatus): TagType
 
 // Breadcrumbs
 export function generateRegistryBreadcrumbs(
@@ -356,7 +332,6 @@ export function sortRegistryEntries<T extends RegistryEntry>(entries: T[]): T[]
 ```typescript
 // Mode discrimination
 export type InspectorMode = 'single' | 'comparison'
-export type InspectorLayout = 'unified' | 'side-by-side'
 
 // Commit context
 export interface CommitContext {
@@ -436,7 +411,7 @@ export interface RegistryBreadcrumbItem {
 /inspect/:commitHash           → InspectorView (single mode)
   - Query params: ?path=<path>&branch=<name>
 /inspect/:baseHash/vs/:diffeeHash → InspectorView (comparison mode)
-  - Query params: ?path=<path>&layout=<layout>&branch=<name>
+  - Query params: ?path=<path>&branch=<name>
 ```
 
 ### Route Evolution
@@ -669,7 +644,6 @@ async function initialize() {
 ### Component Tests
 - Inspector components with mock data
 - Test both single and comparison modes
-- Test layout switching
 
 ### E2E Tests
 - Full navigation flows
