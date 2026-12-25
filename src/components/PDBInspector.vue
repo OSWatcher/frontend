@@ -166,14 +166,14 @@ const baseBlobSelectOptions = computed(() =>
   }))
 )
 
-// Unified blob selector for comparison mode: list of changed binary paths
+// Unified blob selector for comparison mode: changed binaries present in both commits
 const comparisonBlobSelectOptions = computed(() => {
-  const paths = new Set<string>()
-  availableBlobs.value.forEach((b: SymbolBlob) => paths.add(b.blobPath))
-  diffeeAvailableBlobs.value.forEach((b: SymbolBlob) => paths.add(b.blobPath))
-  return Array.from(paths)
+  const diffeePaths = new Set(diffeeAvailableBlobs.value.map((b: SymbolBlob) => b.blobPath))
+  return availableBlobs.value
+    .map((b: SymbolBlob) => b.blobPath)
+    .filter((path: string) => diffeePaths.has(path))
     .sort()
-    .map((path) => ({ label: path, value: path }))
+    .map((path: string) => ({ label: path, value: path }))
 })
 
 const selectedBlobPath = computed({
@@ -578,6 +578,11 @@ const structColumns = computed(() => {
           <NSelect
             :value="selectedBlobPath"
             :options="mode === 'comparison' ? comparisonBlobSelectOptions : baseBlobSelectOptions"
+            :placeholder="
+              mode === 'comparison'
+                ? 'No changed binary exists in both commits'
+                : 'Select a binary to inspect'
+            "
             size="small"
             style="min-width: 300px; flex: 1"
             @update:value="selectedBlobPath = $event"

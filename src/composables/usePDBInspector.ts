@@ -225,12 +225,15 @@ export function usePDBInspector(
     }
 
     if (mode === 'comparison') {
-      const initialBaseBlob =
-        availableBlobs.value.find((b) => b.blobPath === targetBlobPath) || availableBlobs.value[0]
-      const initialDiffeeBlob =
-        diffeeAvailableBlobs.value.find((b) => b.blobPath === targetBlobPath) ||
-        diffeeAvailableBlobs.value[0]
-      await selectComparisonBlobs(initialBaseBlob, initialDiffeeBlob)
+      const diffeeByPath = new Map(diffeeAvailableBlobs.value.map((b) => [b.blobPath, b]))
+      const commonBlobs = availableBlobs.value.filter((b) => diffeeByPath.has(b.blobPath))
+      const initialBlob = commonBlobs.find((b) => b.blobPath === targetBlobPath) || commonBlobs[0]
+      if (!initialBlob) {
+        selectedBlob.value = null
+        selectedDiffeeBlob.value = null
+        return
+      }
+      await selectComparisonBlobs(initialBlob, diffeeByPath.get(initialBlob.blobPath)!)
     }
   }
 
