@@ -38,8 +38,9 @@ export function parseRegistryDiffEntries(
   currentPath: string
 ): RegistryDiffEntry[] {
   return rawDiffEntries.map((entry) => {
-    const value = entry.new_props?.value || entry.old_props?.value
-    const valueType = entry.new_props?.type || entry.old_props?.type
+    const current = entry.new_props ?? entry.old_props
+    const value = current?.value
+    const valueType = current?.type
 
     return {
       name: entry.name,
@@ -127,6 +128,7 @@ export function getRegistryStatusTagType(
  * Format registry value for display
  */
 export function formatRegistryValue(value: string | undefined, maxLength = 100): string {
+  if (value === '') return '(empty)'
   if (!value) return '-'
   if (value.length > maxLength) {
     return value.substring(0, maxLength) + '...'
