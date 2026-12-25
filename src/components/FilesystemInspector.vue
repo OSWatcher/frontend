@@ -530,7 +530,7 @@ function getRowProps(row: FilesystemEntry | FilesystemDiffEntry) {
           v-for="(item, index) in breadcrumbs"
           :key="index"
           :clickable="!!item.path"
-          @click="item.path ? navigateToPath(item.path) : undefined"
+          @click="item.path ? navigateToPath(item.path, TreeNodeType.Tree) : undefined"
         >
           <NIcon v-if="item.icon" :size="16">
             <component :is="getIconComponent(item.icon)" />
