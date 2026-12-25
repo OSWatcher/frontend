@@ -48,6 +48,10 @@ export function useRegistryInspector(
   const statusFilter = ref<DiffStatus[]>([])
   let filterDebounceTimer: ReturnType<typeof setTimeout> | null = null
 
+  // Only the latest navigation may update the view; older responses are dropped
+  let latestRequest = 0
+  let requestedPath = targetPath
+
   /**
    * Parsed and sorted entries
    */
@@ -269,12 +273,15 @@ export function useRegistryInspector(
       return
     }
 
+    const request = ++latestRequest
+    requestedPath = path
     isLoading.value = true
     error.value = null
 
     try {
       if (mode === 'single') {
         const entries = await fetchEntriesForSingleMode(selectedHive.value.hash, path)
+        if (request !== latestRequest) return
         rawEntries.value = entries
         currentPath.value = path
       } else {
@@ -283,6 +290,7 @@ export function useRegistryInspector(
           (selectedHive.value as any).diffeeHash,
           path
         )
+        if (request !== latestRequest) return
         rawEntries.value = entries
         currentPath.value = path
       }
@@ -290,10 +298,11 @@ export function useRegistryInspector(
       // Set the highlighted key
       highlightedKey.value = keyToHighlight
     } catch (err) {
+      if (request !== latestRequest) return
       error.value = err instanceof Error ? err : new Error(String(err))
       rawEntries.value = []
     } finally {
-      isLoading.value = false
+      if (request === latestRequest) isLoading.value = false
     }
   }
 
@@ -326,7 +335,7 @@ export function useRegistryInspector(
 
     // Debounce the refetch
     filterDebounceTimer = setTimeout(() => {
-      navigateToPath(currentPath.value)
+      navigateToPath(requestedPath)
     }, 1000)
   }
 

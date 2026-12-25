@@ -56,6 +56,10 @@ export function useFilesystemInspector(
   // Debounce timer for filter changes
   let filterDebounceTimer: ReturnType<typeof setTimeout> | null = null
 
+  // Only the latest navigation may update the view; older responses are dropped
+  let latestRequest = 0
+  let requestedPath = targetDirectory
+
   const entries = computed<FilesystemEntry[] | FilesystemDiffEntry[]>(() => {
     if (mode === 'single') {
       const parsed = parseFilesystemEntries(
@@ -195,6 +199,8 @@ export function useFilesystemInspector(
   }
 
   async function navigateToDirectory(dirPath: string, fileToHighlight?: string): Promise<void> {
+    const request = ++latestRequest
+    requestedPath = dirPath
     isLoading.value = true
     error.value = null
     try {
@@ -211,6 +217,7 @@ export function useFilesystemInspector(
           throw new Error(`Directory ${dirPath} not found`)
         }
         const entries = await fetchEntriesForSingleMode(targetTreeHash)
+        if (request !== latestRequest) return
         rawEntries.value = entries
         currentPath.value = dirPath
         highlightedFile.value = fileToHighlight || ''
@@ -230,15 +237,17 @@ export function useFilesystemInspector(
           diffeeFsRootHash.value,
           dirPath
         )
+        if (request !== latestRequest) return
         rawEntries.value = entries
         currentPath.value = dirPath
         highlightedFile.value = fileToHighlight || ''
       }
     } catch (err) {
+      if (request !== latestRequest) return
       error.value = err instanceof Error ? err : new Error(String(err))
       rawEntries.value = []
     } finally {
-      isLoading.value = false
+      if (request === latestRequest) isLoading.value = false
     }
   }
 
@@ -286,7 +295,7 @@ export function useFilesystemInspector(
 
     // Debounce the refetch
     filterDebounceTimer = setTimeout(() => {
-      navigateToDirectory(currentPath.value, highlightedFile.value)
+      navigateToDirectory(requestedPath, highlightedFile.value)
     }, 1000)
   }
 
