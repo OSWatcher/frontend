@@ -649,7 +649,7 @@ export function usePDBInspector(
       return parseFieldDiffEntries(response.data?.diffNodesAt?.items || [])
     } catch (err) {
       console.error('Error fetching struct field diff:', err)
-      return []
+      throw err
     }
   }
 
@@ -667,7 +667,7 @@ export function usePDBInspector(
       return parseStructFieldEntries(edges)
     } catch (err) {
       console.error('Error fetching struct fields:', err)
-      return []
+      throw err
     }
   }
 

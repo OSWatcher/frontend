@@ -92,17 +92,17 @@ export function useRegistryInspector(
         if (!baseCommit || !diffeeCommit) {
           throw new Error('Base and diffee commits are required for comparison mode')
         }
-        // For comparison mode, fetch hives from base commit
-        // (assuming both commits have the same hive structure)
+        // For comparison mode, only hives present in both commits can be compared
         const baseHives = await GetSystemHives(baseCommit.hash)
         const diffeeHives = await GetSystemHives(diffeeCommit.hash)
 
+        const diffeeHashes = new Map(diffeeHives.map((h) => [h.mount_path, h.winreg_hash]))
         availableHives.value = baseHives
-          .filter((baseHive, index) => baseHive.winreg_hash && diffeeHives[index]?.winreg_hash)
-          .map((baseHive, index) => ({
-            mountPath: baseHive.mount_path,
-            hash: baseHive.winreg_hash!,
-            diffeeHash: diffeeHives[index].winreg_hash!
+          .filter((hive) => hive.winreg_hash && diffeeHashes.get(hive.mount_path))
+          .map((hive) => ({
+            mountPath: hive.mount_path,
+            hash: hive.winreg_hash!,
+            diffeeHash: diffeeHashes.get(hive.mount_path)!
           }))
       }
 

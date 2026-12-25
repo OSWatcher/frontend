@@ -17,22 +17,17 @@ import type { SymbolBlob, PDBContext, PDBContextDiff } from '@/types/pdb'
  * @returns Array of SymbolBlob objects
  */
 export async function fetchBlobsWithSymbols(commitHash: string): Promise<SymbolBlob[]> {
-  try {
-    const response = await gqlClient.query({
-      query: GET_BLOBS_WITH_SYMBOLS,
-      variables: { commitHash }
-    })
+  const response = await gqlClient.query({
+    query: GET_BLOBS_WITH_SYMBOLS,
+    variables: { commitHash }
+  })
 
-    const blobs = response.data?.getBlobsWithSymbols || []
-    return blobs.map((b: { blob_hash: string; blob_path: string }) => ({
-      blobHash: b.blob_hash,
-      blobPath: b.blob_path,
-      displayName: b.blob_path.split('/').pop() || b.blob_path
-    }))
-  } catch (err) {
-    console.error('Error fetching blobs with symbols:', err)
-    return []
-  }
+  const blobs = response.data?.getBlobsWithSymbols || []
+  return blobs.map((b: { blob_hash: string; blob_path: string }) => ({
+    blobHash: b.blob_hash,
+    blobPath: b.blob_path,
+    displayName: b.blob_path.split('/').pop() || b.blob_path
+  }))
 }
 
 /**
