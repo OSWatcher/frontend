@@ -12,7 +12,7 @@ describe('catalog', () => {
       ['BOXES', 'Registry', 'tree'],
       ['MARKS', 'Symbols', 'table'],
       ['LAYOUTS', 'Structs', 'struct'],
-      ['TYPE', 'Type', null]
+      ['TYPE', '', null]
     ])
   })
 

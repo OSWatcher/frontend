@@ -28,24 +28,26 @@ const name = computed(() => parseSelector(props.selector).names.at(-1))
 /** Enough of an attribute to identify the node: there is usually one */
 const MAX_ATTRIBUTES = 20
 
-async function attributesOf(node: { kind: string; hash: string }, rels: string[]) {
-  const attributes = props.catalog.entries.filter(
-    ({ rel, display }) => rel && !display && rels.includes(rel)
-  )
-  return Promise.all(
+/** The manifests say what a node can have: the API only tells what can be browsed. */
+async function attributesOf({ kind, hash }: { kind: string; hash: string }) {
+  const { catalog, formatProp } = props
+  const attributes = catalog.entries.filter(({ from, display }) => !display && from.includes(kind))
+  const lists = await Promise.all(
     attributes.map(async ({ rel, title }) => {
-      const { children } = await query(ChildrenDocument, {
-        of: { kind: node.kind, hash: node.hash },
-        rel,
-        first: MAX_ATTRIBUTES,
-        withTotal: false
+      const variables = { of: { kind, hash }, rel, first: MAX_ATTRIBUTES, withTotal: false }
+      const { children } = await query(ChildrenDocument, variables)
+      return children!.items.flatMap(({ name, node }) => {
+        const specs = catalog.propsOf([node.kind])
+        return specs.length === 0
+          ? [{ title, text: name }]
+          : specs.map((spec) => ({
+              title: title || propTitle(spec.name),
+              text: format(spec, node.props[spec.name], formatProp)
+            }))
       })
-      const texts = children!.items.map(({ name, node }) =>
-        [name, ...Object.values(node.props)].filter(Boolean).join(' ')
-      )
-      return { title, text: texts.join(', ') }
     })
   )
+  return lists.flat()
 }
 
 const { data, error, loading } = useAsync(
@@ -72,7 +74,7 @@ const { data, error, loading } = useAsync(
               text: format(spec, node.props[spec.name], props.formatProp)
             }))
           : [],
-        attributes: node ? await attributesOf(node, node.entryPoints) : []
+        attributes: node ? await attributesOf(node) : []
       }))
     )
   }
@@ -113,8 +115,8 @@ const openResource = ({ rel }: Entry) => browse(collection(props.selector, rel!)
           <dt>Kind</dt>
           <dd>{{ version.node.kind }}</dd>
           <template
-            v-for="{ title, text } in [...version.props, ...version.attributes]"
-            :key="title"
+            v-for="({ title, text }, i) in [...version.props, ...version.attributes]"
+            :key="i"
           >
             <dt>{{ title }}</dt>
             <dd>{{ text }}</dd>

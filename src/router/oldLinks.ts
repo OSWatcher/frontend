@@ -18,7 +18,9 @@ async function translate(to: RouteLocationNormalized): Promise<Partial<Inspector
   // The old tabs were the entry points of today, by their titles
   const tab = (text('regHive') && 'registry') || text('pdbTab') || text('tab')
   const title = tab === 'pdb' ? 'symbols' : tab
-  const entry = catalog.entries.find((entry) => entry.title.toLowerCase() === title)
+  const entry = catalog.entries.find(
+    (entry) => entry.display && entry.title.toLowerCase() === title
+  )
 
   if (!entry?.rel) {
     const directory = below('/', text('directory') || text('path'))

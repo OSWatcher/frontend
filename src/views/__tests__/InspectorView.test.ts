@@ -90,4 +90,18 @@ describe('InspectorView', () => {
     await flushPromises()
     expect(tabs()).toEqual(['Filesystem', 'Registry'])
   })
+
+  it('shows the attributes of a file in its details, not as a tab', async () => {
+    // Like the API, which only lists what can be browsed in `entryPoints`
+    answers.Resolve = () => ({ resolve: [{ state: 'FOUND', node: node('File', 'h') }] })
+    answers.Children = ({ rel }) => ({
+      children: {
+        next: null,
+        items: rel === 'TYPE' ? [{ name: 'mime', node: node('Mime', 'm', { mime: 'text/x' }) }] : []
+      }
+    })
+    const { wrapper, tabs } = await open('/inspect/a?select=notes')
+    expect(wrapper.find('.details dl').text()).toMatch(/Mime\s*text\/x/)
+    expect(tabs()).toEqual(['Filesystem'])
+  })
 })

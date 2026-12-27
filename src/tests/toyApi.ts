@@ -12,7 +12,7 @@ const edge = (from: string, rel: string, to: string, display?: string, title?: s
   from,
   rel,
   to,
-  entryPoint: !!title,
+  entryPoint: !!title || rel === 'TYPE',
   display,
   title
 })
@@ -36,13 +36,13 @@ export const MANIFESTS: ManifestsQuery['manifests'] = [
       { name: 'Box', props: [] },
       { name: 'Toy', props: [{ name: 'unit_price', type: 'int', format: 'hex' }] },
       { name: 'Mark', props: [{ name: 'address', type: 'string', format: 'hex' }] },
-      { name: 'Mime', props: [] }
+      { name: 'Mime', props: [{ name: 'mime', type: 'string' }] }
     ],
     edges: [
       edge('File', 'BOXES', 'Box', 'tree', 'Registry'),
       edge('File', 'MARKS', 'Mark', 'table', 'Symbols'),
       edge('File', 'LAYOUTS', 'Box', 'struct', 'Structs'),
-      edge('File', 'TYPE', 'Mime', undefined, 'Type'),
+      edge('File', 'TYPE', 'Mime'),
       edge('Box', 'IN_BOX', 'Box'),
       edge('Box', 'IN_BOX', 'Toy')
     ]

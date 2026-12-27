@@ -7,6 +7,7 @@ export type PropSpec = Manifest['kinds'][number]['props'][number]
 export interface Entry {
   /** Null for the tree of the commit, which selectors reach without naming a relationship */
   rel: string | null
+  /** Empty for an attribute without one */
   title: string
   /** Null for an attribute, only shown on the node it is attached to */
   display: string | null
@@ -43,7 +44,7 @@ export class Catalog {
         }
         const entry: Entry = {
           rel: from === COMMIT ? null : rel,
-          title: title ?? rel,
+          title: title ?? '',
           display: display ?? null,
           from: [from],
           kinds: [to]
