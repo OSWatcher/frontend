@@ -57,7 +57,7 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 | `src/composables/` | `useInspectorRoute` and `useSpanRoute` (the state in the URL, and the links to every view), `useListing` (paging, opened items), `usePages`, `useAsync` |
 | `src/queries.graphql` | Every GraphQL operation |
 | `src/graphql-types.ts` | Generated, do not edit |
-| `src/stores/` | Pinia: `manifests` (loaded once), `commitSelection` (home page) |
+| `src/stores/` | Pinia: `manifests` (loaded once) |
 | `src/tests/toyApi.ts` | A fake API with made-up resources, for the tests |
 
 ## Resources and renderers
@@ -91,7 +91,7 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `open` (repeated) | Opened items, from `at` |
 | `select`, `kind` | Selected item, from `at`, and its kind |
 | `nocase` | The names of `at` match others that differ by case (`WINDOWS/system32` on old Windows) |
-| `commit` (repeated) | Columns of `/compare`, instead of `branch` |
+| `commit` (repeated) | Selected commits on `/`, columns of `/compare` instead of `branch` |
 | `set`, `sort` | Matrix: `STABLE`/`COMMON`/`UNIQUE` rows, `churn` or `first` appearance |
 | `filter`, `status` (repeated), `rows` | Part of a name, `ADDED`/`MODIFIED`/`REMOVED`, number of listed items |
 | `search`, `in` (repeated), `case` | Search modal: term, titles of the tabs to search, case sensitive |
@@ -109,6 +109,7 @@ Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
 - An opened item lists its first 100 children. The others are in its own page (`More in ...`).
 - A matrix is limited to 300,000 cells by the API: filter the symbols of a kernel by name, or compare
   fewer commits.
+- Keys of a matrix: arrows, Page Up/Down, Home/End (with Ctrl: first and last loaded row), Enter to open.
 - The rows of a matrix load as you scroll. Another order than by name loads them all.
 - A commit is in one group of the provenance only: the main branch, or the branch of its updates.
 - Search covers one commit inside its inspector, and the whole branch elsewhere, where it can run for

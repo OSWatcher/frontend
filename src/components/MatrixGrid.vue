@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { ABSENT, UNKNOWN, runsOf, versionColor, type Column, type Line } from '@/resources/matrix'
 
 /**
  * Rows × commits. The neighbours that are the same are drawn as one bar, so a change is a gap, not
  * only another colour. Only the rows on screen are in the page.
+ *
+ * The focus stays on the grid. The arrows move the active cell, which `aria-activedescendant` announces.
  */
 const props = defineProps<{
   columns: Column[]
   lines: Line[]
   /** `room` is how many characters can be seen */
   labelOf: (line: Line, version: number, room?: number) => string
+  /** All that is known about a cell */
+  explain: (line: Line, column: number) => string[]
 }>()
 const emit = defineEmits<{
   openCell: [line: Line, column: number]
@@ -50,7 +54,10 @@ watch(
 // Another list starts from its top
 watch(
   () => props.lines[0],
-  () => viewport.value && (viewport.value.scrollTop = 0)
+  () => {
+    active.value = null
+    if (viewport.value) viewport.value.scrollTop = 0
+  }
 )
 
 const isWide = computed(() => props.columns.length <= 8)
@@ -87,8 +94,14 @@ const bars = (line: Line) =>
       }
     })
 
+interface Tip {
+  line: Line
+  column: number
+  x: number
+  y: number
+}
 /** The cell under the mouse */
-const hovered = shallowRef<{ line: Line; column: number; x: number; y: number } | null>(null)
+const hovered = shallowRef<Tip | null>(null)
 
 function cellAt(event: MouseEvent) {
   const row = (event.target as Element).closest<HTMLElement>('[data-row]')
@@ -103,6 +116,9 @@ function cellAt(event: MouseEvent) {
 }
 
 function onMove(event: MouseEvent) {
+  // Scrolling under a still mouse also sends this event
+  if (activeTip.value && !event.movementX && !event.movementY) return
+  activeTip.value = null
   const cell = cellAt(event)
   hovered.value = cell && { ...cell, x: event.clientX, y: event.clientY }
 }
@@ -112,8 +128,99 @@ function onClick(event: MouseEvent) {
   if (cell && cell.line.cells[cell.column] >= 0) emit('openCell', cell.line, cell.column)
 }
 
+// ===================================================================
+// KEYBOARD
+// ===================================================================
+
+const id = useId()
+const active = ref<{ row: number; column: number } | null>(null)
+const activeCell = useTemplateRef<HTMLElement[]>('activeCell')
+/** What the active cell is, next to it: the same as for the mouse */
+const activeTip = shallowRef<Tip | null>(null)
+const isActiveShown = computed(
+  () =>
+    active.value !== null &&
+    active.value.row >= first.value &&
+    active.value.row < first.value + shown.value.length
+)
+const titleOf = (column: number) => {
+  const { name, date } = props.columns[column]
+  return `${name}, ${date.slice(0, 10)}`
+}
+
+function showActiveTip() {
+  const box = activeCell.value?.[0]?.getBoundingClientRect()
+  const { row, column } = active.value ?? { row: -1, column: 0 }
+  activeTip.value = box
+    ? { line: props.lines[row], column, x: box.right - 10, y: box.bottom }
+    : null
+}
+
+async function moveTo(row: number, column: number) {
+  const element = viewport.value
+  if (!element || props.lines.length === 0) return
+  const clamp = (value: number, count: number) => Math.min(Math.max(value, 0), count - 1)
+  row = clamp(row, props.lines.length)
+  column = clamp(column, props.columns.length)
+  active.value = { row, column }
+
+  // The head and the names cover what is under them
+  const head = element.firstElementChild!.clientHeight
+  const highest = head + (row + 1) * ROW - element.clientHeight
+  const leftmost = NAMES + (column + 1) * columnWidth.value - element.clientWidth
+  element.scrollTop = Math.min(row * ROW, Math.max(element.scrollTop, highest))
+  element.scrollLeft = Math.min(column * columnWidth.value, Math.max(element.scrollLeft, leftmost))
+  // The event comes later, but the row must be there to be announced
+  top.value = element.scrollTop
+  hovered.value = null
+  await nextTick()
+  showActiveTip()
+}
+
+/** Where the keyboard starts: the first thing on screen */
+function start() {
+  if (active.value) return
+  const row = Math.ceil(top.value / ROW)
+  const column = props.lines[row]?.cells.findIndex((cell) => cell !== ABSENT) ?? 0
+  moveTo(row, column)
+}
+
+function onKeydown(event: KeyboardEvent) {
+  // The links in the grid have their own keys
+  if (event.target !== viewport.value || event.altKey || event.metaKey) return
+  const { row, column } = active.value ?? { row: 0, column: 0 }
+  const page = Math.max(1, Math.floor(height.value / ROW) - 6)
+  const moves: Record<string, [number, number]> = {
+    ArrowUp: [row - 1, column],
+    ArrowDown: [row + 1, column],
+    ArrowLeft: [row, column - 1],
+    ArrowRight: [row, column + 1],
+    PageUp: [row - page, column],
+    PageDown: [row + page, column],
+    Home: [event.ctrlKey ? 0 : row, 0],
+    End: [event.ctrlKey ? props.lines.length : row, props.columns.length]
+  }
+  if (event.key in moves) {
+    event.preventDefault()
+    moveTo(...moves[event.key])
+  } else if (event.key === 'Enter' && active.value) {
+    event.preventDefault()
+    const line = props.lines[row]
+    if (line.cells[column] >= 0) emit('openCell', line, column)
+  } else if (event.key === 'Escape') {
+    activeTip.value = null
+  }
+}
+
+function onScroll() {
+  top.value = viewport.value!.scrollTop
+  hovered.value = null
+  if (activeTip.value) nextTick(showActiveTip)
+}
+
+const tip = computed(() => activeTip.value ?? hovered.value)
 const tooltipStyle = computed(() => {
-  const { x, y } = hovered.value!
+  const { x, y } = tip.value!
   const isRight = x > window.innerWidth / 2
   const isLow = y > window.innerHeight / 2
   return {
@@ -130,48 +237,82 @@ const tooltipStyle = computed(() => {
     ref="viewport"
     class="matrix"
     tabindex="0"
-    aria-label="Matrix"
-    @scroll="(top = ($event.target as HTMLElement).scrollTop), (hovered = null)"
+    role="grid"
+    aria-label="Matrix: the arrows move from cell to cell, Enter opens one"
+    aria-readonly="true"
+    :aria-rowcount="lines.length + 1"
+    :aria-colcount="columns.length + 1"
+    :aria-activedescendant="isActiveShown ? `${id}-${active!.row}-${active!.column}` : undefined"
+    @focus="start"
+    @blur="activeTip = null"
+    @keydown="onKeydown"
+    @scroll="onScroll"
     @mouseleave="hovered = null"
   >
-    <div class="line head" :style="{ gridTemplateColumns: template }">
-      <div class="line-name"><slot name="corner" /></div>
-      <button
+    <div class="line head" role="row" aria-rowindex="1" :style="{ gridTemplateColumns: template }">
+      <div class="line-name" role="columnheader"><slot name="corner" /></div>
+      <div
         v-for="(column, i) in columns"
         :key="column.hash"
         class="column"
         :class="{ narrow: !isWide }"
-        :title="`Open ${column.name}, ${column.date.slice(0, 10)}`"
-        @click="emit('openColumn', i)"
+        role="columnheader"
       >
-        <span>{{ column.name }}</span>
-      </button>
+        <button :title="`Open ${titleOf(i)}`" @click="emit('openColumn', i)">
+          {{ column.name }}
+        </button>
+      </div>
     </div>
-    <div :style="{ height: `${lines.length * ROW}px` }" @mousemove="onMove" @click="onClick">
-      <div :style="{ transform: `translateY(${first * ROW}px)` }">
+    <div
+      role="rowgroup"
+      :style="{ height: `${lines.length * ROW}px` }"
+      @mousemove="onMove"
+      @click="onClick"
+    >
+      <div role="presentation" :style="{ transform: `translateY(${first * ROW}px)` }">
         <div
           v-for="(line, i) in shown"
           :key="first + i"
           class="line"
+          role="row"
+          :aria-rowindex="first + i + 2"
           :data-row="first + i"
           :style="{ gridTemplateColumns: template }"
         >
-          <div class="line-name"><slot name="name" :line="line" /></div>
+          <div class="line-name" role="rowheader"><slot name="name" :line="line" /></div>
           <div
             v-for="bar in bars(line)"
             :key="bar.start"
-            role="img"
+            role="gridcell"
+            :aria-colindex="bar.start + 2"
+            :aria-colspan="bar.length"
             :class="bar.class"
             :style="bar.style"
             :aria-label="bar.description"
           >
             {{ bar.label }}
           </div>
+          <div
+            v-if="active?.row === first + i"
+            :id="`${id}-${active.row}-${active.column}`"
+            :key="`active ${active.column}`"
+            ref="activeCell"
+            class="active-cell"
+            role="gridcell"
+            aria-selected="true"
+            :aria-colindex="active.column + 2"
+            :aria-label="
+              [line.name, titleOf(active.column), ...explain(line, active.column)].join(', ')
+            "
+            :style="{ gridColumn: active.column + 2 }"
+          />
         </div>
       </div>
     </div>
-    <div v-if="hovered" class="tooltip" :style="tooltipStyle">
-      <slot name="tooltip" :line="hovered.line" :column="hovered.column" />
+    <div v-if="tip" class="tooltip" role="presentation" :style="tooltipStyle">
+      <strong>{{ tip.line.name }}</strong>
+      <div>{{ titleOf(tip.column) }}</div>
+      <div v-for="text in explain(tip.line, tip.column)" :key="text">{{ text }}</div>
     </div>
   </div>
 </template>
@@ -229,7 +370,12 @@ const tooltipStyle = computed(() => {
 }
 
 .column {
+  display: flex;
   align-self: end;
+  justify-content: center;
+}
+
+.column button {
   padding: 8px 4px;
   overflow: hidden;
   border: 0;
@@ -239,15 +385,14 @@ const tooltipStyle = computed(() => {
   cursor: pointer;
 }
 
-.column.narrow span {
-  max-height: 170px;
-  overflow: hidden;
+.column.narrow button {
+  max-height: 186px;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   white-space: nowrap;
 }
 
-.column:hover {
+.column button:hover {
   text-decoration: underline;
 }
 
@@ -268,6 +413,24 @@ const tooltipStyle = computed(() => {
   color: #111827;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.active-cell {
+  z-index: 0;
+  grid-row: 1;
+  align-self: stretch;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.matrix:focus {
+  border-color: #1d4ed8;
+  outline: none;
+}
+
+.matrix:focus .active-cell {
+  outline: 3px solid #1d4ed8;
+  outline-offset: -2px;
 }
 
 .unknown {

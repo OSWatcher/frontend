@@ -143,3 +143,30 @@ it('the provenance groups the places by branch', async () => {
   expect(wrapper.findAll('.commit').map((link) => link.text())).toEqual(['v1', 'v2'])
   expect(wrapper.text()).toContain('All 2 places')
 })
+
+it('the matrix is operated with the keyboard', async () => {
+  const { router, wrapper } = await open(MatrixView, '/heatmap?branch=main&at=/box::BOXES/top')
+  const grid = wrapper.find('[role=grid]')
+  const announced = () => {
+    const id = grid.attributes('aria-activedescendant')
+    return wrapper.find(`[id="${id}"]`).attributes('aria-label')
+  }
+  await grid.trigger('focus')
+  await flushPromises()
+  expect(announced()).toBe('car, v2, 2021-01-01, Unit price: 0x10, Toy a, Version 1 of 2')
+
+  await grid.trigger('keydown', { key: 'ArrowRight' })
+  expect(announced()).toContain('v3, 2022-01-01, Unit price: 0x20')
+  await grid.trigger('keydown', { key: 'Home' })
+  expect(announced()).toBe('car, v1, 2020-01-01, Not there')
+
+  const push = vi.spyOn(router, 'push')
+  await grid.trigger('keydown', { key: 'Enter' })
+  expect(push).not.toHaveBeenCalled()
+  await grid.trigger('keydown', { key: 'End' })
+  await grid.trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  expect(decodeURIComponent(router.currentRoute.value.fullPath)).toBe(
+    '/inspect/c3?branch=main&at=/box::BOXES/top&select=car'
+  )
+})

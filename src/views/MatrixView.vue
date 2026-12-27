@@ -294,6 +294,7 @@ const emptyReason = computed(() => {
           :columns="columns"
           :lines="lines"
           :label-of="labelOf"
+          :explain="explain"
           @open-cell="openCell"
           @open-column="openColumn"
           @visible="lookForAttached"
@@ -324,11 +325,6 @@ const emptyReason = computed(() => {
               :to="resource.to"
               >{{ resource.title }}</RouterLink
             >
-          </template>
-          <template #tooltip="{ line, column }">
-            <strong>{{ line.name }}</strong>
-            <div>{{ columns[column].name }}, {{ columns[column].date.slice(0, 10) }}</div>
-            <div v-for="text in explain(line, column)" :key="text">{{ text }}</div>
           </template>
         </MatrixGrid>
         <div class="footer">
