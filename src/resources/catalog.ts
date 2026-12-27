@@ -1,0 +1,81 @@
+import type { ManifestsQuery } from '@/graphql-types'
+
+type Manifest = ManifestsQuery['manifests'][number]
+export type PropSpec = Manifest['kinds'][number]['props'][number]
+
+/** A way into a resource: the tree of a commit, or what is attached to its files. */
+export interface Entry {
+  /** Null for the tree of the commit, which selectors reach without naming a relationship */
+  rel: string | null
+  title: string
+  /** Null for an attribute, only shown on the node it is attached to */
+  display: string | null
+  /** The kinds it leads to */
+  kinds: string[]
+}
+
+/** The time axis is fixed: manifests do not describe it. */
+const COMMIT = 'Commit'
+
+/** Everything the manifests say. No resource kind is named in the source code. */
+export class Catalog {
+  readonly entries: Entry[] = []
+  readonly root: Entry
+  private readonly children = new Map<string, string[]>()
+  private readonly props = new Map<string, PropSpec[]>()
+
+  constructor(manifests: Manifest[]) {
+    let root: Entry | undefined
+    for (const { kinds, edges } of manifests) {
+      for (const { name, props } of kinds) this.props.set(name, props)
+      for (const { from, rel, to, entryPoint, display, title } of edges) {
+        if (!entryPoint) {
+          this.children.set(from, [...(this.children.get(from) ?? []), to])
+          continue
+        }
+        const same = from !== COMMIT && this.entries.find((entry) => entry.rel === rel)
+        if (same) {
+          same.kinds.push(to)
+          continue
+        }
+        const entry: Entry = {
+          rel: from === COMMIT ? null : rel,
+          title: title ?? rel,
+          display: display ?? null,
+          kinds: [to]
+        }
+        if (from === COMMIT) root = entry
+        else this.entries.push(entry)
+      }
+    }
+    if (!root) throw new Error('The database has no manifest for the content of a commit')
+    this.root = root
+    this.entries.unshift(root)
+  }
+
+  entry(rel: string | null): Entry | undefined {
+    return this.entries.find((entry) => entry.rel === rel)
+  }
+
+  isContainer(kind: string): boolean {
+    return this.children.has(kind)
+  }
+
+  /** The kinds an entry point leads to, and all that is below them. */
+  kindsBelow({ kinds }: Entry): string[] {
+    const seen = new Set(kinds)
+    for (const kind of seen) this.children.get(kind)?.forEach((child) => seen.add(child))
+    return [...seen]
+  }
+
+  /** The leaves of the tree of a commit are files: their content can be downloaded. */
+  isFile(kind: string): boolean {
+    return !this.isContainer(kind) && this.kindsBelow(this.root).includes(kind)
+  }
+
+  /** The properties of these kinds, each name once. */
+  propsOf(kinds: string[]): PropSpec[] {
+    const specs = kinds.flatMap((kind) => this.props.get(kind) ?? [])
+    return specs.filter(({ name }, i) => specs.findIndex((spec) => spec.name === name) === i)
+  }
+}

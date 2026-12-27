@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import { MANIFESTS } from '@/tests/toyApi'
+import { Catalog } from '../catalog'
+import { formatChange, formatProp, summarize } from '../format'
+
+const catalog = new Catalog(MANIFESTS)
+
+describe('catalog', () => {
+  it('lists the ways in, the content of the commit first', () => {
+    expect(catalog.entries.map(({ rel, title, display }) => [rel, title, display])).toEqual([
+      [null, 'Filesystem', 'tree'],
+      ['BOXES', 'Registry', 'tree'],
+      ['MARKS', 'Symbols', 'table'],
+      ['LAYOUTS', 'Structs', 'struct'],
+      ['TYPE', 'Type', null]
+    ])
+  })
+
+  it('knows what is below, and what can be downloaded', () => {
+    expect(catalog.kindsBelow(catalog.entry('BOXES')!)).toEqual(['Box', 'Toy'])
+    expect(['Dir', 'File', 'Box', 'Toy'].filter((kind) => catalog.isContainer(kind))).toEqual([
+      'Dir',
+      'Box'
+    ])
+    expect(['Dir', 'File', 'Box', 'Toy'].filter((kind) => catalog.isFile(kind))).toEqual(['File'])
+  })
+})
+
+describe('properties', () => {
+  const [price] = catalog.propsOf(['Toy'])
+  const [address] = catalog.propsOf(['Mark'])
+  const toy = (hash: string, unit_price: number) => ({ kind: 'Toy', hash, props: { unit_price } })
+
+  it('are formatted as the manifest says', () => {
+    expect(formatProp(price, 2944)).toBe('0xB80')
+    expect(formatProp(address, '9364640')).toBe('0x00000000008EE4A0')
+    expect(formatProp(address, '18446744073709551615')).toBe('0xFFFFFFFFFFFFFFFF')
+    expect(formatProp(address, 'n/a')).toBe('n/a')
+    expect(formatProp(address, '')).toBe('(empty)')
+    expect(formatProp(price, 0)).toBe('0x0')
+    expect(formatProp(price, undefined)).toBe('')
+    expect(formatProp(price, 1, () => 'custom')).toBe('custom')
+  })
+
+  it('show a change once', () => {
+    expect(formatChange(price, toy('a', 16), toy('b', 32))).toBe('0x10 → 0x20')
+    expect(formatChange(price, toy('a', 16), toy('b', 16))).toBe('0x10')
+    expect(formatChange(price, null, toy('b', 16))).toBe('0x10')
+  })
+
+  it('are summed up by what differs, else by the content', () => {
+    expect(summarize(catalog, toy('a', 16), toy('b', 32))).toBe('Unit price: 0x10 → 0x20')
+    expect(summarize(catalog, null, toy('b', 32))).toBe('Unit price: 0x20')
+    expect(summarize(catalog, toy('aaaaaaaaaa', 1), toy('bbbbbbbbbb', 1))).toBe(
+      'aaaaaaaa → bbbbbbbb'
+    )
+  })
+})

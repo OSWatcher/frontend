@@ -1,18 +1,25 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import * as d3 from 'd3'
-import type { BranchWithCommits, CommitWithExpandable } from '@/composables/useFetchHomeData'
 import { useCommitSelectionStore } from '@/stores/commitSelection'
-import { useFetchCommitHistoryQuery, CommitHistoryDirection } from '@/graphql-types'
+import {
+  CommitHistoryDirection,
+  FetchCommitHistoryDocument,
+  type FetchCommitHistoryQuery
+} from '@/graphql-types'
+import { query } from '@/resources/api'
 
 // ============================================================================
 // TYPES
 // ============================================================================
 
+type Commit = FetchCommitHistoryQuery['fetchCommitHistory'][number]
+
 interface Props {
-  branchesWithCommits: BranchWithCommits[]
-  selectedBranch: string
+  /** The history of the branch, newest first */
+  commits: Commit[]
+  branch: string
 }
 
 interface CommitNode {
@@ -22,13 +29,8 @@ interface CommitNode {
   date: Date
   description: string
   parentIds: string[]
-  expandableCount: number
-  expandableCommits: Array<{
-    hash: string
-    name?: string | null
-    description?: string | null
-    date?: string | null
-  }>
+  /** The commits made on top of this one in another branch: its updates */
+  expandableCommits: Array<{ hash: string }>
 }
 
 type D3Selection = d3.Selection<SVGGElement, unknown, null, undefined>
@@ -145,22 +147,6 @@ const CONFIG = {
  */
 function truncateText(text: string, maxLength: number): string {
   return text.length > maxLength ? text.substring(0, maxLength) + '...' : text
-}
-
-/**
- * Formats commit text with name and optional description
- * Currently unused but kept for potential future use
- */
-function _formatCommitText(name: string, description: string | null, maxLength: number) {
-  if (!description) {
-    return { display: name, tooltip: name }
-  }
-
-  const truncated = truncateText(description, maxLength)
-  return {
-    display: `${name} — ${truncated}`,
-    tooltip: `${name} — ${description}`
-  }
 }
 
 /**
@@ -357,7 +343,7 @@ function createViewButton(
       router.push({
         name: 'InspectorSingle',
         params: { commitHash },
-        query: { branch: props.selectedBranch }
+        query: { branch: props.branch }
       })
     })
     .on('mouseenter', function () {
@@ -546,24 +532,15 @@ const loadingUpdateCommits = ref<Set<string>>(new Set())
  * Builds commit nodes from branch data (pure function)
  */
 function buildCommitNodes(): CommitNode[] {
-  const currentBranch = props.branchesWithCommits.find(
-    (b) => b.branch.name === props.selectedBranch
-  )
-
-  if (!currentBranch) return []
-
-  const commits = currentBranch.commits as unknown as CommitWithExpandable[]
-  if (!commits || commits.length === 0) return []
-
-  return commits.map((commit) => ({
+  const inBranch = new Set(props.commits.map(({ hash }) => hash))
+  return props.commits.map((commit) => ({
     id: commit.hash,
     hash: commit.hash,
-    name: commit.name || '',
+    name: commit.name,
     date: new Date(commit.date),
     description: commit.description || '',
-    parentIds: commit.next?.map((n) => n.hash).filter((h): h is string => !!h) || [],
-    expandableCount: commit.expandableNextCommits?.length || 0,
-    expandableCommits: commit.expandableNextCommits || []
+    parentIds: commit.next.map(({ hash }) => hash),
+    expandableCommits: commit.next.filter(({ hash }) => !inBranch.has(hash))
   }))
 }
 
@@ -584,24 +561,14 @@ async function toggleExpand(commitHash: string, firstUpdateHash: string) {
       loadingUpdateCommits.value.add(commitHash)
 
       try {
-        const { result } = useFetchCommitHistoryQuery({
+        const { fetchCommitHistory } = await query(FetchCommitHistoryDocument, {
           commitHash: firstUpdateHash,
           direction: CommitHistoryDirection.Forward
         })
-
-        await new Promise<void>((resolve) => {
-          const unwatch = watch(
-            result,
-            (data) => {
-              if (data?.fetchCommitHistory) {
-                fetchedUpdateCommits.value.set(commitHash, data.fetchCommitHistory)
-                unwatch()
-                resolve()
-              }
-            },
-            { immediate: true }
-          )
-        })
+        fetchedUpdateCommits.value.set(commitHash, fetchCommitHistory)
+      } catch (error) {
+        console.error('The updates could not be loaded:', error)
+        expandedCommits.value.delete(commitHash)
       } finally {
         loadingUpdateCommits.value.delete(commitHash)
       }
@@ -659,11 +626,11 @@ function renderMainCommit(g: D3Selection, node: CommitNode, y: number, rowWidth:
   createCommitText(nodeGroup, node, CONFIG.text.mainTruncateLength)
 
   // Expand indicator
-  if (node.expandableCount > 0) {
+  if (node.expandableCommits.length > 0) {
     const isExpanded = expandedCommits.value.has(node.hash)
     const firstUpdateHash = node.expandableCommits[0]?.hash
 
-    createExpandIndicator(nodeGroup, isExpanded, node.expandableCount, () => {
+    createExpandIndicator(nodeGroup, isExpanded, node.expandableCommits.length, () => {
       if (firstUpdateHash) {
         toggleExpand(node.hash, firstUpdateHash)
       }
@@ -831,29 +798,7 @@ function renderGraph() {
 // LIFECYCLE AND WATCHERS
 // ============================================================================
 
-onMounted(() => {
-  nextTick(() => renderGraph())
-})
-
-watch(
-  () => props.selectedBranch,
-  () => nextTick(() => renderGraph())
-)
-
-watch(
-  () => {
-    const currentBranch = props.branchesWithCommits.find(
-      (b) => b.branch.name === props.selectedBranch
-    )
-    return (currentBranch?.commits as unknown as CommitWithExpandable[]) || []
-  },
-  (commits) => {
-    if (commits.length > 0) {
-      nextTick(() => renderGraph())
-    }
-  },
-  { immediate: true }
-)
+onMounted(() => renderGraph())
 </script>
 
 <template>

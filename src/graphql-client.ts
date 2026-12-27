@@ -1,11 +1,4 @@
-import {
-  ApolloClient,
-  InMemoryCache,
-  HttpLink,
-  from,
-  split,
-  type TypePolicies
-} from '@apollo/client/core'
+import { ApolloClient, InMemoryCache, HttpLink, from, split } from '@apollo/client/core'
 import { onError } from '@apollo/client/link/error'
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions'
 import { createClient } from 'graphql-ws'
@@ -39,20 +32,6 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (networkError) console.log(`[Network error]: ${networkError}. Backend is unreachable.`)
 })
 
-// Define type policies
-const typePolicies: TypePolicies = {
-  // Add your type policies here, for example:
-  // Query: {
-  //   fields: {
-  //     someField: {
-  //       merge(existing, incoming) {
-  //         // Custom merge function
-  //       }
-  //     }
-  //   }
-  // }
-}
-
 // Split link: use WebSocket for subscriptions, HTTP for queries/mutations
 const splitLink = split(
   ({ query }) => {
@@ -66,13 +45,8 @@ const splitLink = split(
 // Apollo Client instance
 const gqlClient = new ApolloClient({
   link: from([errorLink, splitLink]), // Link chain: error handling, then split link
-  cache: new InMemoryCache({ typePolicies }),
-  connectToDevTools: import.meta.env.DEV, // Enable Apollo DevTools in development mode
-  defaultOptions: {
-    watchQuery: {
-      fetchPolicy: 'cache-and-network'
-    }
-  }
+  cache: new InMemoryCache(),
+  devtools: { enabled: import.meta.env.DEV }
 })
 
 export default gqlClient

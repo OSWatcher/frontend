@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import InspectorView from '@/views/InspectorView.vue'
+import { redirectOldLink } from './oldLinks'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,12 +14,14 @@ const router = createRouter({
     {
       path: '/inspect/:commitHash',
       name: 'InspectorSingle',
-      component: InspectorView
+      component: InspectorView,
+      beforeEnter: redirectOldLink
     },
     {
       path: '/inspect/:baseHash/vs/:diffeeHash',
       name: 'InspectorComparison',
-      component: InspectorView
+      component: InspectorView,
+      beforeEnter: redirectOldLink
     }
   ]
 })

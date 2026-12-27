@@ -4,12 +4,17 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '@/App.vue'
 
-type Observer = { next: (result: object) => void; error: (err: Error) => void }
+type Observer = {
+  next: (result: object) => void
+  error: (err: Error) => void
+  complete: () => void
+}
 
 const { subscribe } = vi.hoisted(() => ({ subscribe: vi.fn() }))
-vi.mock('@/graphql-client', () => ({
-  default: { query: vi.fn().mockResolvedValue({ data: { commits: [] } }), subscribe }
+vi.mock('@/graphql-client', async () => ({
+  default: { query: (await import('@/tests/toyApi')).query, subscribe }
 }))
+vi.mock('@/renderers/struct/StructRenderer.vue', () => ({ default: {} }))
 
 let observer: Observer
 
@@ -36,15 +41,15 @@ async function search(path: string) {
     ]
   })
   await router.push(path)
-  mount(App, { global: { plugins: [router] }, attachTo: document.body })
+  const wrapper = mount(App, { global: { plugins: [router] }, attachTo: document.body })
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
   await flushPromises()
   const input = document.querySelector<HTMLInputElement>('.search-modal input')!
   input.value = 'ntdll'
   input.dispatchEvent(new Event('input'))
-  input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }))
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
   await flushPromises()
-  return router
+  return { router, wrapper }
 }
 
 const modalText = () => document.querySelector('.search-modal')!.textContent
@@ -66,14 +71,30 @@ describe('search modal', () => {
   })
 
   it('searches from the compared commit and keeps the branch of a shared link', async () => {
-    const router = await search('/inspect/aaa/vs/bbb?branch=windows')
-    expect(subscribe.mock.calls[0][0].variables.input.commit_range.startRef).toBe('bbb')
+    const { router, wrapper } = await search('/inspect/aaa/vs/bbb?branch=main')
+    const { input } = subscribe.mock.calls[0][0].variables
+    expect(input.range.startRef).toBe('bbb')
+    expect(input.kinds).toEqual(['Dir', 'File'])
 
-    const searchStream = { type: 'FILESYSTEM', commit_hash: 'ccc', blob_path: '/Windows/ntdll.dll' }
-    observer.next({ data: { searchStream } })
+    const match = { commit: { hash: 'ccc', name: 'c' }, selector: '/lib/ntdll.dll', kind: 'File' }
+    observer.next({ data: { searchNamesStream: match } })
+    observer.complete()
     await flushPromises()
-    document.querySelector<HTMLElement>('.search-modal tbody tr')!.click()
+    // Without a layout, the virtual list renders no row
+    wrapper.findComponent({ name: 'DataTable' }).props('rowProps')(match).onClick()
     await flushPromises()
-    expect(router.currentRoute.value.query.branch).toBe('windows')
+    expect(router.currentRoute.value.fullPath).toBe(
+      '/inspect/ccc?branch=main&at=/lib&select=ntdll.dll&kind=File'
+    )
+  })
+
+  it('searches again from its URL', async () => {
+    await search('/inspect/abc?search=mouse&in=Registry&case=1')
+    expect(subscribe.mock.calls[0][0].variables.input).toEqual({
+      term: 'mouse',
+      range: { startRef: 'abc', endRef: 'abc', direction: 'BACKWARD' },
+      kinds: ['Box', 'Toy'],
+      caseSensitive: true
+    })
   })
 })

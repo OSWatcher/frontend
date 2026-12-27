@@ -1,108 +1,69 @@
 <script setup lang="ts">
-import { type PropType } from 'vue'
-import { NCard, NButton, NIcon, NBreadcrumb, NBreadcrumbItem } from 'naive-ui'
+import { NBreadcrumb, NBreadcrumbItem, NButton, NCard, NIcon } from 'naive-ui'
 import {
-  HomeOutline,
-  GitBranchOutline,
+  CloseOutline,
   FileTrayFullOutline,
   FolderOutline,
+  GitBranchOutline,
   GitCompareOutline,
-  CloseOutline
+  HomeOutline
 } from '@vicons/ionicons5'
-import type { InspectorMode, CommitContext } from '@/types/inspector'
 
-const _props = defineProps({
-  mode: { type: String as PropType<InspectorMode>, required: true },
-  commit: { type: Object as PropType<CommitContext>, default: undefined },
-  baseCommit: { type: Object as PropType<CommitContext>, default: undefined },
-  diffeeCommit: { type: Object as PropType<CommitContext>, default: undefined },
-  branchName: { type: String, default: '' },
-  activeTab: { type: String, default: '' }
-})
-
-const emit = defineEmits<{
-  removeComparison: []
-}>()
-
-function shortHash(hash: string | undefined): string {
-  if (!hash) return ''
-  return hash.slice(0, 7)
+interface Commit {
+  hash: string
+  name: string
 }
 
-function handleRemoveComparison() {
-  emit('removeComparison')
-}
+/** `base` is null when there is only one commit. Both are null while they load. */
+defineProps<{ base: Commit | null; target: Commit | null; branch: string; tab?: string }>()
+const emit = defineEmits<{ removeComparison: [] }>()
 </script>
 
 <template>
   <div class="inspector-header">
-    <NBreadcrumb class="header-breadcrumb">
-      <NBreadcrumbItem
-        ><NIcon :size="16"><HomeOutline /></NIcon>Home</NBreadcrumbItem
-      >
-      <NBreadcrumbItem v-if="branchName"
-        ><NIcon :size="16"><GitBranchOutline /></NIcon>{{ branchName }}</NBreadcrumbItem
-      >
-      <NBreadcrumbItem
-        ><NIcon :size="16"><FileTrayFullOutline /></NIcon
-        >{{ mode === 'single' ? 'Snapshot' : 'Comparison' }}</NBreadcrumbItem
-      >
-      <NBreadcrumbItem v-if="activeTab"
-        ><NIcon :size="16"><FolderOutline /></NIcon>{{ activeTab }}</NBreadcrumbItem
-      >
+    <NBreadcrumb>
+      <NBreadcrumbItem @click="$router.push({ path: '/', query: branch ? { branch } : {} })">
+        <NIcon :size="16" :component="HomeOutline" />Home
+      </NBreadcrumbItem>
+      <NBreadcrumbItem v-if="branch" :clickable="false">
+        <NIcon :size="16" :component="GitBranchOutline" />{{ branch }}
+      </NBreadcrumbItem>
+      <NBreadcrumbItem :clickable="false">
+        <NIcon :size="16" :component="FileTrayFullOutline" />{{ base ? 'Comparison' : 'Snapshot' }}
+      </NBreadcrumbItem>
+      <NBreadcrumbItem v-if="tab" :clickable="false">
+        <NIcon :size="16" :component="FolderOutline" />{{ tab }}
+      </NBreadcrumbItem>
     </NBreadcrumb>
 
-    <div class="commit-selector">
-      <div v-if="mode === 'single'" class="single-mode-selector">
+    <div v-if="target" class="commits-row">
+      <template v-if="base">
         <NCard size="small" class="commit-card">
-          <div class="commit-info">
-            <NIcon :size="20" class="commit-icon"><FileTrayFullOutline /></NIcon>
-            <div class="commit-details">
-              <span class="commit-name">{{ commit?.name }}</span>
-              <span class="commit-hash">{{ shortHash(commit?.hash) }}</span>
-            </div>
+          <div class="commit-details">
+            <span class="commit-label">Base</span>
+            <span class="commit-name">{{ base.name }}</span>
+            <span class="commit-hash">{{ base.hash.slice(0, 7) }}</span>
           </div>
         </NCard>
-      </div>
-
-      <div v-else class="comparison-mode-selector">
-        <div class="commits-row">
-          <NCard size="small" class="commit-card">
-            <div class="commit-info">
-              <NIcon :size="20"><FileTrayFullOutline /></NIcon>
-              <div class="commit-details">
-                <span class="commit-label">Base</span>
-                <span class="commit-name">{{ baseCommit?.name }}</span>
-                <span class="commit-hash">{{ shortHash(baseCommit?.hash) }}</span>
-              </div>
-            </div>
-          </NCard>
-          <div class="vs-indicator">
-            <NIcon :size="24"><GitCompareOutline /></NIcon><span>vs</span>
-          </div>
-          <NCard size="small" class="commit-card">
-            <div class="commit-info">
-              <NIcon :size="20"><FileTrayFullOutline /></NIcon>
-              <div class="commit-details">
-                <span class="commit-label">Diffee</span>
-                <span class="commit-name">{{ diffeeCommit?.name }}</span>
-                <span class="commit-hash">{{ shortHash(diffeeCommit?.hash) }}</span>
-              </div>
-              <NButton
-                text
-                circle
-                size="small"
-                class="remove-button"
-                @click="handleRemoveComparison"
-              >
-                <template #icon
-                  ><NIcon><CloseOutline /></NIcon
-                ></template>
-              </NButton>
-            </div>
-          </NCard>
+        <div class="vs-indicator"><NIcon :size="24" :component="GitCompareOutline" />vs</div>
+      </template>
+      <NCard size="small" class="commit-card">
+        <div class="commit-details">
+          <span v-if="base" class="commit-label">Diffee</span>
+          <span class="commit-name">{{ target.name }}</span>
+          <span class="commit-hash">{{ target.hash.slice(0, 7) }}</span>
         </div>
-      </div>
+        <NButton
+          v-if="base"
+          text
+          size="small"
+          class="remove-button"
+          aria-label="Stop comparing"
+          @click="emit('removeComparison')"
+        >
+          <template #icon><NIcon :component="CloseOutline" /></template>
+        </NButton>
+      </NCard>
     </div>
   </div>
 </template>
@@ -116,25 +77,10 @@ function handleRemoveComparison() {
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
 }
-.commit-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.single-mode-selector {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 .commit-card {
   flex: 1;
-  max-width: 500px;
-}
-.commit-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   position: relative;
+  max-width: 500px;
 }
 .commit-details {
   display: flex;
@@ -157,11 +103,6 @@ function handleRemoveComparison() {
   font-family: monospace;
   color: #9ca3af;
 }
-.comparison-mode-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
 .commits-row {
   display: flex;
   align-items: center;
@@ -178,7 +119,7 @@ function handleRemoveComparison() {
 }
 .remove-button {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: 8px;
+  right: 8px;
 }
 </style>

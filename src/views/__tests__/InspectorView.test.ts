@@ -1,0 +1,93 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { answers, node, resetApi } from '@/tests/toyApi'
+import InspectorView from '../InspectorView.vue'
+
+vi.mock('@/graphql-client', async () => ({
+  default: { query: (await import('@/tests/toyApi')).query }
+}))
+vi.mock('@/renderers/struct/StructRenderer.vue', () => ({ default: { template: '<i />' } }))
+
+const root = { name: 'top', node: { hasChildren: true } }
+const boxes = {
+  resources: { next: null, items: [{ path: '/box', hash: 'h', rel: 'BOXES', root }] }
+}
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  resetApi()
+})
+
+async function open(path: string) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: { template: '<i />' } },
+      { path: '/inspect/:commitHash', component: InspectorView },
+      { path: '/inspect/:baseHash/vs/:diffeeHash', component: InspectorView }
+    ]
+  })
+  await router.push(path)
+  const wrapper = mount(InspectorView, { global: { plugins: [router] } })
+  await flushPromises()
+  const tabs = () => wrapper.findAll('.n-tabs-tab').map((tab) => tab.text())
+  return { router, wrapper, tabs }
+}
+
+describe('InspectorView', () => {
+  it('has a tab for what the commit contains, and starts it at its root', async () => {
+    answers.Resources = () => boxes
+    answers.Children = ({ of }) => ({
+      children: {
+        next: null,
+        items:
+          of.selector === '/box::BOXES/top'
+            ? [{ name: 'car', node: node('Toy', 'car', { unit_price: 255 }) }]
+            : []
+      }
+    })
+    const { router, wrapper, tabs } = await open('/inspect/a?branch=b')
+    expect(tabs()).toEqual(['Filesystem', 'Registry'])
+
+    await wrapper.findAll('.n-tabs-tab')[1].trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ branch: 'b', at: '/box::BOXES/top' })
+    expect(wrapper.text()).toContain('Unit price')
+  })
+
+  it('shows the difference of the same resource', async () => {
+    answers.Resources = () => boxes
+    answers.Diff = () => ({ diff: { next: null, totalCount: 0, items: [] } })
+    const { wrapper } = await open('/inspect/a/vs/b?at=/box::BOXES/top')
+    expect(wrapper.text()).toContain('name of a')
+    expect(wrapper.text()).toContain('name of b')
+    expect(wrapper.text()).toContain('No difference')
+  })
+
+  it('ignores the resources and the name of a commit already left', async () => {
+    const late: (() => void)[] = []
+    const slow = (commit: string, answer: unknown) =>
+      commit === 'slow'
+        ? new Promise((resolve) => late.push(() => resolve(answer)))
+        : { resources: { next: null, items: [] } }
+    answers.Resources = ({ commit }) => slow(commit, boxes)
+    const { router, tabs } = await open('/inspect/slow')
+    await router.push('/inspect/fast')
+    await flushPromises()
+    late.forEach((answer) => answer())
+    await flushPromises()
+    expect(tabs()).toEqual(['Filesystem'])
+  })
+
+  it('offers to try again when the resources cannot be listed', async () => {
+    answers.Resources = () => Promise.reject(new Error('down'))
+    const { wrapper, tabs } = await open('/inspect/a')
+    expect(wrapper.text()).toContain('could not be listed')
+    answers.Resources = () => boxes
+    await wrapper.find('.sources-status button').trigger('click')
+    await flushPromises()
+    expect(tabs()).toEqual(['Filesystem', 'Registry'])
+  })
+})

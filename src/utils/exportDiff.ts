@@ -1,60 +1,34 @@
-/**
- * Export Diff Utility
- *
- * Shared functions for exporting diff data from Filesystem and Registry inspectors
- */
+import { MAX_PAGE, listRows, type Commits, type Row } from '@/resources/api'
+import type { Catalog } from '@/resources/catalog'
+import { saveFile } from './download'
 
-import type { DiffStatus } from '@/types/inspector'
+/** Saves every change below `at` as JSON: only its direct children, or `deep`. */
+export async function exportDiff(catalog: Catalog, commits: Commits, at: string, deep: boolean) {
+  const changes: Row[] = []
+  let after: string | null = null
+  do {
+    const page = await listRows(catalog, commits, at, { first: MAX_PAGE, after, deep })
+    changes.push(...page.rows)
+    after = page.next
+  } while (after)
 
-// Types for export data
-interface ExportedDiffEntry {
-  path: string
-  name: string
-  type: string
-  status: DiffStatus
-  [key: string]: any // Allow additional fields based on component type
-}
-
-interface DiffExportMetadata {
-  exportedAt: string
-  baseCommit: { name: string; hash: string }
-  diffeeCommit: { name: string; hash: string }
-  scope: 'local' | 'full'
-  path: string // Current path for local, root for full
-  totalEntries: number
-  hive?: string // Only for registry exports
-}
-
-export interface DiffExportData {
-  metadata: DiffExportMetadata
-  entries: ExportedDiffEntry[]
-}
-
-/**
- * Download JSON file to user's browser
- */
-export function downloadJsonFile(data: DiffExportData, filename: string): void {
-  const json = JSON.stringify(data, null, 2)
-  const blob = new Blob([json], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
-}
-
-/**
- * Generate export filename with timestamp
- */
-export function generateExportFilename(
-  type: 'filesystem' | 'registry',
-  baseCommitName: string,
-  diffeeCommitName: string,
-  scope: 'local' | 'full'
-): string {
-  const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-')
-  return `${type}-diff-${baseCommitName}-vs-${diffeeCommitName}-${scope}-${timestamp}.json`
+  const exported = {
+    exportedAt: new Date().toISOString(),
+    ...commits,
+    selector: at,
+    deep,
+    changes: changes.map(({ selector, name, kind, status, before, after }) => ({
+      selector,
+      name,
+      kind,
+      status,
+      before,
+      after
+    }))
+  }
+  const hashes = [commits.base, commits.target].map((hash) => hash?.slice(0, 7)).join('-vs-')
+  saveFile(
+    new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' }),
+    `diff-${hashes}${deep ? '-full' : ''}.json`
+  )
 }

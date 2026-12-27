@@ -1,0 +1,183 @@
+query FetchBranches {
+  branches {
+    name
+    tracks {
+      name
+      hash
+    }
+  }
+}
+
+query FetchCommitHistory($commitHash: String!, $direction: CommitHistoryDirection) {
+  fetchCommitHistory(commit_hash: $commitHash, direction: $direction) {
+    date
+    description
+    hash
+    name
+    next {
+      hash
+    }
+  }
+}
+
+query FetchCommit($hash: String!) {
+  commits(where: { hash: $hash }) {
+    hash
+    name
+  }
+}
+
+query Manifests {
+  manifests {
+    name
+    kinds {
+      name
+      props {
+        name
+        type
+        format
+      }
+    }
+    edges {
+      from
+      rel
+      to
+      entryPoint
+      display
+      title
+    }
+  }
+}
+
+query Resources($commit: String!, $first: Int!, $after: String) {
+  resources(commit: $commit, first: $first, after: $after) {
+    next
+    items {
+      path
+      hash
+      rel
+      root {
+        name
+        node {
+          hasChildren
+        }
+      }
+    }
+  }
+}
+
+fragment VersionFields on NodeVersion {
+  kind
+  hash
+  props
+}
+
+query Children(
+  $of: NodeRef!
+  $rel: String
+  $nameContains: String
+  $first: Int!
+  $after: String
+  $withTotal: Boolean!
+) {
+  children(of: $of, rel: $rel, nameContains: $nameContains, first: $first, after: $after) {
+    next
+    totalCount @include(if: $withTotal)
+    items {
+      name
+      node {
+        kind
+        hash
+        props
+        hasChildren
+      }
+    }
+  }
+}
+
+query Diff(
+  $base: NodeRef!
+  $target: NodeRef!
+  $maxDepth: Int
+  $status: [ChangeStatus!]
+  $first: Int!
+  $after: String
+  $withTotal: Boolean!
+  $withNames: Boolean!
+) {
+  diff(
+    base: $base
+    target: $target
+    maxDepth: $maxDepth
+    status: $status
+    first: $first
+    after: $after
+  ) {
+    next
+    totalCount @include(if: $withTotal)
+    items {
+      status
+      kind
+      path
+      names @include(if: $withNames)
+      before {
+        ...VersionFields
+      }
+      after {
+        ...VersionFields
+      }
+    }
+  }
+}
+
+query Resolve($targets: [ResolveTarget!]!) {
+  resolve(targets: $targets) {
+    state
+    node {
+      kind
+      hash
+      props
+      entryPoints
+    }
+  }
+}
+
+query History(
+  $selector: String!
+  $kind: String
+  $range: CommitRange!
+  $first: Int!
+  $after: String
+) {
+  history(selector: $selector, kind: $kind, range: $range, first: $first, after: $after) {
+    next
+    items {
+      status
+      commit {
+        hash
+        name
+      }
+      previousCommit {
+        hash
+        name
+      }
+      before {
+        ...VersionFields
+      }
+      after {
+        ...VersionFields
+      }
+    }
+  }
+}
+
+subscription SearchNames($input: SearchNamesInput!) {
+  searchNamesStream(input: $input) {
+    commit {
+      hash
+      name
+    }
+    selector
+    kind
+  }
+}

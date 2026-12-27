@@ -1,6 +1,4 @@
-import gql from 'graphql-tag'
-import * as VueApolloComposable from '@vue/apollo-composable'
-import * as VueCompositionApi from 'vue'
+import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core'
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
@@ -12,7 +10,6 @@ export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> =
 export type Incremental<T> =
   | T
   | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
-export type ReactiveFunction<TParam> = () => TParam
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
   ID: { input: string; output: string }
@@ -21,84 +18,7 @@ export type Scalars = {
   Int: { input: number; output: number }
   Float: { input: number; output: number }
   DateTime: { input: any; output: any }
-  JSON: { input: any; output: any }
-}
-
-export type Blob = Hashable & {
-  __typename?: 'Blob'
-  has_struct: Array<Struct>
-  has_structAggregate?: Maybe<BlobStructHas_StructAggregationSelection>
-  has_structConnection: BlobHas_StructConnection
-  has_symbol: Array<Symbol>
-  has_symbolAggregate?: Maybe<BlobSymbolHas_SymbolAggregationSelection>
-  has_symbolConnection: BlobHas_SymbolConnection
-  has_winreg?: Maybe<WinRegKey>
-  has_winregAggregate?: Maybe<BlobWinRegKeyHas_WinregAggregationSelection>
-  has_winregConnection: BlobHas_WinregConnection
-  hash: Scalars['String']['output']
-}
-
-export type BlobHas_StructArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<StructOptions>
-  where?: InputMaybe<StructWhere>
-}
-
-export type BlobHas_StructAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<StructWhere>
-}
-
-export type BlobHas_StructConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<BlobHas_StructConnectionSort>>
-  where?: InputMaybe<BlobHas_StructConnectionWhere>
-}
-
-export type BlobHas_SymbolArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<SymbolOptions>
-  where?: InputMaybe<SymbolWhere>
-}
-
-export type BlobHas_SymbolAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<SymbolWhere>
-}
-
-export type BlobHas_SymbolConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<BlobHas_SymbolConnectionSort>>
-  where?: InputMaybe<BlobHas_SymbolConnectionWhere>
-}
-
-export type BlobHas_WinregArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<WinRegKeyOptions>
-  where?: InputMaybe<WinRegKeyWhere>
-}
-
-export type BlobHas_WinregAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<WinRegKeyWhere>
-}
-
-export type BlobHas_WinregConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<BlobHas_WinregConnectionSort>>
-  where?: InputMaybe<BlobHas_WinregConnectionWhere>
-}
-
-export type BlobEdge = {
-  __typename?: 'BlobEdge'
-  cursor: Scalars['String']['output']
-  node: Blob
+  JSON: { input: Record<string, unknown>; output: Record<string, unknown> }
 }
 
 export type BlobHas_StructAggregateInput = {
@@ -112,13 +32,6 @@ export type BlobHas_StructAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasNameRelAggregationWhereInput>
   node?: InputMaybe<BlobHas_StructNodeAggregationWhereInput>
-}
-
-export type BlobHas_StructConnection = {
-  __typename?: 'BlobHas_structConnection'
-  edges: Array<BlobHas_StructRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type BlobHas_StructConnectionSort = {
@@ -190,13 +103,6 @@ export type BlobHas_StructNodeAggregationWhereInput = {
   size_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type BlobHas_StructRelationship = {
-  __typename?: 'BlobHas_structRelationship'
-  cursor: Scalars['String']['output']
-  node: Struct
-  properties: HasNameRel
-}
-
 export type BlobHas_SymbolAggregateInput = {
   AND?: InputMaybe<Array<BlobHas_SymbolAggregateInput>>
   NOT?: InputMaybe<BlobHas_SymbolAggregateInput>
@@ -208,13 +114,6 @@ export type BlobHas_SymbolAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasNameRelAggregationWhereInput>
   node?: InputMaybe<BlobHas_SymbolNodeAggregationWhereInput>
-}
-
-export type BlobHas_SymbolConnection = {
-  __typename?: 'BlobHas_symbolConnection'
-  edges: Array<BlobHas_SymbolRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type BlobHas_SymbolConnectionSort = {
@@ -266,13 +165,6 @@ export type BlobHas_SymbolNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type BlobHas_SymbolRelationship = {
-  __typename?: 'BlobHas_symbolRelationship'
-  cursor: Scalars['String']['output']
-  node: Symbol
-  properties: HasNameRel
-}
-
 export type BlobHas_WinregAggregateInput = {
   AND?: InputMaybe<Array<BlobHas_WinregAggregateInput>>
   NOT?: InputMaybe<BlobHas_WinregAggregateInput>
@@ -283,13 +175,6 @@ export type BlobHas_WinregAggregateInput = {
   count_LT?: InputMaybe<Scalars['Int']['input']>
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   node?: InputMaybe<BlobHas_WinregNodeAggregationWhereInput>
-}
-
-export type BlobHas_WinregConnection = {
-  __typename?: 'BlobHas_winregConnection'
-  edges: Array<BlobHas_WinregRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type BlobHas_WinregConnectionSort = {
@@ -324,12 +209,6 @@ export type BlobHas_WinregNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type BlobHas_WinregRelationship = {
-  __typename?: 'BlobHas_winregRelationship'
-  cursor: Scalars['String']['output']
-  node: WinRegKey
-}
-
 export type BlobOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -340,43 +219,6 @@ export type BlobOptions = {
 /** Fields to sort Blobs by. The order in which sorts are applied is not guaranteed when specifying many fields in one BlobSort object. */
 export type BlobSort = {
   hash?: InputMaybe<SortDirection>
-}
-
-export type BlobStructHas_StructAggregationSelection = {
-  __typename?: 'BlobStructHas_structAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<BlobStructHas_StructEdgeAggregateSelection>
-  node?: Maybe<BlobStructHas_StructNodeAggregateSelection>
-}
-
-export type BlobStructHas_StructEdgeAggregateSelection = {
-  __typename?: 'BlobStructHas_structEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type BlobStructHas_StructNodeAggregateSelection = {
-  __typename?: 'BlobStructHas_structNodeAggregateSelection'
-  hash: StringAggregateSelection
-  kind: StringAggregateSelection
-  size: IntAggregateSelection
-}
-
-export type BlobSymbolHas_SymbolAggregationSelection = {
-  __typename?: 'BlobSymbolHas_symbolAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<BlobSymbolHas_SymbolEdgeAggregateSelection>
-  node?: Maybe<BlobSymbolHas_SymbolNodeAggregateSelection>
-}
-
-export type BlobSymbolHas_SymbolEdgeAggregateSelection = {
-  __typename?: 'BlobSymbolHas_symbolEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type BlobSymbolHas_SymbolNodeAggregateSelection = {
-  __typename?: 'BlobSymbolHas_symbolNodeAggregateSelection'
-  address: StringAggregateSelection
-  hash: StringAggregateSelection
 }
 
 export type BlobWhere = {
@@ -429,83 +271,6 @@ export type BlobWhere = {
   hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
-export type BlobWinRegKeyHas_WinregAggregationSelection = {
-  __typename?: 'BlobWinRegKeyHas_winregAggregationSelection'
-  count: Scalars['Int']['output']
-  node?: Maybe<BlobWinRegKeyHas_WinregNodeAggregateSelection>
-}
-
-export type BlobWinRegKeyHas_WinregNodeAggregateSelection = {
-  __typename?: 'BlobWinRegKeyHas_winregNodeAggregateSelection'
-  hash: StringAggregateSelection
-}
-
-export type BlobWithSymbols = {
-  __typename?: 'BlobWithSymbols'
-  blob_hash: Scalars['String']['output']
-  blob_path: Scalars['String']['output']
-}
-
-export type BlobsConnection = {
-  __typename?: 'BlobsConnection'
-  edges: Array<BlobEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type Branch = {
-  __typename?: 'Branch'
-  name: Scalars['String']['output']
-  tracks?: Maybe<Commit>
-  tracksAggregate?: Maybe<BranchCommitTracksAggregationSelection>
-  tracksConnection: BranchTracksConnection
-}
-
-export type BranchTracksArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<CommitOptions>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type BranchTracksAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type BranchTracksConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<BranchTracksConnectionSort>>
-  where?: InputMaybe<BranchTracksConnectionWhere>
-}
-
-export type BranchAggregateSelection = {
-  __typename?: 'BranchAggregateSelection'
-  count: Scalars['Int']['output']
-  name: StringAggregateSelection
-}
-
-export type BranchCommitTracksAggregationSelection = {
-  __typename?: 'BranchCommitTracksAggregationSelection'
-  count: Scalars['Int']['output']
-  node?: Maybe<BranchCommitTracksNodeAggregateSelection>
-}
-
-export type BranchCommitTracksNodeAggregateSelection = {
-  __typename?: 'BranchCommitTracksNodeAggregateSelection'
-  date: DateTimeAggregateSelection
-  description: StringAggregateSelection
-  hash: StringAggregateSelection
-  name: StringAggregateSelection
-}
-
-export type BranchEdge = {
-  __typename?: 'BranchEdge'
-  cursor: Scalars['String']['output']
-  node: Branch
-}
-
 export type BranchOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -528,13 +293,6 @@ export type BranchTracksAggregateInput = {
   count_LT?: InputMaybe<Scalars['Int']['input']>
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   node?: InputMaybe<BranchTracksNodeAggregationWhereInput>
-}
-
-export type BranchTracksConnection = {
-  __typename?: 'BranchTracksConnection'
-  edges: Array<BranchTracksRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type BranchTracksConnectionSort = {
@@ -609,12 +367,6 @@ export type BranchTracksNodeAggregationWhereInput = {
   name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type BranchTracksRelationship = {
-  __typename?: 'BranchTracksRelationship'
-  cursor: Scalars['String']['output']
-  node: Commit
-}
-
 export type BranchWhere = {
   AND?: InputMaybe<Array<BranchWhere>>
   NOT?: InputMaybe<BranchWhere>
@@ -631,128 +383,11 @@ export type BranchWhere = {
   tracks_NOT?: InputMaybe<CommitWhere>
 }
 
-export type BranchesConnection = {
-  __typename?: 'BranchesConnection'
-  edges: Array<BranchEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type Commit = Hashable & {
-  __typename?: 'Commit'
-  date: Scalars['DateTime']['output']
-  description?: Maybe<Scalars['String']['output']>
-  filesystem?: Maybe<Tree>
-  filesystemAggregate?: Maybe<CommitTreeFilesystemAggregationSelection>
-  filesystemConnection: CommitFilesystemConnection
-  hash: Scalars['String']['output']
-  name: Scalars['String']['output']
-  next: Array<Commit>
-  nextAggregate?: Maybe<CommitCommitNextAggregationSelection>
-  nextConnection: CommitNextConnection
-  previous?: Maybe<Commit>
-  previousAggregate?: Maybe<CommitCommitPreviousAggregationSelection>
-  previousConnection: CommitPreviousConnection
-}
-
-export type CommitFilesystemArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<TreeOptions>
-  where?: InputMaybe<TreeWhere>
-}
-
-export type CommitFilesystemAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<TreeWhere>
-}
-
-export type CommitFilesystemConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<CommitFilesystemConnectionSort>>
-  where?: InputMaybe<CommitFilesystemConnectionWhere>
-}
-
-export type CommitNextArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<CommitOptions>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type CommitNextAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type CommitNextConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<CommitNextConnectionSort>>
-  where?: InputMaybe<CommitNextConnectionWhere>
-}
-
-export type CommitPreviousArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<CommitOptions>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type CommitPreviousAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type CommitPreviousConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<CommitPreviousConnectionSort>>
-  where?: InputMaybe<CommitPreviousConnectionWhere>
-}
-
-export type CommitAggregateSelection = {
-  __typename?: 'CommitAggregateSelection'
-  count: Scalars['Int']['output']
-  date: DateTimeAggregateSelection
-  description: StringAggregateSelection
-  hash: StringAggregateSelection
-  name: StringAggregateSelection
-}
-
-export type CommitCommitNextAggregationSelection = {
-  __typename?: 'CommitCommitNextAggregationSelection'
-  count: Scalars['Int']['output']
-  node?: Maybe<CommitCommitNextNodeAggregateSelection>
-}
-
-export type CommitCommitNextNodeAggregateSelection = {
-  __typename?: 'CommitCommitNextNodeAggregateSelection'
-  date: DateTimeAggregateSelection
-  description: StringAggregateSelection
-  hash: StringAggregateSelection
-  name: StringAggregateSelection
-}
-
-export type CommitCommitPreviousAggregationSelection = {
-  __typename?: 'CommitCommitPreviousAggregationSelection'
-  count: Scalars['Int']['output']
-  node?: Maybe<CommitCommitPreviousNodeAggregateSelection>
-}
-
-export type CommitCommitPreviousNodeAggregateSelection = {
-  __typename?: 'CommitCommitPreviousNodeAggregateSelection'
-  date: DateTimeAggregateSelection
-  description: StringAggregateSelection
-  hash: StringAggregateSelection
-  name: StringAggregateSelection
-}
-
-export type CommitEdge = {
-  __typename?: 'CommitEdge'
-  cursor: Scalars['String']['output']
-  node: Commit
+export enum ChangeStatus {
+  Added = 'ADDED',
+  Modified = 'MODIFIED',
+  Removed = 'REMOVED',
+  Unchanged = 'UNCHANGED'
 }
 
 export type CommitFilesystemAggregateInput = {
@@ -765,13 +400,6 @@ export type CommitFilesystemAggregateInput = {
   count_LT?: InputMaybe<Scalars['Int']['input']>
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   node?: InputMaybe<CommitFilesystemNodeAggregationWhereInput>
-}
-
-export type CommitFilesystemConnection = {
-  __typename?: 'CommitFilesystemConnection'
-  edges: Array<CommitFilesystemRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type CommitFilesystemConnectionSort = {
@@ -806,12 +434,6 @@ export type CommitFilesystemNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type CommitFilesystemRelationship = {
-  __typename?: 'CommitFilesystemRelationship'
-  cursor: Scalars['String']['output']
-  node: Tree
-}
-
 export enum CommitHistoryDirection {
   Backward = 'BACKWARD',
   Forward = 'FORWARD'
@@ -827,13 +449,6 @@ export type CommitNextAggregateInput = {
   count_LT?: InputMaybe<Scalars['Int']['input']>
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   node?: InputMaybe<CommitNextNodeAggregationWhereInput>
-}
-
-export type CommitNextConnection = {
-  __typename?: 'CommitNextConnection'
-  edges: Array<CommitNextRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type CommitNextConnectionSort = {
@@ -908,12 +523,6 @@ export type CommitNextNodeAggregationWhereInput = {
   name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type CommitNextRelationship = {
-  __typename?: 'CommitNextRelationship'
-  cursor: Scalars['String']['output']
-  node: Commit
-}
-
 export type CommitOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -931,13 +540,6 @@ export type CommitPreviousAggregateInput = {
   count_LT?: InputMaybe<Scalars['Int']['input']>
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   node?: InputMaybe<CommitPreviousNodeAggregationWhereInput>
-}
-
-export type CommitPreviousConnection = {
-  __typename?: 'CommitPreviousConnection'
-  edges: Array<CommitPreviousRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type CommitPreviousConnectionSort = {
@@ -1012,12 +614,6 @@ export type CommitPreviousNodeAggregationWhereInput = {
   name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type CommitPreviousRelationship = {
-  __typename?: 'CommitPreviousRelationship'
-  cursor: Scalars['String']['output']
-  node: Commit
-}
-
 export type CommitRange = {
   branch?: InputMaybe<Scalars['String']['input']>
   direction?: InputMaybe<CommitHistoryDirection>
@@ -1032,17 +628,6 @@ export type CommitSort = {
   description?: InputMaybe<SortDirection>
   hash?: InputMaybe<SortDirection>
   name?: InputMaybe<SortDirection>
-}
-
-export type CommitTreeFilesystemAggregationSelection = {
-  __typename?: 'CommitTreeFilesystemAggregationSelection'
-  count: Scalars['Int']['output']
-  node?: Maybe<CommitTreeFilesystemNodeAggregateSelection>
-}
-
-export type CommitTreeFilesystemNodeAggregateSelection = {
-  __typename?: 'CommitTreeFilesystemNodeAggregateSelection'
-  hash: StringAggregateSelection
 }
 
 export type CommitWhere = {
@@ -1099,34 +684,6 @@ export type CommitWhere = {
   previous_NOT?: InputMaybe<CommitWhere>
 }
 
-export type CommitsConnection = {
-  __typename?: 'CommitsConnection'
-  edges: Array<CommitEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type DateTimeAggregateSelection = {
-  __typename?: 'DateTimeAggregateSelection'
-  max?: Maybe<Scalars['DateTime']['output']>
-  min?: Maybe<Scalars['DateTime']['output']>
-}
-
-export type DiffItem = {
-  __typename?: 'DiffItem'
-  new_props?: Maybe<HashableNodeProps>
-  old_props?: Maybe<HashableNodeProps>
-  path: Scalars['String']['output']
-  status: DiffStatus
-  type: NodeType
-}
-
-export type DiffNodesAtResult = {
-  __typename?: 'DiffNodesAtResult'
-  items: Array<DiffItem>
-  total_count: Scalars['Int']['output']
-}
-
 export type DiffNodesOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -1147,13 +704,6 @@ export enum EntityType {
   Symbol = 'SYMBOL'
 }
 
-export type GitLogEntry = {
-  __typename?: 'GitLogEntry'
-  base_commit?: Maybe<Commit>
-  diff: DiffItem
-  diffee_commit: Commit
-}
-
 export type GitLogOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -1164,25 +714,6 @@ export type GitLogOptions = {
 export enum GitLogOrder {
   Asc = 'ASC',
   Desc = 'DESC'
-}
-
-export type GitLogResult = {
-  __typename?: 'GitLogResult'
-  entries: Array<GitLogEntry>
-  has_more: Scalars['Boolean']['output']
-  total_count: Scalars['Int']['output']
-}
-
-/**
- * The edge properties for the following fields:
- * * Tree.child_blobs
- * * Tree.child_trees
- * * WinRegKey.child_values
- * * WinRegKey.child_keys
- */
-export type HasFilenameRel = {
-  __typename?: 'HasFilenameRel'
-  name: Scalars['String']['output']
 }
 
 export type HasFilenameRelAggregationWhereInput = {
@@ -1221,20 +752,6 @@ export type HasFilenameRelWhere = {
   name_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
-/**
- * The edge properties for the following fields:
- * * Blob.has_symbol
- * * Blob.has_struct
- * * Symbol.blob
- * * Struct.fields
- * * Struct.blob
- * * StructField.struct
- */
-export type HasNameRel = {
-  __typename?: 'HasNameRel'
-  name: Scalars['String']['output']
-}
-
 export type HasNameRelAggregationWhereInput = {
   AND?: InputMaybe<Array<HasNameRelAggregationWhereInput>>
   NOT?: InputMaybe<HasNameRelAggregationWhereInput>
@@ -1271,22 +788,6 @@ export type HasNameRelWhere = {
   name_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
-export type Hashable = {
-  hash: Scalars['String']['output']
-}
-
-export type HashableAggregateSelection = {
-  __typename?: 'HashableAggregateSelection'
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-}
-
-export type HashableEdge = {
-  __typename?: 'HashableEdge'
-  cursor: Scalars['String']['output']
-  node: Hashable
-}
-
 export enum HashableImplementation {
   Blob = 'Blob',
   Commit = 'Commit',
@@ -1296,12 +797,6 @@ export enum HashableImplementation {
   Tree = 'Tree',
   WinRegKey = 'WinRegKey',
   WinRegValue = 'WinRegValue'
-}
-
-export type HashableNodeProps = {
-  __typename?: 'HashableNodeProps'
-  hash: Scalars['String']['output']
-  properties: Scalars['JSON']['output']
 }
 
 export type HashableOptions = {
@@ -1328,19 +823,16 @@ export type HashableWhere = {
   typename_IN?: InputMaybe<Array<HashableImplementation>>
 }
 
-export type HashablesConnection = {
-  __typename?: 'HashablesConnection'
-  edges: Array<HashableEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type IntAggregateSelection = {
-  __typename?: 'IntAggregateSelection'
-  average?: Maybe<Scalars['Float']['output']>
-  max?: Maybe<Scalars['Int']['output']>
-  min?: Maybe<Scalars['Int']['output']>
-  sum?: Maybe<Scalars['Int']['output']>
+/** Either `kind` and `hash`, or `commit` and `selector` */
+export type NodeRef = {
+  /** Commit hash or branch name */
+  commit?: InputMaybe<Scalars['String']['input']>
+  hash?: InputMaybe<Scalars['String']['input']>
+  /** When no name is an exact match, take the ones that differ by case */
+  ignoreCase?: InputMaybe<Scalars['Boolean']['input']>
+  /** With a selector: which node to take, when a name leads to nodes of several kinds */
+  kind?: InputMaybe<Scalars['String']['input']>
+  selector?: InputMaybe<Scalars['String']['input']>
 }
 
 export enum NodeType {
@@ -1353,250 +845,19 @@ export enum NodeType {
   WinRegValue = 'WinRegValue'
 }
 
-/** Pagination information (Relay) */
-export type PageInfo = {
-  __typename?: 'PageInfo'
-  endCursor?: Maybe<Scalars['String']['output']>
-  hasNextPage: Scalars['Boolean']['output']
-  hasPreviousPage: Scalars['Boolean']['output']
-  startCursor?: Maybe<Scalars['String']['output']>
+export enum ResolutionState {
+  Absent = 'ABSENT',
+  Found = 'FOUND',
+  /** The file is there, but nothing was extracted from it: whether it has the item is unknown */
+  NotExtracted = 'NOT_EXTRACTED'
 }
 
-export type Query = {
-  __typename?: 'Query'
-  blobs: Array<Blob>
-  blobsConnection: BlobsConnection
-  branches: Array<Branch>
-  branchesAggregate: BranchAggregateSelection
-  branchesConnection: BranchesConnection
-  commits: Array<Commit>
-  commitsAggregate: CommitAggregateSelection
-  commitsConnection: CommitsConnection
-  diffNodesAt: DiffNodesAtResult
-  fetchCommitHistory: Array<Commit>
-  getBlobsWithSymbols: Array<BlobWithSymbols>
-  getCommitExtractedDataLabels: Array<Scalars['String']['output']>
-  gitLog: GitLogResult
-  hashables: Array<Hashable>
-  hashablesAggregate: HashableAggregateSelection
-  hashablesConnection: HashablesConnection
-  search: Array<SearchResult>
-  structFields: Array<StructField>
-  structFieldsAggregate: StructFieldAggregateSelection
-  structFieldsConnection: StructFieldsConnection
-  structs: Array<Struct>
-  structsAggregate: StructAggregateSelection
-  structsConnection: StructsConnection
-  symbols: Array<Symbol>
-  symbolsAggregate: SymbolAggregateSelection
-  symbolsConnection: SymbolsConnection
-  traversePath?: Maybe<Scalars['String']['output']>
-  trees: Array<Tree>
-  treesAggregate: TreeAggregateSelection
-  treesConnection: TreesConnection
-  winRegKeys: Array<WinRegKey>
-  winRegKeysAggregate: WinRegKeyAggregateSelection
-  winRegKeysConnection: WinRegKeysConnection
-  winRegValues: Array<WinRegValue>
-  winRegValuesAggregate: WinRegValueAggregateSelection
-  winRegValuesConnection: WinRegValuesConnection
-}
-
-export type QueryBlobsArgs = {
-  options?: InputMaybe<BlobOptions>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type QueryBlobsConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<BlobSort>>>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type QueryBranchesArgs = {
-  options?: InputMaybe<BranchOptions>
-  where?: InputMaybe<BranchWhere>
-}
-
-export type QueryBranchesAggregateArgs = {
-  where?: InputMaybe<BranchWhere>
-}
-
-export type QueryBranchesConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<BranchSort>>>
-  where?: InputMaybe<BranchWhere>
-}
-
-export type QueryCommitsArgs = {
-  options?: InputMaybe<CommitOptions>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type QueryCommitsAggregateArgs = {
-  where?: InputMaybe<CommitWhere>
-}
-
-export type QueryCommitsConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<CommitSort>>>
-  where?: InputMaybe<CommitWhere>
-}
-
-export type QueryDiffNodesAtArgs = {
-  at_path: Scalars['String']['input']
-  base_node_hash: Scalars['String']['input']
-  diffee_node_hash: Scalars['String']['input']
-  filter?: InputMaybe<Array<Scalars['String']['input']>>
-  max_depth?: InputMaybe<Scalars['Int']['input']>
-  options?: InputMaybe<DiffNodesOptions>
-  parent_label: Scalars['String']['input']
-  with_intermediates?: InputMaybe<Scalars['Boolean']['input']>
-}
-
-export type QueryFetchCommitHistoryArgs = {
-  commit_hash: Scalars['String']['input']
-  direction?: InputMaybe<CommitHistoryDirection>
-}
-
-export type QueryGetBlobsWithSymbolsArgs = {
-  commit_hash: Scalars['String']['input']
-}
-
-export type QueryGetCommitExtractedDataLabelsArgs = {
-  commit_hash: Scalars['String']['input']
-}
-
-export type QueryGitLogArgs = {
-  commit_range: CommitRange
-  context: EntityType
-  options?: InputMaybe<GitLogOptions>
-  path: Scalars['String']['input']
-}
-
-export type QueryHashablesArgs = {
-  options?: InputMaybe<HashableOptions>
-  where?: InputMaybe<HashableWhere>
-}
-
-export type QueryHashablesAggregateArgs = {
-  where?: InputMaybe<HashableWhere>
-}
-
-export type QueryHashablesConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<HashableSort>>>
-  where?: InputMaybe<HashableWhere>
-}
-
-export type QuerySearchArgs = {
-  input: SearchInput
-}
-
-export type QueryStructFieldsArgs = {
-  options?: InputMaybe<StructFieldOptions>
-  where?: InputMaybe<StructFieldWhere>
-}
-
-export type QueryStructFieldsAggregateArgs = {
-  where?: InputMaybe<StructFieldWhere>
-}
-
-export type QueryStructFieldsConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<StructFieldSort>>>
-  where?: InputMaybe<StructFieldWhere>
-}
-
-export type QueryStructsArgs = {
-  options?: InputMaybe<StructOptions>
-  where?: InputMaybe<StructWhere>
-}
-
-export type QueryStructsAggregateArgs = {
-  where?: InputMaybe<StructWhere>
-}
-
-export type QueryStructsConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<StructSort>>>
-  where?: InputMaybe<StructWhere>
-}
-
-export type QuerySymbolsArgs = {
-  options?: InputMaybe<SymbolOptions>
-  where?: InputMaybe<SymbolWhere>
-}
-
-export type QuerySymbolsAggregateArgs = {
-  where?: InputMaybe<SymbolWhere>
-}
-
-export type QuerySymbolsConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<SymbolSort>>>
-  where?: InputMaybe<SymbolWhere>
-}
-
-export type QueryTraversePathArgs = {
-  parent_label: Scalars['String']['input']
-  path: Scalars['String']['input']
-  tree_hash: Scalars['String']['input']
-}
-
-export type QueryTreesArgs = {
-  options?: InputMaybe<TreeOptions>
-  where?: InputMaybe<TreeWhere>
-}
-
-export type QueryTreesAggregateArgs = {
-  where?: InputMaybe<TreeWhere>
-}
-
-export type QueryTreesConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<TreeSort>>>
-  where?: InputMaybe<TreeWhere>
-}
-
-export type QueryWinRegKeysArgs = {
-  options?: InputMaybe<WinRegKeyOptions>
-  where?: InputMaybe<WinRegKeyWhere>
-}
-
-export type QueryWinRegKeysAggregateArgs = {
-  where?: InputMaybe<WinRegKeyWhere>
-}
-
-export type QueryWinRegKeysConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<WinRegKeySort>>>
-  where?: InputMaybe<WinRegKeyWhere>
-}
-
-export type QueryWinRegValuesArgs = {
-  options?: InputMaybe<WinRegValueOptions>
-  where?: InputMaybe<WinRegValueWhere>
-}
-
-export type QueryWinRegValuesAggregateArgs = {
-  where?: InputMaybe<WinRegValueWhere>
-}
-
-export type QueryWinRegValuesConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<InputMaybe<WinRegValueSort>>>
-  where?: InputMaybe<WinRegValueWhere>
+export type ResolveTarget = {
+  /** Commit hash or branch name */
+  commit: Scalars['String']['input']
+  /** Which node to take, when a name leads to nodes of several kinds */
+  kind?: InputMaybe<Scalars['String']['input']>
+  selector: Scalars['String']['input']
 }
 
 export type SearchInput = {
@@ -1606,15 +867,12 @@ export type SearchInput = {
   search_term: Scalars['String']['input']
 }
 
-export type SearchResult = {
-  __typename?: 'SearchResult'
-  blob_hash: Scalars['String']['output']
-  blob_path: Scalars['String']['output']
-  commit_hash: Scalars['String']['output']
-  commit_name: Scalars['String']['output']
-  entity_path?: Maybe<Scalars['String']['output']>
-  node_hash: Scalars['String']['output']
-  type: EntityType
+export type SearchNamesInput = {
+  caseSensitive?: Scalars['Boolean']['input']
+  /** All kinds by default */
+  kinds?: InputMaybe<Array<Scalars['String']['input']>>
+  range: CommitRange
+  term: Scalars['String']['input']
 }
 
 /** An enum for sorting in either ascending or descending order. */
@@ -1623,71 +881,6 @@ export enum SortDirection {
   Asc = 'ASC',
   /** Sort by field values in descending order. */
   Desc = 'DESC'
-}
-
-export type StringAggregateSelection = {
-  __typename?: 'StringAggregateSelection'
-  longest?: Maybe<Scalars['String']['output']>
-  shortest?: Maybe<Scalars['String']['output']>
-}
-
-export type Struct = Hashable & {
-  __typename?: 'Struct'
-  blob: Blob
-  blobAggregate?: Maybe<StructBlobBlobAggregationSelection>
-  blobConnection: StructBlobConnection
-  fields: Array<StructField>
-  fieldsAggregate?: Maybe<StructStructFieldFieldsAggregationSelection>
-  fieldsConnection: StructFieldsConnection
-  hash: Scalars['String']['output']
-  kind: Scalars['String']['output']
-  size: Scalars['Int']['output']
-}
-
-export type StructBlobArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<BlobOptions>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type StructBlobAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type StructBlobConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<StructBlobConnectionSort>>
-  where?: InputMaybe<StructBlobConnectionWhere>
-}
-
-export type StructFieldsArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<StructFieldOptions>
-  where?: InputMaybe<StructFieldWhere>
-}
-
-export type StructFieldsAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<StructFieldWhere>
-}
-
-export type StructFieldsConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<StructFieldsConnectionSort>>
-  where?: InputMaybe<StructFieldsConnectionWhere>
-}
-
-export type StructAggregateSelection = {
-  __typename?: 'StructAggregateSelection'
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-  kind: StringAggregateSelection
-  size: IntAggregateSelection
 }
 
 export type StructBlobAggregateInput = {
@@ -1701,30 +894,6 @@ export type StructBlobAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasNameRelAggregationWhereInput>
   node?: InputMaybe<StructBlobNodeAggregationWhereInput>
-}
-
-export type StructBlobBlobAggregationSelection = {
-  __typename?: 'StructBlobBlobAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<StructBlobBlobEdgeAggregateSelection>
-  node?: Maybe<StructBlobBlobNodeAggregateSelection>
-}
-
-export type StructBlobBlobEdgeAggregateSelection = {
-  __typename?: 'StructBlobBlobEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type StructBlobBlobNodeAggregateSelection = {
-  __typename?: 'StructBlobBlobNodeAggregateSelection'
-  hash: StringAggregateSelection
-}
-
-export type StructBlobConnection = {
-  __typename?: 'StructBlobConnection'
-  edges: Array<StructBlobRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type StructBlobConnectionSort = {
@@ -1761,61 +930,6 @@ export type StructBlobNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type StructBlobRelationship = {
-  __typename?: 'StructBlobRelationship'
-  cursor: Scalars['String']['output']
-  node: Blob
-  properties: HasNameRel
-}
-
-export type StructEdge = {
-  __typename?: 'StructEdge'
-  cursor: Scalars['String']['output']
-  node: Struct
-}
-
-export type StructField = Hashable & {
-  __typename?: 'StructField'
-  data_type: Scalars['JSON']['output']
-  hash: Scalars['String']['output']
-  offset: Scalars['Int']['output']
-  struct: Struct
-  structAggregate?: Maybe<StructFieldStructStructAggregationSelection>
-  structConnection: StructFieldStructConnection
-}
-
-export type StructFieldStructArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<StructOptions>
-  where?: InputMaybe<StructWhere>
-}
-
-export type StructFieldStructAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<StructWhere>
-}
-
-export type StructFieldStructConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<StructFieldStructConnectionSort>>
-  where?: InputMaybe<StructFieldStructConnectionWhere>
-}
-
-export type StructFieldAggregateSelection = {
-  __typename?: 'StructFieldAggregateSelection'
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-  offset: IntAggregateSelection
-}
-
-export type StructFieldEdge = {
-  __typename?: 'StructFieldEdge'
-  cursor: Scalars['String']['output']
-  node: StructField
-}
-
 export type StructFieldOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -1841,13 +955,6 @@ export type StructFieldStructAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasNameRelAggregationWhereInput>
   node?: InputMaybe<StructFieldStructNodeAggregationWhereInput>
-}
-
-export type StructFieldStructConnection = {
-  __typename?: 'StructFieldStructConnection'
-  edges: Array<StructFieldStructRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type StructFieldStructConnectionSort = {
@@ -1919,32 +1026,6 @@ export type StructFieldStructNodeAggregationWhereInput = {
   size_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type StructFieldStructRelationship = {
-  __typename?: 'StructFieldStructRelationship'
-  cursor: Scalars['String']['output']
-  node: Struct
-  properties: HasNameRel
-}
-
-export type StructFieldStructStructAggregationSelection = {
-  __typename?: 'StructFieldStructStructAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<StructFieldStructStructEdgeAggregateSelection>
-  node?: Maybe<StructFieldStructStructNodeAggregateSelection>
-}
-
-export type StructFieldStructStructEdgeAggregateSelection = {
-  __typename?: 'StructFieldStructStructEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type StructFieldStructStructNodeAggregateSelection = {
-  __typename?: 'StructFieldStructStructNodeAggregateSelection'
-  hash: StringAggregateSelection
-  kind: StringAggregateSelection
-  size: IntAggregateSelection
-}
-
 export type StructFieldWhere = {
   AND?: InputMaybe<Array<StructFieldWhere>>
   NOT?: InputMaybe<StructFieldWhere>
@@ -1980,13 +1061,6 @@ export type StructFieldsAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasNameRelAggregationWhereInput>
   node?: InputMaybe<StructFieldsNodeAggregationWhereInput>
-}
-
-export type StructFieldsConnection = {
-  __typename?: 'StructFieldsConnection'
-  edges: Array<StructFieldsRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type StructFieldsConnectionSort = {
@@ -2043,13 +1117,6 @@ export type StructFieldsNodeAggregationWhereInput = {
   offset_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type StructFieldsRelationship = {
-  __typename?: 'StructFieldsRelationship'
-  cursor: Scalars['String']['output']
-  node: StructField
-  properties: HasNameRel
-}
-
 export type StructOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -2062,24 +1129,6 @@ export type StructSort = {
   hash?: InputMaybe<SortDirection>
   kind?: InputMaybe<SortDirection>
   size?: InputMaybe<SortDirection>
-}
-
-export type StructStructFieldFieldsAggregationSelection = {
-  __typename?: 'StructStructFieldFieldsAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<StructStructFieldFieldsEdgeAggregateSelection>
-  node?: Maybe<StructStructFieldFieldsNodeAggregateSelection>
-}
-
-export type StructStructFieldFieldsEdgeAggregateSelection = {
-  __typename?: 'StructStructFieldFieldsEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type StructStructFieldFieldsNodeAggregateSelection = {
-  __typename?: 'StructStructFieldFieldsNodeAggregateSelection'
-  hash: StringAggregateSelection
-  offset: IntAggregateSelection
 }
 
 export type StructWhere = {
@@ -2126,65 +1175,6 @@ export type StructWhere = {
   size_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type StructsConnection = {
-  __typename?: 'StructsConnection'
-  edges: Array<StructEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type Subscription = {
-  __typename?: 'Subscription'
-  gitLogStream: GitLogEntry
-  searchStream: SearchResult
-}
-
-export type SubscriptionGitLogStreamArgs = {
-  commit_range: CommitRange
-  context: EntityType
-  options?: InputMaybe<GitLogOptions>
-  path: Scalars['String']['input']
-}
-
-export type SubscriptionSearchStreamArgs = {
-  input: SearchInput
-}
-
-export type Symbol = Hashable & {
-  __typename?: 'Symbol'
-  address: Scalars['String']['output']
-  blob: Blob
-  blobAggregate?: Maybe<SymbolBlobBlobAggregationSelection>
-  blobConnection: SymbolBlobConnection
-  hash: Scalars['String']['output']
-}
-
-export type SymbolBlobArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<BlobOptions>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type SymbolBlobAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type SymbolBlobConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<SymbolBlobConnectionSort>>
-  where?: InputMaybe<SymbolBlobConnectionWhere>
-}
-
-export type SymbolAggregateSelection = {
-  __typename?: 'SymbolAggregateSelection'
-  address: StringAggregateSelection
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-}
-
 export type SymbolBlobAggregateInput = {
   AND?: InputMaybe<Array<SymbolBlobAggregateInput>>
   NOT?: InputMaybe<SymbolBlobAggregateInput>
@@ -2196,30 +1186,6 @@ export type SymbolBlobAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasNameRelAggregationWhereInput>
   node?: InputMaybe<SymbolBlobNodeAggregationWhereInput>
-}
-
-export type SymbolBlobBlobAggregationSelection = {
-  __typename?: 'SymbolBlobBlobAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<SymbolBlobBlobEdgeAggregateSelection>
-  node?: Maybe<SymbolBlobBlobNodeAggregateSelection>
-}
-
-export type SymbolBlobBlobEdgeAggregateSelection = {
-  __typename?: 'SymbolBlobBlobEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type SymbolBlobBlobNodeAggregateSelection = {
-  __typename?: 'SymbolBlobBlobNodeAggregateSelection'
-  hash: StringAggregateSelection
-}
-
-export type SymbolBlobConnection = {
-  __typename?: 'SymbolBlobConnection'
-  edges: Array<SymbolBlobRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type SymbolBlobConnectionSort = {
@@ -2256,19 +1222,6 @@ export type SymbolBlobNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type SymbolBlobRelationship = {
-  __typename?: 'SymbolBlobRelationship'
-  cursor: Scalars['String']['output']
-  node: Blob
-  properties: HasNameRel
-}
-
-export type SymbolEdge = {
-  __typename?: 'SymbolEdge'
-  cursor: Scalars['String']['output']
-  node: Symbol
-}
-
 export type SymbolOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -2303,85 +1256,6 @@ export type SymbolWhere = {
   hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
-export type SymbolsConnection = {
-  __typename?: 'SymbolsConnection'
-  edges: Array<SymbolEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type Tree = Hashable & {
-  __typename?: 'Tree'
-  child_blobs: Array<Blob>
-  child_blobsAggregate?: Maybe<TreeBlobChild_BlobsAggregationSelection>
-  child_blobsConnection: TreeChild_BlobsConnection
-  child_trees: Array<Tree>
-  child_treesAggregate?: Maybe<TreeTreeChild_TreesAggregationSelection>
-  child_treesConnection: TreeChild_TreesConnection
-  hash: Scalars['String']['output']
-}
-
-export type TreeChild_BlobsArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<BlobOptions>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type TreeChild_BlobsAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<BlobWhere>
-}
-
-export type TreeChild_BlobsConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<TreeChild_BlobsConnectionSort>>
-  where?: InputMaybe<TreeChild_BlobsConnectionWhere>
-}
-
-export type TreeChild_TreesArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<TreeOptions>
-  where?: InputMaybe<TreeWhere>
-}
-
-export type TreeChild_TreesAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<TreeWhere>
-}
-
-export type TreeChild_TreesConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<TreeChild_TreesConnectionSort>>
-  where?: InputMaybe<TreeChild_TreesConnectionWhere>
-}
-
-export type TreeAggregateSelection = {
-  __typename?: 'TreeAggregateSelection'
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-}
-
-export type TreeBlobChild_BlobsAggregationSelection = {
-  __typename?: 'TreeBlobChild_blobsAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<TreeBlobChild_BlobsEdgeAggregateSelection>
-  node?: Maybe<TreeBlobChild_BlobsNodeAggregateSelection>
-}
-
-export type TreeBlobChild_BlobsEdgeAggregateSelection = {
-  __typename?: 'TreeBlobChild_blobsEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type TreeBlobChild_BlobsNodeAggregateSelection = {
-  __typename?: 'TreeBlobChild_blobsNodeAggregateSelection'
-  hash: StringAggregateSelection
-}
-
 export type TreeChild_BlobsAggregateInput = {
   AND?: InputMaybe<Array<TreeChild_BlobsAggregateInput>>
   NOT?: InputMaybe<TreeChild_BlobsAggregateInput>
@@ -2393,13 +1267,6 @@ export type TreeChild_BlobsAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
   node?: InputMaybe<TreeChild_BlobsNodeAggregationWhereInput>
-}
-
-export type TreeChild_BlobsConnection = {
-  __typename?: 'TreeChild_blobsConnection'
-  edges: Array<TreeChild_BlobsRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type TreeChild_BlobsConnectionSort = {
@@ -2436,13 +1303,6 @@ export type TreeChild_BlobsNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type TreeChild_BlobsRelationship = {
-  __typename?: 'TreeChild_blobsRelationship'
-  cursor: Scalars['String']['output']
-  node: Blob
-  properties: HasFilenameRel
-}
-
 export type TreeChild_TreesAggregateInput = {
   AND?: InputMaybe<Array<TreeChild_TreesAggregateInput>>
   NOT?: InputMaybe<TreeChild_TreesAggregateInput>
@@ -2454,13 +1314,6 @@ export type TreeChild_TreesAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
   node?: InputMaybe<TreeChild_TreesNodeAggregationWhereInput>
-}
-
-export type TreeChild_TreesConnection = {
-  __typename?: 'TreeChild_treesConnection'
-  edges: Array<TreeChild_TreesRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type TreeChild_TreesConnectionSort = {
@@ -2497,19 +1350,6 @@ export type TreeChild_TreesNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type TreeChild_TreesRelationship = {
-  __typename?: 'TreeChild_treesRelationship'
-  cursor: Scalars['String']['output']
-  node: Tree
-  properties: HasFilenameRel
-}
-
-export type TreeEdge = {
-  __typename?: 'TreeEdge'
-  cursor: Scalars['String']['output']
-  node: Tree
-}
-
 export type TreeOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -2520,23 +1360,6 @@ export type TreeOptions = {
 /** Fields to sort Trees by. The order in which sorts are applied is not guaranteed when specifying many fields in one TreeSort object. */
 export type TreeSort = {
   hash?: InputMaybe<SortDirection>
-}
-
-export type TreeTreeChild_TreesAggregationSelection = {
-  __typename?: 'TreeTreeChild_treesAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<TreeTreeChild_TreesEdgeAggregateSelection>
-  node?: Maybe<TreeTreeChild_TreesNodeAggregateSelection>
-}
-
-export type TreeTreeChild_TreesEdgeAggregateSelection = {
-  __typename?: 'TreeTreeChild_treesEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type TreeTreeChild_TreesNodeAggregateSelection = {
-  __typename?: 'TreeTreeChild_treesNodeAggregateSelection'
-  hash: StringAggregateSelection
 }
 
 export type TreeWhere = {
@@ -2584,68 +1407,6 @@ export type TreeWhere = {
   hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
-export type TreesConnection = {
-  __typename?: 'TreesConnection'
-  edges: Array<TreeEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type WinRegKey = Hashable & {
-  __typename?: 'WinRegKey'
-  child_keys: Array<WinRegKey>
-  child_keysAggregate?: Maybe<WinRegKeyWinRegKeyChild_KeysAggregationSelection>
-  child_keysConnection: WinRegKeyChild_KeysConnection
-  child_values: Array<WinRegValue>
-  child_valuesAggregate?: Maybe<WinRegKeyWinRegValueChild_ValuesAggregationSelection>
-  child_valuesConnection: WinRegKeyChild_ValuesConnection
-  hash: Scalars['String']['output']
-}
-
-export type WinRegKeyChild_KeysArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<WinRegKeyOptions>
-  where?: InputMaybe<WinRegKeyWhere>
-}
-
-export type WinRegKeyChild_KeysAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<WinRegKeyWhere>
-}
-
-export type WinRegKeyChild_KeysConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<WinRegKeyChild_KeysConnectionSort>>
-  where?: InputMaybe<WinRegKeyChild_KeysConnectionWhere>
-}
-
-export type WinRegKeyChild_ValuesArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  options?: InputMaybe<WinRegValueOptions>
-  where?: InputMaybe<WinRegValueWhere>
-}
-
-export type WinRegKeyChild_ValuesAggregateArgs = {
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  where?: InputMaybe<WinRegValueWhere>
-}
-
-export type WinRegKeyChild_ValuesConnectionArgs = {
-  after?: InputMaybe<Scalars['String']['input']>
-  directed?: InputMaybe<Scalars['Boolean']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  sort?: InputMaybe<Array<WinRegKeyChild_ValuesConnectionSort>>
-  where?: InputMaybe<WinRegKeyChild_ValuesConnectionWhere>
-}
-
-export type WinRegKeyAggregateSelection = {
-  __typename?: 'WinRegKeyAggregateSelection'
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-}
-
 export type WinRegKeyChild_KeysAggregateInput = {
   AND?: InputMaybe<Array<WinRegKeyChild_KeysAggregateInput>>
   NOT?: InputMaybe<WinRegKeyChild_KeysAggregateInput>
@@ -2657,13 +1418,6 @@ export type WinRegKeyChild_KeysAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
   node?: InputMaybe<WinRegKeyChild_KeysNodeAggregationWhereInput>
-}
-
-export type WinRegKeyChild_KeysConnection = {
-  __typename?: 'WinRegKeyChild_keysConnection'
-  edges: Array<WinRegKeyChild_KeysRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type WinRegKeyChild_KeysConnectionSort = {
@@ -2700,13 +1454,6 @@ export type WinRegKeyChild_KeysNodeAggregationWhereInput = {
   hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type WinRegKeyChild_KeysRelationship = {
-  __typename?: 'WinRegKeyChild_keysRelationship'
-  cursor: Scalars['String']['output']
-  node: WinRegKey
-  properties: HasFilenameRel
-}
-
 export type WinRegKeyChild_ValuesAggregateInput = {
   AND?: InputMaybe<Array<WinRegKeyChild_ValuesAggregateInput>>
   NOT?: InputMaybe<WinRegKeyChild_ValuesAggregateInput>
@@ -2718,13 +1465,6 @@ export type WinRegKeyChild_ValuesAggregateInput = {
   count_LTE?: InputMaybe<Scalars['Int']['input']>
   edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
   node?: InputMaybe<WinRegKeyChild_ValuesNodeAggregationWhereInput>
-}
-
-export type WinRegKeyChild_ValuesConnection = {
-  __typename?: 'WinRegKeyChild_valuesConnection'
-  edges: Array<WinRegKeyChild_ValuesRelationship>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
 }
 
 export type WinRegKeyChild_ValuesConnectionSort = {
@@ -2791,19 +1531,6 @@ export type WinRegKeyChild_ValuesNodeAggregationWhereInput = {
   value_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
-export type WinRegKeyChild_ValuesRelationship = {
-  __typename?: 'WinRegKeyChild_valuesRelationship'
-  cursor: Scalars['String']['output']
-  node: WinRegValue
-  properties: HasFilenameRel
-}
-
-export type WinRegKeyEdge = {
-  __typename?: 'WinRegKeyEdge'
-  cursor: Scalars['String']['output']
-  node: WinRegKey
-}
-
 export type WinRegKeyOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -2861,70 +1588,6 @@ export type WinRegKeyWhere = {
   hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
-export type WinRegKeyWinRegKeyChild_KeysAggregationSelection = {
-  __typename?: 'WinRegKeyWinRegKeyChild_keysAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<WinRegKeyWinRegKeyChild_KeysEdgeAggregateSelection>
-  node?: Maybe<WinRegKeyWinRegKeyChild_KeysNodeAggregateSelection>
-}
-
-export type WinRegKeyWinRegKeyChild_KeysEdgeAggregateSelection = {
-  __typename?: 'WinRegKeyWinRegKeyChild_keysEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type WinRegKeyWinRegKeyChild_KeysNodeAggregateSelection = {
-  __typename?: 'WinRegKeyWinRegKeyChild_keysNodeAggregateSelection'
-  hash: StringAggregateSelection
-}
-
-export type WinRegKeyWinRegValueChild_ValuesAggregationSelection = {
-  __typename?: 'WinRegKeyWinRegValueChild_valuesAggregationSelection'
-  count: Scalars['Int']['output']
-  edge?: Maybe<WinRegKeyWinRegValueChild_ValuesEdgeAggregateSelection>
-  node?: Maybe<WinRegKeyWinRegValueChild_ValuesNodeAggregateSelection>
-}
-
-export type WinRegKeyWinRegValueChild_ValuesEdgeAggregateSelection = {
-  __typename?: 'WinRegKeyWinRegValueChild_valuesEdgeAggregateSelection'
-  name: StringAggregateSelection
-}
-
-export type WinRegKeyWinRegValueChild_ValuesNodeAggregateSelection = {
-  __typename?: 'WinRegKeyWinRegValueChild_valuesNodeAggregateSelection'
-  hash: StringAggregateSelection
-  type: StringAggregateSelection
-  value: StringAggregateSelection
-}
-
-export type WinRegKeysConnection = {
-  __typename?: 'WinRegKeysConnection'
-  edges: Array<WinRegKeyEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type WinRegValue = Hashable & {
-  __typename?: 'WinRegValue'
-  hash: Scalars['String']['output']
-  type: Scalars['String']['output']
-  value: Scalars['String']['output']
-}
-
-export type WinRegValueAggregateSelection = {
-  __typename?: 'WinRegValueAggregateSelection'
-  count: Scalars['Int']['output']
-  hash: StringAggregateSelection
-  type: StringAggregateSelection
-  value: StringAggregateSelection
-}
-
-export type WinRegValueEdge = {
-  __typename?: 'WinRegValueEdge'
-  cursor: Scalars['String']['output']
-  node: WinRegValue
-}
-
 export type WinRegValueOptions = {
   limit?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
@@ -2960,16 +1623,7 @@ export type WinRegValueWhere = {
   value_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
-export type WinRegValuesConnection = {
-  __typename?: 'WinRegValuesConnection'
-  edges: Array<WinRegValueEdge>
-  pageInfo: PageInfo
-  totalCount: Scalars['Int']['output']
-}
-
-export type FetchBranchesQueryVariables = Exact<{
-  where?: InputMaybe<BranchWhere>
-}>
+export type FetchBranchesQueryVariables = Exact<{ [key: string]: never }>
 
 export type FetchBranchesQuery = {
   __typename?: 'Query'
@@ -2993,1826 +1647,1155 @@ export type FetchCommitHistoryQuery = {
     description?: string | null
     hash: string
     name: string
-    previous?: { __typename?: 'Commit'; hash: string } | null
     next: Array<{ __typename?: 'Commit'; hash: string }>
   }>
 }
 
-export type FetchCommitDetailsQueryVariables = Exact<{
-  where?: InputMaybe<CommitWhere>
+export type FetchCommitQueryVariables = Exact<{
+  hash: Scalars['String']['input']
 }>
 
-export type FetchCommitDetailsQuery = {
+export type FetchCommitQuery = {
   __typename?: 'Query'
-  commits: Array<{
-    __typename?: 'Commit'
-    hash: string
+  commits: Array<{ __typename?: 'Commit'; hash: string; name: string }>
+}
+
+export type ManifestsQueryVariables = Exact<{ [key: string]: never }>
+
+export type ManifestsQuery = {
+  __typename?: 'Query'
+  manifests: Array<{
+    __typename?: 'Manifest'
     name: string
-    description?: string | null
-    date: any
+    kinds: Array<{
+      __typename?: 'ManifestKind'
+      name: string
+      props: Array<{
+        __typename?: 'ManifestProp'
+        name: string
+        type: string
+        format?: string | null
+      }>
+    }>
+    edges: Array<{
+      __typename?: 'ManifestEdge'
+      from: string
+      rel: string
+      to: string
+      entryPoint: boolean
+      display?: string | null
+      title?: string | null
+    }>
   }>
 }
 
-export type GetCommitCapabilitiesQueryVariables = Exact<{
-  commitHash: Scalars['String']['input']
-}>
-
-export type GetCommitCapabilitiesQuery = {
-  __typename?: 'Query'
-  getCommitExtractedDataLabels: Array<string>
-}
-
-export type GetFsRootQueryVariables = Exact<{
-  where?: InputMaybe<CommitWhere>
-}>
-
-export type GetFsRootQuery = {
-  __typename?: 'Query'
-  commits: Array<{
-    __typename?: 'Commit'
-    hash: string
-    filesystemConnection: {
-      __typename?: 'CommitFilesystemConnection'
-      edges: Array<{
-        __typename?: 'CommitFilesystemRelationship'
-        node: { __typename?: 'Tree'; hash: string }
-      }>
-    }
-  }>
-}
-
-export type HasWinRegQueryVariables = Exact<{
-  where?: InputMaybe<BlobWhere>
-}>
-
-export type HasWinRegQuery = {
-  __typename?: 'Query'
-  blobs: Array<{
-    __typename?: 'Blob'
-    has_winreg?: { __typename?: 'WinRegKey'; hash: string } | null
-  }>
-}
-
-export type TraversePathQueryVariables = Exact<{
-  parent_label: Scalars['String']['input']
-  tree_hash: Scalars['String']['input']
-  path: Scalars['String']['input']
-}>
-
-export type TraversePathQuery = { __typename?: 'Query'; traversePath?: string | null }
-
-export type ListEntriesForKeyQueryVariables = Exact<{
-  where?: InputMaybe<WinRegKeyWhere>
-  first?: InputMaybe<Scalars['Int']['input']>
-  keysAfter?: InputMaybe<Scalars['String']['input']>
-  valuesAfter?: InputMaybe<Scalars['String']['input']>
-}>
-
-export type ListEntriesForKeyQuery = {
-  __typename?: 'Query'
-  winRegKeys: Array<{
-    __typename?: 'WinRegKey'
-    child_keysConnection: {
-      __typename?: 'WinRegKeyChild_keysConnection'
-      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
-      edges: Array<{
-        __typename?: 'WinRegKeyChild_keysRelationship'
-        node: { __typename?: 'WinRegKey'; hash: string }
-        properties: { __typename?: 'HasFilenameRel'; name: string }
-      }>
-    }
-    child_valuesConnection: {
-      __typename?: 'WinRegKeyChild_valuesConnection'
-      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
-      edges: Array<{
-        __typename?: 'WinRegKeyChild_valuesRelationship'
-        node: { __typename?: 'WinRegValue'; hash: string; type: string; value: string }
-        properties: { __typename?: 'HasFilenameRel'; name: string }
-      }>
-    }
-  }>
-}
-
-export type ListEntriesForTreeQueryVariables = Exact<{
-  where?: InputMaybe<TreeWhere>
-  first?: InputMaybe<Scalars['Int']['input']>
-  blobsAfter?: InputMaybe<Scalars['String']['input']>
-  treesAfter?: InputMaybe<Scalars['String']['input']>
-}>
-
-export type ListEntriesForTreeQuery = {
-  __typename?: 'Query'
-  trees: Array<{
-    __typename?: 'Tree'
-    child_blobsConnection: {
-      __typename?: 'TreeChild_blobsConnection'
-      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
-      edges: Array<{
-        __typename?: 'TreeChild_blobsRelationship'
-        properties: { __typename?: 'HasFilenameRel'; name: string }
-        node: { __typename?: 'Blob'; hash: string }
-      }>
-    }
-    child_treesConnection: {
-      __typename?: 'TreeChild_treesConnection'
-      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
-      edges: Array<{
-        __typename?: 'TreeChild_treesRelationship'
-        properties: { __typename?: 'HasFilenameRel'; name: string }
-        node: { __typename?: 'Tree'; hash: string }
-      }>
-    }
-  }>
-}
-
-export type ListSymbolsConnectionQueryVariables = Exact<{
-  blobHash: Scalars['String']['input']
-  first?: InputMaybe<Scalars['Int']['input']>
+export type ResourcesQueryVariables = Exact<{
+  commit: Scalars['String']['input']
+  first: Scalars['Int']['input']
   after?: InputMaybe<Scalars['String']['input']>
 }>
 
-export type ListSymbolsConnectionQuery = {
+export type ResourcesQuery = {
   __typename?: 'Query'
-  blobs: Array<{
-    __typename?: 'Blob'
-    has_symbolConnection: {
-      __typename?: 'BlobHas_symbolConnection'
-      totalCount: number
-      edges: Array<{
-        __typename?: 'BlobHas_symbolRelationship'
-        properties: { __typename?: 'HasNameRel'; name: string }
-        node: { __typename?: 'Symbol'; address: string }
-      }>
-      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
-    }
-  }>
-}
-
-export type FetchStructsQueryVariables = Exact<{
-  blobHash: Scalars['String']['input']
-  first?: InputMaybe<Scalars['Int']['input']>
-  after?: InputMaybe<Scalars['String']['input']>
-}>
-
-export type FetchStructsQuery = {
-  __typename?: 'Query'
-  blobs: Array<{
-    __typename?: 'Blob'
-    has_structConnection: {
-      __typename?: 'BlobHas_structConnection'
-      totalCount: number
-      edges: Array<{
-        __typename?: 'BlobHas_structRelationship'
-        properties: { __typename?: 'HasNameRel'; name: string }
-        node: { __typename?: 'Struct'; hash: string; size: number; kind: string }
-      }>
-      pageInfo: { __typename?: 'PageInfo'; hasNextPage: boolean; endCursor?: string | null }
-    }
-  }>
-}
-
-export type FetchStructFieldsQueryVariables = Exact<{
-  structHash: Scalars['String']['input']
-}>
-
-export type FetchStructFieldsQuery = {
-  __typename?: 'Query'
-  structs: Array<{
-    __typename?: 'Struct'
-    fieldsConnection: {
-      __typename?: 'StructFieldsConnection'
-      edges: Array<{
-        __typename?: 'StructFieldsRelationship'
-        properties: { __typename?: 'HasNameRel'; name: string }
-        node: { __typename?: 'StructField'; offset: number; data_type: any }
-      }>
-    }
-  }>
-}
-
-export type SearchFsStreamSubscriptionVariables = Exact<{
-  input: SearchInput
-}>
-
-export type SearchFsStreamSubscription = {
-  __typename?: 'Subscription'
-  searchStream: {
-    __typename?: 'SearchResult'
-    type: EntityType
-    commit_name: string
-    commit_hash: string
-    blob_path: string
-    blob_hash: string
-    entity_path?: string | null
-    node_hash: string
-  }
-}
-
-export type DiffNodesQueryVariables = Exact<{
-  parentLabel: Scalars['String']['input']
-  baseNodeHash: Scalars['String']['input']
-  diffeeNodeHash: Scalars['String']['input']
-  atPath: Scalars['String']['input']
-  maxDepth?: InputMaybe<Scalars['Int']['input']>
-  filter?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>
-  options?: InputMaybe<DiffNodesOptions>
-}>
-
-export type DiffNodesQuery = {
-  __typename?: 'Query'
-  diffNodesAt: {
-    __typename?: 'DiffNodesAtResult'
-    total_count: number
+  resources: {
+    __typename?: 'ResourcePage'
+    next?: string | null
     items: Array<{
-      __typename?: 'DiffItem'
-      status: DiffStatus
+      __typename?: 'Resource'
       path: string
-      type: NodeType
-      old_props?: { __typename?: 'HashableNodeProps'; hash: string; properties: any } | null
-      new_props?: { __typename?: 'HashableNodeProps'; hash: string; properties: any } | null
+      hash: string
+      rel: string
+      root?: {
+        __typename?: 'Child'
+        name: string
+        node: { __typename?: 'ResourceNode'; hasChildren: boolean }
+      } | null
     }>
   }
 }
 
-export type FetchSymbolByNameQueryVariables = Exact<{
-  blobHash: Scalars['String']['input']
-  symbolName: Scalars['String']['input']
-}>
-
-export type FetchSymbolByNameQuery = {
-  __typename?: 'Query'
-  blobs: Array<{
-    __typename?: 'Blob'
-    has_symbolConnection: {
-      __typename?: 'BlobHas_symbolConnection'
-      edges: Array<{
-        __typename?: 'BlobHas_symbolRelationship'
-        properties: { __typename?: 'HasNameRel'; name: string }
-        node: { __typename?: 'Symbol'; hash: string; address: string }
-      }>
-    }
-  }>
+export type VersionFieldsFragment = {
+  __typename?: 'NodeVersion'
+  kind: string
+  hash: string
+  props: Record<string, unknown>
 }
 
-export type FetchStructByNameQueryVariables = Exact<{
-  blobHash: Scalars['String']['input']
-  structName: Scalars['String']['input']
+export type ChildrenQueryVariables = Exact<{
+  of: NodeRef
+  rel?: InputMaybe<Scalars['String']['input']>
+  nameContains?: InputMaybe<Scalars['String']['input']>
+  first: Scalars['Int']['input']
+  after?: InputMaybe<Scalars['String']['input']>
+  withTotal: Scalars['Boolean']['input']
 }>
 
-export type FetchStructByNameQuery = {
+export type ChildrenQuery = {
   __typename?: 'Query'
-  blobs: Array<{
-    __typename?: 'Blob'
-    has_structConnection: {
-      __typename?: 'BlobHas_structConnection'
-      edges: Array<{
-        __typename?: 'BlobHas_structRelationship'
-        properties: { __typename?: 'HasNameRel'; name: string }
-        node: { __typename?: 'Struct'; hash: string; size: number; kind: string }
-      }>
-    }
-  }>
+  children?: {
+    __typename?: 'ChildPage'
+    next?: string | null
+    totalCount?: number
+    items: Array<{
+      __typename?: 'Child'
+      name: string
+      node: {
+        __typename?: 'ResourceNode'
+        kind: string
+        hash: string
+        props: Record<string, unknown>
+        hasChildren: boolean
+      }
+    }>
+  } | null
 }
 
-export type GetBlobsWithSymbolsQueryVariables = Exact<{
-  commitHash: Scalars['String']['input']
+export type DiffQueryVariables = Exact<{
+  base: NodeRef
+  target: NodeRef
+  maxDepth?: InputMaybe<Scalars['Int']['input']>
+  status?: InputMaybe<Array<ChangeStatus> | ChangeStatus>
+  first: Scalars['Int']['input']
+  after?: InputMaybe<Scalars['String']['input']>
+  withTotal: Scalars['Boolean']['input']
+  withNames: Scalars['Boolean']['input']
 }>
 
-export type GetBlobsWithSymbolsQuery = {
+export type DiffQuery = {
   __typename?: 'Query'
-  getBlobsWithSymbols: Array<{
-    __typename?: 'BlobWithSymbols'
-    blob_hash: string
-    blob_path: string
-  }>
-}
-
-export type GitLogStreamSubscriptionVariables = Exact<{
-  path: Scalars['String']['input']
-  context: EntityType
-  commitRange: CommitRange
-  options?: InputMaybe<GitLogOptions>
-}>
-
-export type GitLogStreamSubscription = {
-  __typename?: 'Subscription'
-  gitLogStream: {
-    __typename?: 'GitLogEntry'
-    base_commit?: { __typename?: 'Commit'; hash: string; name: string; date: any } | null
-    diffee_commit: { __typename?: 'Commit'; hash: string; name: string; date: any }
-    diff: {
-      __typename?: 'DiffItem'
+  diff: {
+    __typename?: 'DiffPage'
+    next?: string | null
+    totalCount?: number
+    items: Array<{
+      __typename?: 'DiffEntry'
+      status: ChangeStatus
+      kind: string
       path: string
-      status: DiffStatus
-      type: NodeType
-      old_props?: { __typename?: 'HashableNodeProps'; hash: string; properties: any } | null
-      new_props?: { __typename?: 'HashableNodeProps'; hash: string; properties: any } | null
-    }
+      names?: Array<string>
+      before?: {
+        __typename?: 'NodeVersion'
+        kind: string
+        hash: string
+        props: Record<string, unknown>
+      } | null
+      after?: {
+        __typename?: 'NodeVersion'
+        kind: string
+        hash: string
+        props: Record<string, unknown>
+      } | null
+    }>
   }
 }
 
-export const FetchBranchesDocument = gql`
-  query fetchBranches($where: BranchWhere) {
-    branches(where: $where) {
-      name
-      tracks {
-        name
-        hash
+export type ResolveQueryVariables = Exact<{
+  targets: Array<ResolveTarget> | ResolveTarget
+}>
+
+export type ResolveQuery = {
+  __typename?: 'Query'
+  resolve: Array<{
+    __typename?: 'Resolution'
+    state: ResolutionState
+    node?: {
+      __typename?: 'ResourceNode'
+      kind: string
+      hash: string
+      props: Record<string, unknown>
+      entryPoints: Array<string>
+    } | null
+  }>
+}
+
+export type HistoryQueryVariables = Exact<{
+  selector: Scalars['String']['input']
+  kind?: InputMaybe<Scalars['String']['input']>
+  range: CommitRange
+  first: Scalars['Int']['input']
+  after?: InputMaybe<Scalars['String']['input']>
+}>
+
+export type HistoryQuery = {
+  __typename?: 'Query'
+  history: {
+    __typename?: 'HistoryPage'
+    next?: string | null
+    items: Array<{
+      __typename?: 'HistoryEntry'
+      status: ChangeStatus
+      commit: { __typename?: 'CommitInfo'; hash: string; name: string }
+      previousCommit?: { __typename?: 'CommitInfo'; hash: string; name: string } | null
+      before?: {
+        __typename?: 'NodeVersion'
+        kind: string
+        hash: string
+        props: Record<string, unknown>
+      } | null
+      after?: {
+        __typename?: 'NodeVersion'
+        kind: string
+        hash: string
+        props: Record<string, unknown>
+      } | null
+    }>
+  }
+}
+
+export type SearchNamesSubscriptionVariables = Exact<{
+  input: SearchNamesInput
+}>
+
+export type SearchNamesSubscription = {
+  __typename?: 'Subscription'
+  searchNamesStream: {
+    __typename?: 'NameMatch'
+    selector: string
+    kind: string
+    commit: { __typename?: 'CommitInfo'; hash: string; name: string }
+  }
+}
+
+export const VersionFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'VersionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeVersion' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'props' } }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useFetchBranchesQuery__
- *
- * To run a query within a Vue component, call `useFetchBranchesQuery` and pass it any options that fit your needs.
- * When your component renders, `useFetchBranchesQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFetchBranchesQuery({
- *   where: // value for 'where'
- * });
- */
-export function useFetchBranchesQuery(
-  variables:
-    | FetchBranchesQueryVariables
-    | VueCompositionApi.Ref<FetchBranchesQueryVariables>
-    | ReactiveFunction<FetchBranchesQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchBranchesQuery, FetchBranchesQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchBranchesQuery, FetchBranchesQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchBranchesQuery, FetchBranchesQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<FetchBranchesQuery, FetchBranchesQueryVariables>(
-    FetchBranchesDocument,
-    variables,
-    options
-  )
-}
-export function useFetchBranchesLazyQuery(
-  variables:
-    | FetchBranchesQueryVariables
-    | VueCompositionApi.Ref<FetchBranchesQueryVariables>
-    | ReactiveFunction<FetchBranchesQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchBranchesQuery, FetchBranchesQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchBranchesQuery, FetchBranchesQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchBranchesQuery, FetchBranchesQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<FetchBranchesQuery, FetchBranchesQueryVariables>(
-    FetchBranchesDocument,
-    variables,
-    options
-  )
-}
-export type FetchBranchesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  FetchBranchesQuery,
-  FetchBranchesQueryVariables
->
-export const FetchCommitHistoryDocument = gql`
-  query FetchCommitHistory($commitHash: String!, $direction: CommitHistoryDirection) {
-    fetchCommitHistory(commit_hash: $commitHash, direction: $direction) {
-      date
-      description
-      hash
-      name
-      previous {
-        hash
-      }
-      next {
-        hash
+  ]
+} as unknown as DocumentNode<VersionFieldsFragment, unknown>
+export const FetchBranchesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchBranches' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'branches' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'tracks' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useFetchCommitHistoryQuery__
- *
- * To run a query within a Vue component, call `useFetchCommitHistoryQuery` and pass it any options that fit your needs.
- * When your component renders, `useFetchCommitHistoryQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFetchCommitHistoryQuery({
- *   commitHash: // value for 'commitHash'
- *   direction: // value for 'direction'
- * });
- */
-export function useFetchCommitHistoryQuery(
-  variables:
-    | FetchCommitHistoryQueryVariables
-    | VueCompositionApi.Ref<FetchCommitHistoryQueryVariables>
-    | ReactiveFunction<FetchCommitHistoryQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchCommitHistoryQuery, FetchCommitHistoryQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitHistoryQuery,
-          FetchCommitHistoryQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitHistoryQuery,
-          FetchCommitHistoryQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useQuery<FetchCommitHistoryQuery, FetchCommitHistoryQueryVariables>(
-    FetchCommitHistoryDocument,
-    variables,
-    options
-  )
-}
-export function useFetchCommitHistoryLazyQuery(
-  variables?:
-    | FetchCommitHistoryQueryVariables
-    | VueCompositionApi.Ref<FetchCommitHistoryQueryVariables>
-    | ReactiveFunction<FetchCommitHistoryQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchCommitHistoryQuery, FetchCommitHistoryQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitHistoryQuery,
-          FetchCommitHistoryQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitHistoryQuery,
-          FetchCommitHistoryQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<
-    FetchCommitHistoryQuery,
-    FetchCommitHistoryQueryVariables
-  >(FetchCommitHistoryDocument, variables, options)
-}
-export type FetchCommitHistoryQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  FetchCommitHistoryQuery,
-  FetchCommitHistoryQueryVariables
->
-export const FetchCommitDetailsDocument = gql`
-  query fetchCommitDetails($where: CommitWhere) {
-    commits(where: $where) {
-      hash
-      name
-      description
-      date
-    }
-  }
-`
-
-/**
- * __useFetchCommitDetailsQuery__
- *
- * To run a query within a Vue component, call `useFetchCommitDetailsQuery` and pass it any options that fit your needs.
- * When your component renders, `useFetchCommitDetailsQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFetchCommitDetailsQuery({
- *   where: // value for 'where'
- * });
- */
-export function useFetchCommitDetailsQuery(
-  variables:
-    | FetchCommitDetailsQueryVariables
-    | VueCompositionApi.Ref<FetchCommitDetailsQueryVariables>
-    | ReactiveFunction<FetchCommitDetailsQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchCommitDetailsQuery, FetchCommitDetailsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitDetailsQuery,
-          FetchCommitDetailsQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitDetailsQuery,
-          FetchCommitDetailsQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useQuery<FetchCommitDetailsQuery, FetchCommitDetailsQueryVariables>(
-    FetchCommitDetailsDocument,
-    variables,
-    options
-  )
-}
-export function useFetchCommitDetailsLazyQuery(
-  variables:
-    | FetchCommitDetailsQueryVariables
-    | VueCompositionApi.Ref<FetchCommitDetailsQueryVariables>
-    | ReactiveFunction<FetchCommitDetailsQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchCommitDetailsQuery, FetchCommitDetailsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitDetailsQuery,
-          FetchCommitDetailsQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          FetchCommitDetailsQuery,
-          FetchCommitDetailsQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<
-    FetchCommitDetailsQuery,
-    FetchCommitDetailsQueryVariables
-  >(FetchCommitDetailsDocument, variables, options)
-}
-export type FetchCommitDetailsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  FetchCommitDetailsQuery,
-  FetchCommitDetailsQueryVariables
->
-export const GetCommitCapabilitiesDocument = gql`
-  query getCommitCapabilities($commitHash: String!) {
-    getCommitExtractedDataLabels(commit_hash: $commitHash)
-  }
-`
-
-/**
- * __useGetCommitCapabilitiesQuery__
- *
- * To run a query within a Vue component, call `useGetCommitCapabilitiesQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetCommitCapabilitiesQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetCommitCapabilitiesQuery({
- *   commitHash: // value for 'commitHash'
- * });
- */
-export function useGetCommitCapabilitiesQuery(
-  variables:
-    | GetCommitCapabilitiesQueryVariables
-    | VueCompositionApi.Ref<GetCommitCapabilitiesQueryVariables>
-    | ReactiveFunction<GetCommitCapabilitiesQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<
-        GetCommitCapabilitiesQuery,
-        GetCommitCapabilitiesQueryVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          GetCommitCapabilitiesQuery,
-          GetCommitCapabilitiesQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          GetCommitCapabilitiesQuery,
-          GetCommitCapabilitiesQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useQuery<
-    GetCommitCapabilitiesQuery,
-    GetCommitCapabilitiesQueryVariables
-  >(GetCommitCapabilitiesDocument, variables, options)
-}
-export function useGetCommitCapabilitiesLazyQuery(
-  variables?:
-    | GetCommitCapabilitiesQueryVariables
-    | VueCompositionApi.Ref<GetCommitCapabilitiesQueryVariables>
-    | ReactiveFunction<GetCommitCapabilitiesQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<
-        GetCommitCapabilitiesQuery,
-        GetCommitCapabilitiesQueryVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          GetCommitCapabilitiesQuery,
-          GetCommitCapabilitiesQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          GetCommitCapabilitiesQuery,
-          GetCommitCapabilitiesQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<
-    GetCommitCapabilitiesQuery,
-    GetCommitCapabilitiesQueryVariables
-  >(GetCommitCapabilitiesDocument, variables, options)
-}
-export type GetCommitCapabilitiesQueryCompositionFunctionResult =
-  VueApolloComposable.UseQueryReturn<
-    GetCommitCapabilitiesQuery,
-    GetCommitCapabilitiesQueryVariables
-  >
-export const GetFsRootDocument = gql`
-  query GetFsRoot($where: CommitWhere) {
-    commits(where: $where) {
-      hash
-      filesystemConnection {
-        edges {
-          node {
-            hash
+  ]
+} as unknown as DocumentNode<FetchBranchesQuery, FetchBranchesQueryVariables>
+export const FetchCommitHistoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchCommitHistory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'commitHash' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
           }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'direction' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'CommitHistoryDirection' } }
         }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'fetchCommitHistory' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'commit_hash' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'commitHash' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'direction' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'direction' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'next' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'hash' } }]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useGetFsRootQuery__
- *
- * To run a query within a Vue component, call `useGetFsRootQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetFsRootQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetFsRootQuery({
- *   where: // value for 'where'
- * });
- */
-export function useGetFsRootQuery(
-  variables:
-    | GetFsRootQueryVariables
-    | VueCompositionApi.Ref<GetFsRootQueryVariables>
-    | ReactiveFunction<GetFsRootQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<GetFsRootQuery, GetFsRootQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<GetFsRootQuery, GetFsRootQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<GetFsRootQuery, GetFsRootQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<GetFsRootQuery, GetFsRootQueryVariables>(
-    GetFsRootDocument,
-    variables,
-    options
-  )
-}
-export function useGetFsRootLazyQuery(
-  variables:
-    | GetFsRootQueryVariables
-    | VueCompositionApi.Ref<GetFsRootQueryVariables>
-    | ReactiveFunction<GetFsRootQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<GetFsRootQuery, GetFsRootQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<GetFsRootQuery, GetFsRootQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<GetFsRootQuery, GetFsRootQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<GetFsRootQuery, GetFsRootQueryVariables>(
-    GetFsRootDocument,
-    variables,
-    options
-  )
-}
-export type GetFsRootQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  GetFsRootQuery,
-  GetFsRootQueryVariables
->
-export const HasWinRegDocument = gql`
-  query HasWinReg($where: BlobWhere) {
-    blobs(where: $where) {
-      has_winreg {
-        hash
+  ]
+} as unknown as DocumentNode<FetchCommitHistoryQuery, FetchCommitHistoryQueryVariables>
+export const FetchCommitDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchCommit' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'hash' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+          }
+        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'commits' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'where' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'hash' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'hash' } }
+                    }
+                  ]
+                }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } }
+              ]
+            }
+          }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useHasWinRegQuery__
- *
- * To run a query within a Vue component, call `useHasWinRegQuery` and pass it any options that fit your needs.
- * When your component renders, `useHasWinRegQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useHasWinRegQuery({
- *   where: // value for 'where'
- * });
- */
-export function useHasWinRegQuery(
-  variables:
-    | HasWinRegQueryVariables
-    | VueCompositionApi.Ref<HasWinRegQueryVariables>
-    | ReactiveFunction<HasWinRegQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<HasWinRegQuery, HasWinRegQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<HasWinRegQuery, HasWinRegQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<HasWinRegQuery, HasWinRegQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<HasWinRegQuery, HasWinRegQueryVariables>(
-    HasWinRegDocument,
-    variables,
-    options
-  )
-}
-export function useHasWinRegLazyQuery(
-  variables:
-    | HasWinRegQueryVariables
-    | VueCompositionApi.Ref<HasWinRegQueryVariables>
-    | ReactiveFunction<HasWinRegQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<HasWinRegQuery, HasWinRegQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<HasWinRegQuery, HasWinRegQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<HasWinRegQuery, HasWinRegQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<HasWinRegQuery, HasWinRegQueryVariables>(
-    HasWinRegDocument,
-    variables,
-    options
-  )
-}
-export type HasWinRegQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  HasWinRegQuery,
-  HasWinRegQueryVariables
->
-export const TraversePathDocument = gql`
-  query TraversePath($parent_label: String!, $tree_hash: String!, $path: String!) {
-    traversePath(parent_label: $parent_label, tree_hash: $tree_hash, path: $path)
-  }
-`
-
-/**
- * __useTraversePathQuery__
- *
- * To run a query within a Vue component, call `useTraversePathQuery` and pass it any options that fit your needs.
- * When your component renders, `useTraversePathQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useTraversePathQuery({
- *   parent_label: // value for 'parent_label'
- *   tree_hash: // value for 'tree_hash'
- *   path: // value for 'path'
- * });
- */
-export function useTraversePathQuery(
-  variables:
-    | TraversePathQueryVariables
-    | VueCompositionApi.Ref<TraversePathQueryVariables>
-    | ReactiveFunction<TraversePathQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<TraversePathQuery, TraversePathQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<TraversePathQuery, TraversePathQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<TraversePathQuery, TraversePathQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<TraversePathQuery, TraversePathQueryVariables>(
-    TraversePathDocument,
-    variables,
-    options
-  )
-}
-export function useTraversePathLazyQuery(
-  variables?:
-    | TraversePathQueryVariables
-    | VueCompositionApi.Ref<TraversePathQueryVariables>
-    | ReactiveFunction<TraversePathQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<TraversePathQuery, TraversePathQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<TraversePathQuery, TraversePathQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<TraversePathQuery, TraversePathQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<TraversePathQuery, TraversePathQueryVariables>(
-    TraversePathDocument,
-    variables,
-    options
-  )
-}
-export type TraversePathQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  TraversePathQuery,
-  TraversePathQueryVariables
->
-export const ListEntriesForKeyDocument = gql`
-  query ListEntriesForKey(
-    $where: WinRegKeyWhere
-    $first: Int
-    $keysAfter: String
-    $valuesAfter: String
-  ) {
-    winRegKeys(where: $where) {
-      child_keysConnection(first: $first, after: $keysAfter) {
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-        edges {
-          node {
-            hash
+  ]
+} as unknown as DocumentNode<FetchCommitQuery, FetchCommitQueryVariables>
+export const ManifestsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Manifests' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'manifests' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'kinds' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'props' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'format' } }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'edges' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'from' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rel' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'to' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'entryPoint' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'display' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'title' } }
+                    ]
+                  }
+                }
+              ]
+            }
           }
-        }
-        edges {
-          properties {
-            name
-          }
-        }
-      }
-      child_valuesConnection(first: $first, after: $valuesAfter) {
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-        edges {
-          node {
-            hash
-            type
-            value
-          }
-          properties {
-            name
-          }
-        }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useListEntriesForKeyQuery__
- *
- * To run a query within a Vue component, call `useListEntriesForKeyQuery` and pass it any options that fit your needs.
- * When your component renders, `useListEntriesForKeyQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useListEntriesForKeyQuery({
- *   where: // value for 'where'
- *   first: // value for 'first'
- *   keysAfter: // value for 'keysAfter'
- *   valuesAfter: // value for 'valuesAfter'
- * });
- */
-export function useListEntriesForKeyQuery(
-  variables:
-    | ListEntriesForKeyQueryVariables
-    | VueCompositionApi.Ref<ListEntriesForKeyQueryVariables>
-    | ReactiveFunction<ListEntriesForKeyQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>(
-    ListEntriesForKeyDocument,
-    variables,
-    options
-  )
-}
-export function useListEntriesForKeyLazyQuery(
-  variables:
-    | ListEntriesForKeyQueryVariables
-    | VueCompositionApi.Ref<ListEntriesForKeyQueryVariables>
-    | ReactiveFunction<ListEntriesForKeyQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<ListEntriesForKeyQuery, ListEntriesForKeyQueryVariables>(
-    ListEntriesForKeyDocument,
-    variables,
-    options
-  )
-}
-export type ListEntriesForKeyQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  ListEntriesForKeyQuery,
-  ListEntriesForKeyQueryVariables
->
-export const ListEntriesForTreeDocument = gql`
-  query ListEntriesForTree(
-    $where: TreeWhere
-    $first: Int
-    $blobsAfter: String
-    $treesAfter: String
-  ) {
-    trees(where: $where) {
-      child_blobsConnection(first: $first, after: $blobsAfter) {
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-        edges {
-          properties {
-            name
+  ]
+} as unknown as DocumentNode<ManifestsQuery, ManifestsQueryVariables>
+export const ResourcesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Resources' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'commit' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
           }
-          node {
-            hash
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } }
           }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'after' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
         }
-      }
-      child_treesConnection(first: $first, after: $treesAfter) {
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-        edges {
-          properties {
-            name
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'resources' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'commit' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'commit' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'after' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'next' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'path' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rel' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'root' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'node' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'hasChildren' } }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
           }
-          node {
-            hash
-          }
-        }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useListEntriesForTreeQuery__
- *
- * To run a query within a Vue component, call `useListEntriesForTreeQuery` and pass it any options that fit your needs.
- * When your component renders, `useListEntriesForTreeQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useListEntriesForTreeQuery({
- *   where: // value for 'where'
- *   first: // value for 'first'
- *   blobsAfter: // value for 'blobsAfter'
- *   treesAfter: // value for 'treesAfter'
- * });
- */
-export function useListEntriesForTreeQuery(
-  variables:
-    | ListEntriesForTreeQueryVariables
-    | VueCompositionApi.Ref<ListEntriesForTreeQueryVariables>
-    | ReactiveFunction<ListEntriesForTreeQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<ListEntriesForTreeQuery, ListEntriesForTreeQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          ListEntriesForTreeQuery,
-          ListEntriesForTreeQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          ListEntriesForTreeQuery,
-          ListEntriesForTreeQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useQuery<ListEntriesForTreeQuery, ListEntriesForTreeQueryVariables>(
-    ListEntriesForTreeDocument,
-    variables,
-    options
-  )
-}
-export function useListEntriesForTreeLazyQuery(
-  variables:
-    | ListEntriesForTreeQueryVariables
-    | VueCompositionApi.Ref<ListEntriesForTreeQueryVariables>
-    | ReactiveFunction<ListEntriesForTreeQueryVariables> = {},
-  options:
-    | VueApolloComposable.UseQueryOptions<ListEntriesForTreeQuery, ListEntriesForTreeQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          ListEntriesForTreeQuery,
-          ListEntriesForTreeQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          ListEntriesForTreeQuery,
-          ListEntriesForTreeQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<
-    ListEntriesForTreeQuery,
-    ListEntriesForTreeQueryVariables
-  >(ListEntriesForTreeDocument, variables, options)
-}
-export type ListEntriesForTreeQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  ListEntriesForTreeQuery,
-  ListEntriesForTreeQueryVariables
->
-export const ListSymbolsConnectionDocument = gql`
-  query ListSymbolsConnection($blobHash: String!, $first: Int, $after: String) {
-    blobs(where: { hash: $blobHash }) {
-      has_symbolConnection(first: $first, after: $after) {
-        totalCount
-        edges {
-          properties {
-            name
+  ]
+} as unknown as DocumentNode<ResourcesQuery, ResourcesQueryVariables>
+export const ChildrenDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Children' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'of' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeRef' } }
           }
-          node {
-            address
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'rel' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'nameContains' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'after' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'withTotal' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
           }
         }
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'children' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'of' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'of' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rel' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'rel' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'nameContains' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'nameContains' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'after' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'next' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'totalCount' },
+                  directives: [
+                    {
+                      kind: 'Directive',
+                      name: { kind: 'Name', value: 'include' },
+                      arguments: [
+                        {
+                          kind: 'Argument',
+                          name: { kind: 'Name', value: 'if' },
+                          value: { kind: 'Variable', name: { kind: 'Name', value: 'withTotal' } }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'node' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'props' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'hasChildren' } }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useListSymbolsConnectionQuery__
- *
- * To run a query within a Vue component, call `useListSymbolsConnectionQuery` and pass it any options that fit your needs.
- * When your component renders, `useListSymbolsConnectionQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useListSymbolsConnectionQuery({
- *   blobHash: // value for 'blobHash'
- *   first: // value for 'first'
- *   after: // value for 'after'
- * });
- */
-export function useListSymbolsConnectionQuery(
-  variables:
-    | ListSymbolsConnectionQueryVariables
-    | VueCompositionApi.Ref<ListSymbolsConnectionQueryVariables>
-    | ReactiveFunction<ListSymbolsConnectionQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<
-        ListSymbolsConnectionQuery,
-        ListSymbolsConnectionQueryVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          ListSymbolsConnectionQuery,
-          ListSymbolsConnectionQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          ListSymbolsConnectionQuery,
-          ListSymbolsConnectionQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useQuery<
-    ListSymbolsConnectionQuery,
-    ListSymbolsConnectionQueryVariables
-  >(ListSymbolsConnectionDocument, variables, options)
-}
-export function useListSymbolsConnectionLazyQuery(
-  variables?:
-    | ListSymbolsConnectionQueryVariables
-    | VueCompositionApi.Ref<ListSymbolsConnectionQueryVariables>
-    | ReactiveFunction<ListSymbolsConnectionQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<
-        ListSymbolsConnectionQuery,
-        ListSymbolsConnectionQueryVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          ListSymbolsConnectionQuery,
-          ListSymbolsConnectionQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          ListSymbolsConnectionQuery,
-          ListSymbolsConnectionQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<
-    ListSymbolsConnectionQuery,
-    ListSymbolsConnectionQueryVariables
-  >(ListSymbolsConnectionDocument, variables, options)
-}
-export type ListSymbolsConnectionQueryCompositionFunctionResult =
-  VueApolloComposable.UseQueryReturn<
-    ListSymbolsConnectionQuery,
-    ListSymbolsConnectionQueryVariables
-  >
-export const FetchStructsDocument = gql`
-  query FetchStructs($blobHash: String!, $first: Int, $after: String) {
-    blobs(where: { hash: $blobHash }) {
-      has_structConnection(first: $first, after: $after) {
-        totalCount
-        edges {
-          properties {
-            name
+  ]
+} as unknown as DocumentNode<ChildrenQuery, ChildrenQueryVariables>
+export const DiffDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Diff' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'base' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeRef' } }
           }
-          node {
-            hash
-            size
-            kind
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'target' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeRef' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'maxDepth' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'status' } },
+          type: {
+            kind: 'ListType',
+            type: {
+              kind: 'NonNullType',
+              type: { kind: 'NamedType', name: { kind: 'Name', value: 'ChangeStatus' } }
+            }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'after' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'withTotal' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'withNames' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
           }
         }
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'diff' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'base' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'base' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'target' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'target' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'maxDepth' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'maxDepth' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'status' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'status' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'after' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'next' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'totalCount' },
+                  directives: [
+                    {
+                      kind: 'Directive',
+                      name: { kind: 'Name', value: 'include' },
+                      arguments: [
+                        {
+                          kind: 'Argument',
+                          name: { kind: 'Name', value: 'if' },
+                          value: { kind: 'Variable', name: { kind: 'Name', value: 'withTotal' } }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'path' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'names' },
+                        directives: [
+                          {
+                            kind: 'Directive',
+                            name: { kind: 'Name', value: 'include' },
+                            arguments: [
+                              {
+                                kind: 'Argument',
+                                name: { kind: 'Name', value: 'if' },
+                                value: {
+                                  kind: 'Variable',
+                                  name: { kind: 'Name', value: 'withNames' }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'before' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'VersionFields' }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'after' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'VersionFields' }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'VersionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeVersion' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'props' } }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useFetchStructsQuery__
- *
- * To run a query within a Vue component, call `useFetchStructsQuery` and pass it any options that fit your needs.
- * When your component renders, `useFetchStructsQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFetchStructsQuery({
- *   blobHash: // value for 'blobHash'
- *   first: // value for 'first'
- *   after: // value for 'after'
- * });
- */
-export function useFetchStructsQuery(
-  variables:
-    | FetchStructsQueryVariables
-    | VueCompositionApi.Ref<FetchStructsQueryVariables>
-    | ReactiveFunction<FetchStructsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchStructsQuery, FetchStructsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchStructsQuery, FetchStructsQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchStructsQuery, FetchStructsQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<FetchStructsQuery, FetchStructsQueryVariables>(
-    FetchStructsDocument,
-    variables,
-    options
-  )
-}
-export function useFetchStructsLazyQuery(
-  variables?:
-    | FetchStructsQueryVariables
-    | VueCompositionApi.Ref<FetchStructsQueryVariables>
-    | ReactiveFunction<FetchStructsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchStructsQuery, FetchStructsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchStructsQuery, FetchStructsQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchStructsQuery, FetchStructsQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<FetchStructsQuery, FetchStructsQueryVariables>(
-    FetchStructsDocument,
-    variables,
-    options
-  )
-}
-export type FetchStructsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  FetchStructsQuery,
-  FetchStructsQueryVariables
->
-export const FetchStructFieldsDocument = gql`
-  query FetchStructFields($structHash: String!) {
-    structs(where: { hash: $structHash }) {
-      fieldsConnection {
-        edges {
-          properties {
-            name
-          }
-          node {
-            offset
-            data_type
-          }
-        }
-      }
-    }
-  }
-`
-
-/**
- * __useFetchStructFieldsQuery__
- *
- * To run a query within a Vue component, call `useFetchStructFieldsQuery` and pass it any options that fit your needs.
- * When your component renders, `useFetchStructFieldsQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFetchStructFieldsQuery({
- *   structHash: // value for 'structHash'
- * });
- */
-export function useFetchStructFieldsQuery(
-  variables:
-    | FetchStructFieldsQueryVariables
-    | VueCompositionApi.Ref<FetchStructFieldsQueryVariables>
-    | ReactiveFunction<FetchStructFieldsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>(
-    FetchStructFieldsDocument,
-    variables,
-    options
-  )
-}
-export function useFetchStructFieldsLazyQuery(
-  variables?:
-    | FetchStructFieldsQueryVariables
-    | VueCompositionApi.Ref<FetchStructFieldsQueryVariables>
-    | ReactiveFunction<FetchStructFieldsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<FetchStructFieldsQuery, FetchStructFieldsQueryVariables>(
-    FetchStructFieldsDocument,
-    variables,
-    options
-  )
-}
-export type FetchStructFieldsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  FetchStructFieldsQuery,
-  FetchStructFieldsQueryVariables
->
-export const SearchFsStreamDocument = gql`
-  subscription SearchFsStream($input: SearchInput!) {
-    searchStream(input: $input) {
-      type
-      commit_name
-      commit_hash
-      blob_path
-      blob_hash
-      entity_path
-      node_hash
-    }
-  }
-`
-
-/**
- * __useSearchFsStreamSubscription__
- *
- * To run a query within a Vue component, call `useSearchFsStreamSubscription` and pass it any options that fit your needs.
- * When your component renders, `useSearchFsStreamSubscription` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the subscription
- * @param options that will be passed into the subscription, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/subscription.html#options;
- *
- * @example
- * const { result, loading, error } = useSearchFsStreamSubscription({
- *   input: // value for 'input'
- * });
- */
-export function useSearchFsStreamSubscription(
-  variables:
-    | SearchFsStreamSubscriptionVariables
-    | VueCompositionApi.Ref<SearchFsStreamSubscriptionVariables>
-    | ReactiveFunction<SearchFsStreamSubscriptionVariables>,
-  options:
-    | VueApolloComposable.UseSubscriptionOptions<
-        SearchFsStreamSubscription,
-        SearchFsStreamSubscriptionVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseSubscriptionOptions<
-          SearchFsStreamSubscription,
-          SearchFsStreamSubscriptionVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseSubscriptionOptions<
-          SearchFsStreamSubscription,
-          SearchFsStreamSubscriptionVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useSubscription<
-    SearchFsStreamSubscription,
-    SearchFsStreamSubscriptionVariables
-  >(SearchFsStreamDocument, variables, options)
-}
-export type SearchFsStreamSubscriptionCompositionFunctionResult =
-  VueApolloComposable.UseSubscriptionReturn<
-    SearchFsStreamSubscription,
-    SearchFsStreamSubscriptionVariables
-  >
-export const DiffNodesDocument = gql`
-  query DiffNodes(
-    $parentLabel: String!
-    $baseNodeHash: String!
-    $diffeeNodeHash: String!
-    $atPath: String!
-    $maxDepth: Int
-    $filter: [String!]
-    $options: DiffNodesOptions
-  ) {
-    diffNodesAt(
-      parent_label: $parentLabel
-      base_node_hash: $baseNodeHash
-      diffee_node_hash: $diffeeNodeHash
-      at_path: $atPath
-      max_depth: $maxDepth
-      filter: $filter
-      options: $options
-    ) {
-      total_count
-      items {
-        status
-        path
-        type
-        old_props {
-          hash
-          properties
-        }
-        new_props {
-          hash
-          properties
-        }
-      }
-    }
-  }
-`
-
-/**
- * __useDiffNodesQuery__
- *
- * To run a query within a Vue component, call `useDiffNodesQuery` and pass it any options that fit your needs.
- * When your component renders, `useDiffNodesQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useDiffNodesQuery({
- *   parentLabel: // value for 'parentLabel'
- *   baseNodeHash: // value for 'baseNodeHash'
- *   diffeeNodeHash: // value for 'diffeeNodeHash'
- *   atPath: // value for 'atPath'
- *   maxDepth: // value for 'maxDepth'
- *   filter: // value for 'filter'
- *   options: // value for 'options'
- * });
- */
-export function useDiffNodesQuery(
-  variables:
-    | DiffNodesQueryVariables
-    | VueCompositionApi.Ref<DiffNodesQueryVariables>
-    | ReactiveFunction<DiffNodesQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<DiffNodesQuery, DiffNodesQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<DiffNodesQuery, DiffNodesQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<DiffNodesQuery, DiffNodesQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<DiffNodesQuery, DiffNodesQueryVariables>(
-    DiffNodesDocument,
-    variables,
-    options
-  )
-}
-export function useDiffNodesLazyQuery(
-  variables?:
-    | DiffNodesQueryVariables
-    | VueCompositionApi.Ref<DiffNodesQueryVariables>
-    | ReactiveFunction<DiffNodesQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<DiffNodesQuery, DiffNodesQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<DiffNodesQuery, DiffNodesQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<DiffNodesQuery, DiffNodesQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<DiffNodesQuery, DiffNodesQueryVariables>(
-    DiffNodesDocument,
-    variables,
-    options
-  )
-}
-export type DiffNodesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  DiffNodesQuery,
-  DiffNodesQueryVariables
->
-export const FetchSymbolByNameDocument = gql`
-  query FetchSymbolByName($blobHash: String!, $symbolName: String!) {
-    blobs(where: { hash: $blobHash }) {
-      has_symbolConnection(where: { edge: { name: $symbolName } }) {
-        edges {
-          properties {
-            name
-          }
-          node {
-            hash
-            address
+  ]
+} as unknown as DocumentNode<DiffQuery, DiffQueryVariables>
+export const ResolveDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Resolve' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'targets' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'ResolveTarget' } }
+              }
+            }
           }
         }
-      }
-    }
-  }
-`
-
-/**
- * __useFetchSymbolByNameQuery__
- *
- * To run a query within a Vue component, call `useFetchSymbolByNameQuery` and pass it any options that fit your needs.
- * When your component renders, `useFetchSymbolByNameQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFetchSymbolByNameQuery({
- *   blobHash: // value for 'blobHash'
- *   symbolName: // value for 'symbolName'
- * });
- */
-export function useFetchSymbolByNameQuery(
-  variables:
-    | FetchSymbolByNameQueryVariables
-    | VueCompositionApi.Ref<FetchSymbolByNameQueryVariables>
-    | ReactiveFunction<FetchSymbolByNameQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>(
-    FetchSymbolByNameDocument,
-    variables,
-    options
-  )
-}
-export function useFetchSymbolByNameLazyQuery(
-  variables?:
-    | FetchSymbolByNameQueryVariables
-    | VueCompositionApi.Ref<FetchSymbolByNameQueryVariables>
-    | ReactiveFunction<FetchSymbolByNameQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<FetchSymbolByNameQuery, FetchSymbolByNameQueryVariables>(
-    FetchSymbolByNameDocument,
-    variables,
-    options
-  )
-}
-export type FetchSymbolByNameQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  FetchSymbolByNameQuery,
-  FetchSymbolByNameQueryVariables
->
-export const FetchStructByNameDocument = gql`
-  query FetchStructByName($blobHash: String!, $structName: String!) {
-    blobs(where: { hash: $blobHash }) {
-      has_structConnection(where: { edge: { name: $structName } }) {
-        edges {
-          properties {
-            name
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'resolve' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'targets' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'targets' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'node' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'props' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'entryPoints' } }
+                    ]
+                  }
+                }
+              ]
+            }
           }
-          node {
-            hash
-            size
-            kind
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<ResolveQuery, ResolveQueryVariables>
+export const HistoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'History' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'selector' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'kind' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'range' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'CommitRange' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'after' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'history' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'selector' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'selector' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'kind' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'kind' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'range' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'range' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'after' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'next' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'commit' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } }
+                          ]
+                        }
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'previousCommit' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } }
+                          ]
+                        }
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'before' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'VersionFields' }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'after' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'VersionFields' }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'VersionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeVersion' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'props' } }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<HistoryQuery, HistoryQueryVariables>
+export const SearchNamesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'subscription',
+      name: { kind: 'Name', value: 'SearchNames' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'SearchNamesInput' } }
           }
         }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'searchNamesStream' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } }
+                    ]
+                  }
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'selector' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'kind' } }
+              ]
+            }
+          }
+        ]
       }
     }
-  }
-`
-
-/**
- * __useFetchStructByNameQuery__
- *
- * To run a query within a Vue component, call `useFetchStructByNameQuery` and pass it any options that fit your needs.
- * When your component renders, `useFetchStructByNameQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFetchStructByNameQuery({
- *   blobHash: // value for 'blobHash'
- *   structName: // value for 'structName'
- * });
- */
-export function useFetchStructByNameQuery(
-  variables:
-    | FetchStructByNameQueryVariables
-    | VueCompositionApi.Ref<FetchStructByNameQueryVariables>
-    | ReactiveFunction<FetchStructByNameQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchStructByNameQuery, FetchStructByNameQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchStructByNameQuery, FetchStructByNameQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchStructByNameQuery, FetchStructByNameQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useQuery<FetchStructByNameQuery, FetchStructByNameQueryVariables>(
-    FetchStructByNameDocument,
-    variables,
-    options
-  )
-}
-export function useFetchStructByNameLazyQuery(
-  variables?:
-    | FetchStructByNameQueryVariables
-    | VueCompositionApi.Ref<FetchStructByNameQueryVariables>
-    | ReactiveFunction<FetchStructByNameQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<FetchStructByNameQuery, FetchStructByNameQueryVariables>
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<FetchStructByNameQuery, FetchStructByNameQueryVariables>
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<FetchStructByNameQuery, FetchStructByNameQueryVariables>
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<FetchStructByNameQuery, FetchStructByNameQueryVariables>(
-    FetchStructByNameDocument,
-    variables,
-    options
-  )
-}
-export type FetchStructByNameQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  FetchStructByNameQuery,
-  FetchStructByNameQueryVariables
->
-export const GetBlobsWithSymbolsDocument = gql`
-  query GetBlobsWithSymbols($commitHash: String!) {
-    getBlobsWithSymbols(commit_hash: $commitHash) {
-      blob_hash
-      blob_path
-    }
-  }
-`
-
-/**
- * __useGetBlobsWithSymbolsQuery__
- *
- * To run a query within a Vue component, call `useGetBlobsWithSymbolsQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetBlobsWithSymbolsQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetBlobsWithSymbolsQuery({
- *   commitHash: // value for 'commitHash'
- * });
- */
-export function useGetBlobsWithSymbolsQuery(
-  variables:
-    | GetBlobsWithSymbolsQueryVariables
-    | VueCompositionApi.Ref<GetBlobsWithSymbolsQueryVariables>
-    | ReactiveFunction<GetBlobsWithSymbolsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<
-        GetBlobsWithSymbolsQuery,
-        GetBlobsWithSymbolsQueryVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          GetBlobsWithSymbolsQuery,
-          GetBlobsWithSymbolsQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          GetBlobsWithSymbolsQuery,
-          GetBlobsWithSymbolsQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useQuery<GetBlobsWithSymbolsQuery, GetBlobsWithSymbolsQueryVariables>(
-    GetBlobsWithSymbolsDocument,
-    variables,
-    options
-  )
-}
-export function useGetBlobsWithSymbolsLazyQuery(
-  variables?:
-    | GetBlobsWithSymbolsQueryVariables
-    | VueCompositionApi.Ref<GetBlobsWithSymbolsQueryVariables>
-    | ReactiveFunction<GetBlobsWithSymbolsQueryVariables>,
-  options:
-    | VueApolloComposable.UseQueryOptions<
-        GetBlobsWithSymbolsQuery,
-        GetBlobsWithSymbolsQueryVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseQueryOptions<
-          GetBlobsWithSymbolsQuery,
-          GetBlobsWithSymbolsQueryVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseQueryOptions<
-          GetBlobsWithSymbolsQuery,
-          GetBlobsWithSymbolsQueryVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useLazyQuery<
-    GetBlobsWithSymbolsQuery,
-    GetBlobsWithSymbolsQueryVariables
-  >(GetBlobsWithSymbolsDocument, variables, options)
-}
-export type GetBlobsWithSymbolsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<
-  GetBlobsWithSymbolsQuery,
-  GetBlobsWithSymbolsQueryVariables
->
-export const GitLogStreamDocument = gql`
-  subscription GitLogStream(
-    $path: String!
-    $context: EntityType!
-    $commitRange: CommitRange!
-    $options: GitLogOptions
-  ) {
-    gitLogStream(path: $path, context: $context, commit_range: $commitRange, options: $options) {
-      base_commit {
-        hash
-        name
-        date
-      }
-      diffee_commit {
-        hash
-        name
-        date
-      }
-      diff {
-        path
-        status
-        type
-        old_props {
-          hash
-          properties
-        }
-        new_props {
-          hash
-          properties
-        }
-      }
-    }
-  }
-`
-
-/**
- * __useGitLogStreamSubscription__
- *
- * To run a query within a Vue component, call `useGitLogStreamSubscription` and pass it any options that fit your needs.
- * When your component renders, `useGitLogStreamSubscription` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the subscription
- * @param options that will be passed into the subscription, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/subscription.html#options;
- *
- * @example
- * const { result, loading, error } = useGitLogStreamSubscription({
- *   path: // value for 'path'
- *   context: // value for 'context'
- *   commitRange: // value for 'commitRange'
- *   options: // value for 'options'
- * });
- */
-export function useGitLogStreamSubscription(
-  variables:
-    | GitLogStreamSubscriptionVariables
-    | VueCompositionApi.Ref<GitLogStreamSubscriptionVariables>
-    | ReactiveFunction<GitLogStreamSubscriptionVariables>,
-  options:
-    | VueApolloComposable.UseSubscriptionOptions<
-        GitLogStreamSubscription,
-        GitLogStreamSubscriptionVariables
-      >
-    | VueCompositionApi.Ref<
-        VueApolloComposable.UseSubscriptionOptions<
-          GitLogStreamSubscription,
-          GitLogStreamSubscriptionVariables
-        >
-      >
-    | ReactiveFunction<
-        VueApolloComposable.UseSubscriptionOptions<
-          GitLogStreamSubscription,
-          GitLogStreamSubscriptionVariables
-        >
-      > = {}
-) {
-  return VueApolloComposable.useSubscription<
-    GitLogStreamSubscription,
-    GitLogStreamSubscriptionVariables
-  >(GitLogStreamDocument, variables, options)
-}
-export type GitLogStreamSubscriptionCompositionFunctionResult =
-  VueApolloComposable.UseSubscriptionReturn<
-    GitLogStreamSubscription,
-    GitLogStreamSubscriptionVariables
-  >
+  ]
+} as unknown as DocumentNode<SearchNamesSubscription, SearchNamesSubscriptionVariables>
