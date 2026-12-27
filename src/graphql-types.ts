@@ -1,4 +1,4 @@
-import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core'
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core'
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
@@ -106,12 +106,7 @@ export type SearchNamesInput = {
 export type FetchBranchesQueryVariables = Exact<{ [key: string]: never }>
 
 export type FetchBranchesQuery = {
-  __typename?: 'Query'
-  branches: Array<{
-    __typename?: 'Branch'
-    name: string
-    tracks?: { __typename?: 'Commit'; name: string; hash: string } | null
-  }>
+  branches: Array<{ name: string; tracks?: { name: string; hash: string } | null }>
 }
 
 export type FetchCommitHistoryQueryVariables = Exact<{
@@ -120,14 +115,12 @@ export type FetchCommitHistoryQueryVariables = Exact<{
 }>
 
 export type FetchCommitHistoryQuery = {
-  __typename?: 'Query'
   fetchCommitHistory: Array<{
-    __typename?: 'Commit'
     date: any
     description?: string | null
     hash: string
     name: string
-    next: Array<{ __typename?: 'Commit'; hash: string }>
+    next: Array<{ hash: string }>
   }>
 }
 
@@ -135,30 +128,18 @@ export type FetchCommitQueryVariables = Exact<{
   hash: Scalars['String']['input']
 }>
 
-export type FetchCommitQuery = {
-  __typename?: 'Query'
-  commits: Array<{ __typename?: 'Commit'; hash: string; name: string }>
-}
+export type FetchCommitQuery = { commits: Array<{ hash: string; name: string }> }
 
 export type ManifestsQueryVariables = Exact<{ [key: string]: never }>
 
 export type ManifestsQuery = {
-  __typename?: 'Query'
   manifests: Array<{
-    __typename?: 'Manifest'
     name: string
     kinds: Array<{
-      __typename?: 'ManifestKind'
       name: string
-      props: Array<{
-        __typename?: 'ManifestProp'
-        name: string
-        type: string
-        format?: string | null
-      }>
+      props: Array<{ name: string; type: string; format?: string | null }>
     }>
     edges: Array<{
-      __typename?: 'ManifestEdge'
       from: string
       rel: string
       to: string
@@ -176,30 +157,18 @@ export type ResourcesQueryVariables = Exact<{
 }>
 
 export type ResourcesQuery = {
-  __typename?: 'Query'
   resources: {
-    __typename?: 'ResourcePage'
     next?: string | null
     items: Array<{
-      __typename?: 'Resource'
       path: string
       hash: string
       rel: string
-      root?: {
-        __typename?: 'Child'
-        name: string
-        node: { __typename?: 'ResourceNode'; hasChildren: boolean }
-      } | null
+      root?: { name: string; node: { hasChildren: boolean } } | null
     }>
   }
 }
 
-export type VersionFieldsFragment = {
-  __typename?: 'NodeVersion'
-  kind: string
-  hash: string
-  props: Record<string, unknown>
-}
+export type VersionFieldsFragment = { kind: string; hash: string; props: Record<string, unknown> }
 
 export type ChildrenQueryVariables = Exact<{
   of: NodeRef
@@ -211,21 +180,12 @@ export type ChildrenQueryVariables = Exact<{
 }>
 
 export type ChildrenQuery = {
-  __typename?: 'Query'
   children?: {
-    __typename?: 'ChildPage'
     next?: string | null
     totalCount?: number
     items: Array<{
-      __typename?: 'Child'
       name: string
-      node: {
-        __typename?: 'ResourceNode'
-        kind: string
-        hash: string
-        props: Record<string, unknown>
-        hasChildren: boolean
-      }
+      node: { kind: string; hash: string; props: Record<string, unknown>; hasChildren: boolean }
     }>
   } | null
 }
@@ -242,28 +202,15 @@ export type DiffQueryVariables = Exact<{
 }>
 
 export type DiffQuery = {
-  __typename?: 'Query'
   diff: {
-    __typename?: 'DiffPage'
     next?: string | null
     totalCount?: number
     items: Array<{
-      __typename?: 'DiffEntry'
       status: ChangeStatus
       kind: string
       names: Array<string>
-      before?: {
-        __typename?: 'NodeVersion'
-        kind: string
-        hash: string
-        props: Record<string, unknown>
-      } | null
-      after?: {
-        __typename?: 'NodeVersion'
-        kind: string
-        hash: string
-        props: Record<string, unknown>
-      } | null
+      before?: { kind: string; hash: string; props: Record<string, unknown> } | null
+      after?: { kind: string; hash: string; props: Record<string, unknown> } | null
     }>
   }
 }
@@ -274,12 +221,9 @@ export type ResolveQueryVariables = Exact<{
 }>
 
 export type ResolveQuery = {
-  __typename?: 'Query'
   resolve: Array<{
-    __typename?: 'Resolution'
     state: ResolutionState
     node?: {
-      __typename?: 'ResourceNode'
       kind: string
       hash: string
       props: Record<string, unknown>
@@ -302,24 +246,20 @@ export type MatrixQueryVariables = Exact<{
 }>
 
 export type MatrixQuery = {
-  __typename?: 'Query'
   matrix: {
-    __typename?: 'Matrix'
     containerIn?: number | null
     rowCount: number
     stableCount: number
     commonCount: number
     uniqueCount: number
     next?: string | null
-    commits: Array<{ __typename?: 'CommitInfo'; hash: string; name: string; date: string }>
+    commits: Array<{ hash: string; name: string; date: string }>
     rows: Array<{
-      __typename?: 'MatrixRow'
       name: string
       selector: string
       distinctHashes: number
       presentIn: number
       cells: Array<{
-        __typename?: 'MatrixCell'
         state: ResolutionState
         kind?: string | null
         hash?: string | null
@@ -337,32 +277,17 @@ export type ProvenanceQueryVariables = Exact<{
 }>
 
 export type ProvenanceQuery = {
-  __typename?: 'Query'
   provenance: {
-    __typename?: 'ProvenancePage'
     next?: string | null
-    items: Array<{
-      __typename?: 'Occurrence'
-      selector: string
-      commit: { __typename?: 'CommitInfo'; hash: string; name: string; date: string }
-    }>
+    items: Array<{ selector: string; commit: { hash: string; name: string; date: string } }>
   }
 }
 
 export type CommitGraphQueryVariables = Exact<{ [key: string]: never }>
 
 export type CommitGraphQuery = {
-  __typename?: 'Query'
-  branches: Array<{
-    __typename?: 'Branch'
-    name: string
-    tracks?: { __typename?: 'Commit'; hash: string } | null
-  }>
-  commits: Array<{
-    __typename?: 'Commit'
-    hash: string
-    previous?: { __typename?: 'Commit'; hash: string } | null
-  }>
+  branches: Array<{ name: string; tracks?: { hash: string } | null }>
+  commits: Array<{ hash: string; previous?: { hash: string } | null }>
 }
 
 export type SearchNamesSubscriptionVariables = Exact<{
@@ -370,13 +295,7 @@ export type SearchNamesSubscriptionVariables = Exact<{
 }>
 
 export type SearchNamesSubscription = {
-  __typename?: 'Subscription'
-  searchNamesStream: {
-    __typename?: 'NameMatch'
-    selector: string
-    kind: string
-    commit: { __typename?: 'CommitInfo'; hash: string; name: string }
-  }
+  searchNamesStream: { selector: string; kind: string; commit: { hash: string; name: string } }
 }
 
 export const VersionFieldsFragmentDoc = {

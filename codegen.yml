@@ -8,5 +8,7 @@ generates:
       - "typed-document-node"
     config:
       onlyOperationTypes: true
+      skipTypename: true
+      useTypeImports: true
       scalars:
         JSON: Record<string, unknown>
