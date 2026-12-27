@@ -11,7 +11,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'Reference', link: '/reference/api' }
+      { text: 'Reference', link: '/reference/environment' }
     ],
 
     sidebar: {
@@ -19,10 +19,7 @@ export default defineConfig({
         {
           text: 'Reference Documentation',
           items: [
-            { text: 'API Reference', link: '/reference/api' },
-            { text: 'Environment Variables', link: '/reference/environment' },
-            { text: 'Types Reference', link: '/reference/types' },
-            { text: 'Architecture Reference', link: '/reference/architecture' }
+            { text: 'Environment Variables', link: '/reference/environment' }
           ]
         }
       ]

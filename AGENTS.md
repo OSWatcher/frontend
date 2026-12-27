@@ -1,6 +1,8 @@
 # frontend
 
-Vue 3 single-page app to browse OS snapshots (filesystem, registry, symbols) and their diffs.
+Vue 3 single-page app to browse OS snapshots and their diffs. What a snapshot contains (files,
+registry, symbols...) is described by the manifests that the API serves: no resource is named in the
+code. The contract is `../oswatcher/docs/adr/0001-resource-contract.md`.
 Stack: TypeScript, Naive UI, Apollo Client, Pinia, D3, Monaco, Vite.
 
 ## Run
@@ -25,7 +27,7 @@ CI builds with Node 21.
 | `npm run lint` | ESLint with `--fix`: **it edits files** |
 | `npm run format` / `npm run format-check` | Prettier on `src/` |
 | `npm run ccode` | `format`, `lint`, `type-check` |
-| `npm run generate` | Regenerates `src/graphql-types.ts`. Needs a live API on `localhost:4000` |
+| `npm run generate` | Regenerates `src/graphql-types.ts`. Needs a live API: `http://localhost:4000/graphql`, or `GRAPHQL_SCHEMA` |
 | `npm run docs:dev` / `npm run docs:build` | VitePress site in `docs/` |
 
 CI runs `format-check`, `lint`, `type-check`, `test`, `build-only` and a container smoke test
@@ -45,58 +47,70 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 
 | Path | Contents |
 |---|---|
-| `src/main.ts`, `src/App.vue` | Entry point; header and global search modal (Ctrl+K) |
-| `src/router/index.ts` | The three routes |
-| `src/views/` | `HomeView.vue` (commit graph), `InspectorView.vue` (single and comparison) |
-| `src/components/` | `FilesystemInspector`, `RegistryInspector`, `PDBInspector`, `GitLogPanel`, `DiffStatusFilter` |
-| `src/composables/` | Data loading and state behind each inspector |
-| `src/queries.ts` | Every GraphQL operation |
+| `src/main.ts`, `src/App.vue` | Entry point; header and search modal (Ctrl+K) |
+| `src/router/` | The three routes; `oldLinks.ts` redirects the parameters of the previous version |
+| `src/views/` | `HomeView.vue` (branches, commit graph), `InspectorView.vue` (one commit or two) |
+| `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from) |
+| `src/renderers/` | `index.ts`: which component shows a `display`. `struct/`: the C view and its diff |
+| `src/components/ResourceListing.vue` | The list behind every display: tree or flat, one commit or two |
+| `src/components/` | Also `NodeDetails` (selected item), `HistoryModal`, `SearchModal`, `CommitGraph` |
+| `src/composables/` | `useInspectorRoute` (the state in the URL), `useListing` (paging, opened items), `useAsync` |
+| `src/queries.graphql` | Every GraphQL operation |
 | `src/graphql-types.ts` | Generated, do not edit |
-| `src/graphql-client.ts` | Apollo client: HTTP, and WebSocket for subscriptions |
-| `src/stores/` | Pinia stores: branch, commit selection, search context |
+| `src/stores/` | Pinia: `manifests` (loaded once), `commitSelection` (home page) |
+| `src/tests/toyApi.ts` | A fake API with made-up resources, for the tests |
+
+## Resources and renderers
+
+- Tabs are the entry points of the manifests with a `display`, when the commit has such a resource.
+  Entry points without one are attributes, shown in the details of the selected item.
+- `src/__tests__/genericity.test.ts` fails when a resource is named outside of `src/renderers/struct/`.
+- To add a display mode, write a component that takes `RendererProps` and add one line to `renderers`
+  in `src/renderers/index.ts`. A list with something more is `ResourceListing` and its `panels` slot, as
+  in `StructRenderer.vue`. An unknown display is shown as a tree.
 
 ## Routes and deep links
 
 | Route | View |
 |---|---|
-| `/` | Commit graph |
+| `/` | Commit graph of `branch` (the first one by default) |
 | `/inspect/:commitHash` | One snapshot |
 | `/inspect/:baseHash/vs/:diffeeHash` | Diff of two snapshots |
 
-Inspector query parameters:
+The URL is the only view state. Read and change it through `useInspectorRoute`, never keep a copy.
 
-- All tabs: `branch`, `tab=filesystem|registry|pdb`
-- Filesystem: `directory` (or the older `path`), `highlight`
-- Registry: `regHive=SAM|SECURITY|SOFTWARE|SYSTEM|DEFAULT`, `regPath`, `regHighlight`
-- Symbols: `pdbTab=symbols|structs`, `blobPath`, `symbolName`, `structName`
+| Parameter | Meaning |
+|---|---|
+| `branch` | Branch of the history, and of the home page |
+| `at` | Selector of what is listed: `/etc`, `/bin/app::RELATIONSHIP`, `/bin/app::RELATIONSHIP/name`. It gives the tab |
+| `open` (repeated) | Opened items, from `at` |
+| `select`, `kind` | Selected item, from `at`, and its kind |
+| `history` | Shows the history of the selected item |
+| `filter`, `status` (repeated), `rows` | Part of a name, `ADDED`/`MODIFIED`/`REMOVED`, number of listed items |
+| `search`, `in` (repeated), `case` | Search modal: term, titles of the tabs to search, case sensitive |
 
-Example: `/inspect/<hash>?branch=windows&tab=pdb&pdbTab=structs&blobPath=/Windows/System32/ntoskrnl.exe&structName=_EPROCESS`
+In a selector, names are escaped (`%`, `/`, `:`): build one with `childSelector`. The format is defined
+by the API (`resources.graphql`). The parameters of the previous version (`tab`, `path`, `directory`,
+`highlight`, `regHive`, `regPath`, `regHighlight`, `pdbTab`, `blobPath`, `symbolName`, `structName`) are
+redirected.
+
+Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
 
 ## Known UI limits
 
-- The branch dropdown shows only `windows` and `ubuntu-server`, hard-coded in
-  `src/composables/useFetchHomeData.ts`. Update branches open from the orange `+` in the graph.
 - There is no file content view or content diff. Files can only be downloaded.
-- In-page navigation (tab, directory, hive, binary) does not update the URL.
-- The symbol and struct filter searches loaded rows only (1000 symbols, 400 structs per page). Use
-  `symbolName` or `structName` in the URL, or the search modal, to reach the others.
-- "Export Full Tree" stops at 10000 entries without a warning.
-- The Registry and Symbols tabs appear only after a capability query, which takes several seconds on
-  Windows commits. In comparison mode only the base commit is checked.
-- Without a `branch`, the history modal sends no query and reports no changes.
-- Search covers one commit inside an inspector, and the whole branch on `/`, where it can run for minutes.
+- An opened item lists its first 100 children. The others are in its own page (`More in ...`).
+- The API does not filter a diff by name: filtering one reads all of it (a few seconds for 40,000 items).
+- Search covers one commit inside its inspector, and the whole branch elsewhere, where it can run for
+  minutes. It is limited to the current tab by default.
 - Unknown routes render an empty page. There is no login, settings or dark mode.
 
 ## Conventions
 
-- Never hand-write types for GraphQL data. Add the operation to `src/queries.ts`, run
+- Never hand-write types for GraphQL data. Add the operation to `src/queries.graphql`, run
   `npm run generate`, import from `src/graphql-types.ts`. If codegen fails, fix the cause.
+- Load data with `useAsync`: it drops the answers to questions that are no longer asked.
 - Composables: state in `ref()`, derived values in `computed()`, cleanup on unmount. Read an existing
   one first.
-- `InspectorView` provides `openGitLog`; inspector components `inject` it.
 - Table action columns use `render()` with `h()`. Call `e.stopPropagation()` on their buttons so the
   row click does not fire.
-- The API returns diff statuses `NEW`/`MOD`/`DEL`; filesystem rows use `NEW`/`MODIFIED`/`DELETED`
-  (`src/utils/filesystem.ts`).
-
-`docs/reference/architecture.md` and `docs/dev/` are partly outdated. Trust `src/`.
