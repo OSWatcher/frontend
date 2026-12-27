@@ -2,7 +2,6 @@
 import { ref, onMounted, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import * as d3 from 'd3'
-import { useCommitSelectionStore } from '@/stores/commitSelection'
 import {
   CommitHistoryDirection,
   FetchCommitHistoryDocument,
@@ -20,6 +19,8 @@ interface Props {
   /** The history of the branch, newest first */
   commits: Commit[]
   branch: string
+  /** The hashes of the selected commits, in the order they were chosen */
+  selected: string[]
 }
 
 interface CommitNode {
@@ -225,7 +226,7 @@ function createHoverBackground(group: D3Selection, width: number, offsetX: numbe
 /**
  * Creates a commit circle
  */
-function createCommitCircle(group: D3Selection, { hash, name }: { hash: string; name: string }) {
+function createCommitCircle(group: D3Selection, { hash }: { hash: string }) {
   const circle = group
     .append('circle')
     .attr('class', 'commit')
@@ -236,7 +237,7 @@ function createCommitCircle(group: D3Selection, { hash, name }: { hash: string; 
     .style('cursor', 'pointer')
     .on('click', (event) => {
       event.stopPropagation()
-      commitSelection.toggle(hash, name)
+      emit('toggle', hash)
     })
   group
     .append('text')
@@ -256,7 +257,8 @@ function createCommitCircle(group: D3Selection, { hash, name }: { hash: string; 
  */
 function showSelection() {
   if (!svgRef.value) return
-  const rankOf = (element: Element) => commitSelection.rank(element.getAttribute('data-hash')!)
+  const rankOf = (element: Element) =>
+    props.selected.indexOf(element.getAttribute('data-hash')!) + 1 || null
   const svg = d3.select(svgRef.value)
   svg.selectAll<SVGCircleElement, unknown>('.commit').attr('fill', function () {
     return rankOf(this) ? CONFIG.circle.selectedColor : CONFIG.circle.defaultColor
@@ -519,7 +521,7 @@ function createLoadingIndicator(g: D3Selection, x: number, y: number) {
 // ============================================================================
 
 const props = defineProps<Props>()
-const commitSelection = useCommitSelectionStore()
+const emit = defineEmits<{ toggle: [hash: string] }>()
 const router = useRouter()
 
 const svgRef = ref<SVGSVGElement | null>(null)
@@ -604,7 +606,7 @@ function renderMainCommit(g: D3Selection, node: CommitNode, y: number, rowWidth:
     // Don't toggle if clicking on the View button
     if (event.target.tagName === 'BUTTON' || event.target.closest('button')) return
     event.stopPropagation()
-    commitSelection.toggle(node.hash, node.name)
+    emit('toggle', node.hash)
   })
 
   // Text
@@ -643,7 +645,7 @@ function renderUpdateCommit(g: D3Selection, updateCommit: any, updateY: number, 
   attachHoverEffects(updateHoverBg, updateCircle, (event: any) => {
     if (event.target.tagName === 'BUTTON' || event.target.closest('button')) return
     event.stopPropagation()
-    commitSelection.toggle(updateCommit.hash, updateCommit.name)
+    emit('toggle', updateCommit.hash)
   })
 
   // Text
@@ -775,7 +777,7 @@ function renderGraph() {
 // ============================================================================
 
 onMounted(() => renderGraph())
-watch(() => commitSelection.commits, showSelection)
+watch(() => props.selected, showSelection)
 </script>
 
 <template>

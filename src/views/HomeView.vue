@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { NAlert, NButton, NIcon, NSelect, NSpin, NTag } from 'naive-ui'
 import { ArchiveOutline, GitBranchOutline, GitCompareOutline } from '@vicons/ionicons5'
 import { useRoute, useRouter } from 'vue-router'
 import CommitGraph from '@/components/CommitGraph.vue'
 import { useAsync } from '@/composables/useAsync'
+import { texts } from '@/composables/useInspectorRoute'
 import { inspectLink, matrixLink } from '@/composables/useSpanRoute'
 import {
   CommitHistoryDirection,
   FetchBranchesDocument,
+  FetchCommitDocument,
   FetchCommitHistoryDocument
 } from '@/graphql-types'
 import { query } from '@/resources/api'
-import { useCommitSelectionStore } from '@/stores/commitSelection'
 
 const route = useRoute()
 const router = useRouter()
-const commitSelection = useCommitSelectionStore()
 
 const { data: branches, error: branchesError } = useAsync(
   () => true,
@@ -54,9 +54,37 @@ const branchOptions = computed(
   () => branches.value?.map(({ name }) => ({ label: name, value: name })) ?? []
 )
 
+/** The commits to compare, from any branch, in the order they were chosen */
+const selected = computed(() => texts(route.query.commit))
+
+function toggle(hash: string) {
+  const commit = selected.value.includes(hash)
+    ? selected.value.filter((other) => other !== hash)
+    : [...selected.value, hash]
+  router.push({ query: { ...route.query, commit } })
+}
+
+/** The URL only has hashes, and a commit may be in a branch that is not shown */
+const names = shallowRef(new Map<string, string>())
+watch(
+  selected,
+  (hashes) =>
+    hashes
+      .filter((hash) => !names.value.has(hash))
+      .forEach(async (hash) => {
+        try {
+          const [commit] = (await query(FetchCommitDocument, { hash })).commits
+          if (commit) names.value = new Map(names.value).set(hash, commit.name)
+        } catch (error) {
+          console.error('The name of a commit could not be loaded:', error)
+        }
+      }),
+  { immediate: true }
+)
+
 /** Two commits have a diff. More are the columns of a matrix, which two can be too */
 const comparison = computed(() => {
-  const commits = commitSelection.commits.map(({ hash }) => hash)
+  const commits = selected.value
   if (commits.length < 2) return null
   const matrix = matrixLink({ commits }, '/')
   return commits.length === 2
@@ -91,20 +119,15 @@ const comparison = computed(() => {
           <span v-if="!comparison" class="hint-text">
             Select 2 commits to see their diff, or more to see them side by side
           </span>
-          <NTag
-            v-for="{ hash, name } in commitSelection.commits"
-            :key="hash"
-            closable
-            @close="commitSelection.toggle(hash, name)"
-          >
-            {{ name }}
+          <NTag v-for="hash in selected" :key="hash" closable @close="toggle(hash)">
+            {{ names.get(hash) ?? hash.slice(0, 7) }}
           </NTag>
           <NButton v-if="comparison?.matrix" @click="router.push(comparison.matrix)">
             Side by side
           </NButton>
           <NButton v-if="comparison" type="success" @click="router.push(comparison.main)">
             <template #icon><NIcon :component="GitCompareOutline" /></template>
-            Compare {{ commitSelection.commits.length }} commits
+            Compare {{ selected.length }} commits
           </NButton>
         </div>
       </div>
@@ -118,6 +141,8 @@ const comparison = computed(() => {
         :key="selectedBranch"
         :commits="commits"
         :branch="selectedBranch"
+        :selected="selected"
+        @toggle="toggle"
       />
       <div v-else class="empty-state">
         <NIcon :component="ArchiveOutline" :size="48" />
