@@ -2,11 +2,11 @@
 import { computed, shallowRef, watch } from 'vue'
 import { NAlert, NButton, NIcon, NSelect, NSpin, NTag } from 'naive-ui'
 import { ArchiveOutline, GitBranchOutline, GitCompareOutline } from '@vicons/ionicons5'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CommitGraph from '@/components/CommitGraph.vue'
 import { useAsync } from '@/composables/useAsync'
 import { texts } from '@/composables/useInspectorRoute'
-import { inspectLink, matrixLink } from '@/composables/useSpanRoute'
+import { censusLink, inspectLink, matrixLink } from '@/composables/useSpanRoute'
 import {
   CommitHistoryDirection,
   FetchBranchesDocument,
@@ -114,10 +114,15 @@ const comparison = computed(() => {
             @update:value="(branch: string) => selectBranch(branch)"
           />
         </label>
+        <nav v-if="selectedBranch" aria-label="The whole branch">
+          <RouterLink :to="matrixLink({ branch: selectedBranch }, '/')">Heatmap</RouterLink>
+          <RouterLink :to="censusLink({ branch: selectedBranch }, '/')">Census</RouterLink>
+        </nav>
 
         <div class="selection">
           <span v-if="!comparison" class="hint-text">
-            Select 2 commits to see their diff, or more to see them side by side
+            Point at a commit to view it. Select 2 to see their diff, or more to see them side by
+            side
           </span>
           <NTag v-for="hash in selected" :key="hash" closable @close="toggle(hash)">
             {{ names.get(hash) ?? hash.slice(0, 7) }}
@@ -179,6 +184,15 @@ const comparison = computed(() => {
   align-items: center;
   gap: 8px;
   width: 340px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+nav a {
+  color: #18794e;
 }
 
 .selection {

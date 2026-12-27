@@ -39,8 +39,8 @@ export function formatChange(
   return texts.length === 2 && texts[0] === texts[1] ? texts[0] : texts.join(' → ')
 }
 
-/** One line for all that differs: the properties, else the content. */
-export function summarize(
+/** The properties that differ, or all of them for one version. */
+export function describeProps(
   catalog: Catalog,
   before: Version | null,
   after: Version | null,
@@ -50,9 +50,23 @@ export function summarize(
   const changed = catalog
     .propsOf(versions.map(({ kind }) => kind))
     .filter(({ name }) => versions.length < 2 || before!.props[name] !== after!.props[name])
-  return changed.length > 0
-    ? changed
-        .map((spec) => `${propTitle(spec.name)}: ${formatChange(spec, before, after, custom)}`)
-        .join(', ')
-    : versions.map(({ hash }) => shortHash(hash)).join(' → ')
+  return changed
+    .map((spec) => ({ spec, text: formatChange(spec, before, after, custom) }))
+    .filter(({ text }) => text)
+    .map(({ spec, text }) => `${propTitle(spec.name)}: ${text}`)
+    .join(', ')
+}
+
+/** One line for all that differs: the properties, else the content. */
+export function summarize(
+  catalog: Catalog,
+  before: Version | null,
+  after: Version | null,
+  custom?: PropFormatter
+): string {
+  const versions = [before, after].filter((version) => version !== null)
+  return (
+    describeProps(catalog, before, after, custom) ||
+    versions.map(({ hash }) => shortHash(hash)).join(' → ')
+  )
 }

@@ -96,6 +96,7 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `set`, `sort` | Matrix: `STABLE`/`COMMON`/`UNIQUE` rows, `churn` or `first` appearance |
 | `below`, `prop` | Census: `at` is a directory and an entry point (`/usr/bin::RELATIONSHIP`). Names below each item, and the property of what they lead to. Without `prop`, it counts what is there |
 | `as=shares`, `all` | Census: shares instead of counts, a row for every value |
+| `known` | Census: leaves out the items without a value |
 | `in`, `value` | Census: lists the items of a commit with this value, or without a value when there is no `value` |
 | `base`, `target`, `was`, `now` | Census: lists the items whose value changed between two commits, from `was` to `now` only when one is there |
 | `filter`, `status` (repeated), `rows` | Part of a name, `ADDED`/`MODIFIED`/`REMOVED`, number of listed items |
@@ -114,8 +115,9 @@ Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
 - An opened item lists its first 100 children. The others are in its own page (`More in ...`).
 - A matrix is limited to 300,000 cells by the API: filter the symbols of a kernel by name, or compare
   fewer commits.
-- A census is limited to 100 commits and 20,000 numbers by the API, and gives a colour to 8 values: the others are
-  grey. Zero items can mean that nothing was analyzed.
+- A census is limited to 100 commits and 20,000 numbers by the API. It gives a colour to 8 values, and groups the
+  others in grey; the many values of a number are in up to 8 ranges. Zero items can mean that nothing was analyzed.
+- A list with more than 7 columns of properties puts them in one. A property that only repeats the name has none.
 - Keys of a matrix: arrows, Page Up/Down, Home/End (with Ctrl: first and last loaded row), Enter to open.
 - The rows of a matrix load as you scroll. Another order than by name loads them all.
 - A commit is in one group of the provenance only: the main branch, or the branch of its updates.

@@ -9,14 +9,13 @@ const props = defineProps<{
   columns: CensusColumn[]
   /** The layers of the bars, from the bottom to the top */
   drawn: Series[]
-  /** More rows for the table, behind the layer of the others */
-  others: Series[]
   shares: boolean
-  showOthers: boolean
+  /** Also a row for each of the values that are together */
+  showAll: boolean
   selected: Cell | null
   labelOf: (value: string | null) => string
 }>()
-const emit = defineEmits<{ select: [cell: Cell]; toggleOthers: [] }>()
+const emit = defineEmits<{ select: [cell: Cell]; toggleAll: [] }>()
 
 const HEIGHT = 260
 const TOP = 10
@@ -48,15 +47,19 @@ const bars = computed(() =>
   )
 )
 
-const nameOf = (series: Series) =>
-  series.isOthers ? `${props.others.length} other values` : props.labelOf(series.value)
+function nameOf({ value, members, isRange }: Series): string {
+  if (members.length === 0) return props.labelOf(value)
+  return isRange
+    ? `${props.labelOf(members[0].value)} to ${props.labelOf(members.at(-1)!.value)}`
+    : `${members.length} other values`
+}
 const isSelected = (series: Series, column: number) =>
-  !series.isOthers &&
+  series.members.length === 0 &&
   props.selected?.commit === props.columns[column].commit.hash &&
   props.selected.value === series.value
 const select = (series: Series, column: number) =>
-  series.isOthers
-    ? props.showOthers || emit('toggleOthers')
+  series.members.length > 0
+    ? props.showAll || emit('toggleAll')
     : emit('select', { commit: props.columns[column].commit.hash, value: series.value })
 
 const numberOf = ({ counts }: Series, column: number, shares = props.shares) =>
@@ -67,12 +70,14 @@ const describe = (series: Series, column: number) =>
   `${nameOf(series)} in ${props.columns[column].commit.name}: ${numberOf(series, column, false)} of ${props.columns[column].total.toLocaleString('en')} (${numberOf(series, column, true)})`
 
 const rows = computed(() =>
-  props.drawn.flatMap((series) =>
-    series.isOthers && props.showOthers ? [series, ...props.others] : [series]
-  )
+  props.drawn.flatMap((series) => (props.showAll ? [series, ...series.members] : [series]))
 )
-/** Wide enough for the numbers, and few bars do not become walls */
-const width = computed(() => `${Math.max(58, Math.min(130, 1100 / props.columns.length))}px`)
+/** Wide enough for the numbers, so that a long history of one file is seen at once. Few bars do not become walls */
+const width = computed(() => {
+  const highest = max(props.columns, ({ total }) => total) ?? 0
+  const needed = props.shares ? 58 : 16 + 7 * highest.toLocaleString('en').length
+  return `${Math.max(needed, Math.min(130, 1100 / props.columns.length))}px`
+})
 </script>
 
 <template>
@@ -141,10 +146,10 @@ const width = computed(() => `${Math.max(58, Math.min(130, 1100 / props.columns.
                 :style="{ background: series.color ?? 'white' }"
               />
               <button
-                v-if="series.isOthers"
-                class="others"
-                :aria-expanded="showOthers"
-                @click="emit('toggleOthers')"
+                v-if="series.members.length > 0"
+                class="group"
+                :aria-expanded="showAll"
+                @click="emit('toggleAll')"
               >
                 {{ nameOf(series) }}
               </button>
@@ -153,7 +158,7 @@ const width = computed(() => `${Math.max(58, Math.min(130, 1100 / props.columns.
           </th>
           <td v-for="(count, column) in series.counts" :key="columns[column].commit.hash">
             <button
-              v-if="count > 0 && !series.isOthers"
+              v-if="count > 0 && series.members.length === 0"
               class="number"
               :class="{ selected: isSelected(series, column) }"
               :aria-label="describe(series, column)"
@@ -315,7 +320,7 @@ button:hover {
   text-decoration: underline;
 }
 
-.others {
+.group {
   padding: 0;
 }
 

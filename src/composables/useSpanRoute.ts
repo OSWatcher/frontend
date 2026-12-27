@@ -29,6 +29,8 @@ export interface SpanState extends Span {
   shares: boolean
   /** Census: list every value */
   all: boolean
+  /** Census: leave out the items without a value */
+  known: boolean
   /** Census: the commit and the value whose items are listed */
   cell: Cell | null
   /** Census: the commits whose items are compared */
@@ -69,6 +71,7 @@ const readSpan = (query: LocationQuery): SpanState => ({
   prop: text(query.prop),
   shares: text(query.as) === 'shares',
   all: !!text(query.all),
+  known: !!text(query.known),
   cell: text(query.in) ? { commit: text(query.in), value: optional(query.value) } : null,
   base: text(query.base),
   target: text(query.target),
@@ -92,6 +95,7 @@ const writeSpan = (state: Partial<SpanState>) => ({
   prop: state.prop || undefined,
   as: state.shares ? 'shares' : undefined,
   all: state.all ? '1' : undefined,
+  known: state.known ? '1' : undefined,
   in: state.cell?.commit,
   value: state.cell?.value ?? undefined,
   base: state.base || undefined,

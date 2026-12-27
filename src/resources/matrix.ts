@@ -80,6 +80,8 @@ export const versionColor = (version: number) => COLORS[version % COLORS.length]
 
 /** A text cut before this many characters may look like the one next to it */
 const READABLE = 12
+/** The values of more properties, without their names, would not be understood */
+const MAX_TELLING = 3
 
 /**
  * What tells a version from the others of its row: its properties if they do, else its rank.
@@ -99,6 +101,8 @@ export function versionLabel(
     versions.length === 1
       ? specs
       : specs.filter(({ name }) => versions.some((v) => v.props[name] !== versions[0].props[name]))
+  const rank = versions.length > 1 ? String(version + 1) : ''
+  if (telling.length > MAX_TELLING) return rank
   const texts = telling
     // The zeros in front of an address tell nothing
     .map((spec) => formatProp(spec, props[spec.name], custom).replace(/^0x0+(?=[^0])/, '0x'))
@@ -106,7 +110,7 @@ export function versionLabel(
   const all = texts.join(', ')
   if (all && (all.length <= room || room >= READABLE)) return all
   if (all && texts[0].length <= room) return texts[0]
-  return versions.length > 1 ? String(version + 1) : ''
+  return rank
 }
 
 /** All that is known about a version. */

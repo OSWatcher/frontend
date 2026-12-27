@@ -194,22 +194,33 @@ describe('the census', () => {
     answers.Census = vi.fn(() => ({ census }))
   })
 
-  it('counts by commit, the oldest first, or shares', async () => {
+  it('counts by commit, or shares, of all or of those with a value', async () => {
     const { router, wrapper } = await open(CensusView, path)
     expect(answers.Census).toHaveBeenCalledWith({
       of: { items: '/usr::BOXES', path: ['top', 'car'], prop: 'unit_price', ignoreCase: false },
       range: { startRef: 'main', direction: 'BACKWARD' }
     })
-    expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2'])
+    expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v2', 'v1'])
     expect(rows(wrapper)).toEqual([
-      ['0x20', '1', '3'],
-      ['0x10', '3', '0'],
-      ['No value', '0', '1']
+      ['0x10', '0', '3'],
+      ['0x20', '3', '1'],
+      ['No value', '1', '0']
     ])
     await router.push(`${path}&as=shares`)
     await flushPromises()
-    expect(rows(wrapper)[0]).toEqual(['0x20', '25%', '75%'])
+    expect(rows(wrapper)[1]).toEqual(['0x20', '75%', '25%'])
+    await router.push(`${path}&as=shares&known=1`)
+    await flushPromises()
+    expect(rows(wrapper)).toEqual([
+      ['0x10', '0%', '75%'],
+      ['0x20', '100%', '25%']
+    ])
     expect(answers.Census).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts the given commits in the order of their dates, a branch in its own', async () => {
+    const { wrapper } = await open(CensusView, path.replace('branch=main', 'commit=c2&commit=c1'))
+    expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2'])
   })
 
   it('lists the files of a segment', async () => {
@@ -217,8 +228,8 @@ describe('the census', () => {
       censusItems: { next: null, items: [{ selector: '/usr/a::BOXES/top' }] }
     }))
     const { router, wrapper, links } = await open(CensusView, path)
-    // The last layer of the second bar: the items without a value
-    await wrapper.findAll('.bars td')[1].findAll('.segment')[1].trigger('click')
+    // The last layer of the first bar: the items without a value
+    await wrapper.findAll('.bars td')[0].findAll('.segment')[1].trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toMatchObject({ in: 'c2', prop: 'unit_price' })
     expect(answers.CensusItems).toHaveBeenCalledWith(

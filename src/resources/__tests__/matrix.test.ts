@@ -52,6 +52,20 @@ describe('a row of the matrix', () => {
     expect(versionLabel(catalog, line('car', 'ab', large), 1, undefined, 8)).toBe('0x123457')
   })
 
+  it('is labelled by its rank when many properties would be needed', () => {
+    const names = ['a', 'b', 'c', 'd']
+    const kinds = [{ name: 'Wide', props: names.map((name) => ({ name, type: 'int' })) }]
+    const wide = new Catalog([...MANIFESTS, { name: 'wide', kinds, edges: [] }])
+    const version = (hash: string, value: number) => ({
+      kind: 'Wide',
+      hash,
+      props: Object.fromEntries(names.map((name) => [name, value]))
+    })
+    const versions = [version('x', 1), version('y', 2)]
+    expect(versionLabel(wide, { ...line('elf', 'ab'), versions }, 1)).toBe('2')
+    expect(versionLabel(wide, { ...line('elf', 'a'), versions: [versions[0]] }, 0)).toBe('')
+  })
+
   it('is sorted by churn or by first appearance, then in the order of the API', () => {
     const lines = [line('a', '..aa'), line('b', 'abc.'), line('c', '.aba'), line('d', 'aaaa')]
     const names = (sort: Parameters<typeof sortLines>[1]) =>

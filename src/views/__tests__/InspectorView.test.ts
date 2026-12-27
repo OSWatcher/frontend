@@ -66,6 +66,19 @@ describe('InspectorView', () => {
     expect(wrapper.text()).toContain('No difference')
   })
 
+  it('has a column for the properties that say more than the name', async () => {
+    answers.Resources = () => boxes
+    const items = (props: object) => () => ({
+      children: { next: null, items: [{ name: 'car', node: node('Seal', 'h', props) }] }
+    })
+    answers.Children = items({ mode: 'car' })
+    const same = await open('/inspect/a?at=/::SEALS')
+    expect(same.wrapper.find('thead').text()).not.toContain('Mode')
+    answers.Children = items({ mode: '4755' })
+    const other = await open('/inspect/a?at=/::SEALS')
+    expect(other.wrapper.find('thead').text()).toContain('Mode')
+  })
+
   it('ignores the resources and the name of a commit already left', async () => {
     const late: (() => void)[] = []
     const slow = (commit: string, answer: unknown) =>

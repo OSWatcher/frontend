@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import {
   NAlert,
   NButton,
+  NCheckbox,
   NEmpty,
   NInput,
   NRadioButton,
@@ -24,7 +25,7 @@ import {
 import { CensusDocument, CensusTransitionsDocument } from '@/graphql-types'
 import { rendererOf, reveal } from '@/renderers'
 import { query } from '@/resources/api'
-import { entryTitle, seriesOf, valueLabel } from '@/resources/census'
+import { entryTitle, seriesOf, valueLabel, withValue } from '@/resources/census'
 import { propTitle } from '@/resources/format'
 import { childSelector, collection, parseSelector } from '@/resources/selector'
 import { useManifestStore } from '@/stores/manifests'
@@ -71,10 +72,18 @@ const { data, error, loading, reload } = useAsync(
   },
   async ({ of, ...span }) => {
     const { census } = await query(CensusDocument, { of, ...columnsOf(span) })
-    return [...census].sort((a, b) => a.commit.date.localeCompare(b.commit.date))
+    // A branch has its own order: a security update of an old release comes before the next release
+    return span.commits.length > 0
+      ? [...census].sort((a, b) => a.commit.date.localeCompare(b.commit.date))
+      : census
   }
 )
-const series = computed(() => seriesOf(data.value ?? []))
+const columns = computed(() => {
+  const all = data.value ?? []
+  return state.value.known && spec.value ? withValue(all) : all
+})
+const series = computed(() => seriesOf(columns.value, spec.value?.type === 'int'))
+const isPartial = computed(() => !!spec.value && data.value?.some(({ without }) => without > 0))
 const isEmpty = computed(() => !!data.value && data.value.every(({ total }) => total === 0))
 
 // ===================================================================
@@ -129,6 +138,11 @@ const propOptions = computed(() => [
 
 const formatValue = (value: string | null) =>
   valueLabel(spec.value, value, entry.value && rendererOf(entry.value).formatProp)
+/** A legend that only says 0 or 1 would not be understood */
+const legendOf = (value: string | null) =>
+  spec.value?.type === 'int' && (value === '0' || value === '1')
+    ? `${propTitle(spec.value.name)} = ${value}`
+    : formatValue(value)
 
 const commitName = (hash: string) =>
   data.value?.find(({ commit }) => commit.hash === hash)?.commit.name ?? hash.slice(0, 7)
@@ -150,8 +164,8 @@ const isChosen = ({ from, to }: Transition) =>
 
 const listTitle = computed(() => {
   const { cell, base, target } = state.value
-  if (!cell) return `Changes from ${commitName(base)} to ${commitName(target)}`
   const what = spec.value ? `${propTitle(spec.value.name)}: ` : ''
+  if (!cell) return `${what}changes from ${commitName(base)} to ${commitName(target)}`
   return `${what}${formatValue(cell.value)}, in ${commitName(cell.commit)}`
 })
 
@@ -222,6 +236,12 @@ function inspect(selector: string) {
             @update:value="(prop: string) => ask({ prop })"
           />
         </label>
+        <NCheckbox
+          v-if="isPartial || state.known"
+          :checked="state.known"
+          @update:checked="(known: boolean) => change({ known })"
+          >Only those with a value</NCheckbox
+        >
         <NRadioGroup
           v-if="entry"
           class="unit"
@@ -256,15 +276,14 @@ function inspect(selector: string) {
       />
       <template v-else-if="data">
         <CensusChart
-          :columns="data"
-          :drawn="series.drawn"
-          :others="series.others"
+          :columns="columns"
+          :drawn="series"
           :shares="state.shares"
-          :show-others="state.all"
+          :show-all="state.all"
           :selected="state.cell"
-          :label-of="formatValue"
+          :label-of="legendOf"
           @select="(cell) => change({ ...NOTHING_LISTED, cell })"
-          @toggle-others="change({ all: !state.all })"
+          @toggle-all="change({ all: !state.all })"
         />
 
         <div class="form">
@@ -355,12 +374,12 @@ function inspect(selector: string) {
 .entry,
 .prop,
 .commit {
-  width: 220px;
+  width: 200px;
 }
 
 .directory,
 .below {
-  width: 200px;
+  width: 150px;
 }
 
 .unit {

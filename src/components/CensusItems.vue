@@ -44,6 +44,8 @@ const { pages, loading, error, count, next, reload } = usePages(
 const items = computed(() =>
   pages.value.flatMap(({ items }) => items.map((item) => ({ ...item, ...placeOf(item.selector) })))
 )
+/** The same for all of them, it tells nothing */
+const isNamed = computed(() => items.value.some(({ name }) => name !== items.value[0].name))
 </script>
 
 <template>
@@ -52,6 +54,9 @@ const items = computed(() =>
       <h3>{{ title }}</h3>
       <slot />
     </header>
+    <p v-if="!state.cell">
+      Only what is at the same path in both is compared: a file that moved is not listed.
+    </p>
     <NAlert v-if="error" type="error" title="The list could not be loaded">
       {{ error }} <NButton size="tiny" @click="reload">Retry</NButton>
     </NAlert>
@@ -61,7 +66,7 @@ const items = computed(() =>
         <RouterLink class="path" :to="linkOf(item.selector)">{{
           item.file ?? item.name
         }}</RouterLink>
-        <span v-if="item.file" class="name">{{ item.name }}</span>
+        <span v-if="item.file && isNamed" class="name">{{ item.name }}</span>
         <span v-if="!state.cell" class="change">
           {{ labelOf(item.from ?? null) }} → {{ labelOf(item.to ?? null) }}
         </span>
@@ -99,6 +104,12 @@ h3 {
   flex: 1;
   margin: 0;
   font-size: 15px;
+}
+
+p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #6b7280;
 }
 
 ol {

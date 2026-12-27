@@ -33,7 +33,7 @@ import { useDebounced } from '@/composables/useDebounced'
 import { PAGE, useListing, type ListItem } from '@/composables/useListing'
 import type { RendererProps } from '@/renderers'
 import type { Row } from '@/resources/api'
-import { formatChange, propTitle } from '@/resources/format'
+import { describeProps, formatChange, propTitle } from '@/resources/format'
 import { childSelector, parseSelector, relativeTo } from '@/resources/selector'
 import { CHANGE_STYLES } from '@/utils/changeStatus'
 import { downloadFile, versionedName } from '@/utils/download'
@@ -255,8 +255,51 @@ const specs = props.catalog.propsOf(
   expand === 'inline' ? props.catalog.kindsBelow(props.entry) : props.entry.kinds
 )
 
+/** With more columns of properties, the names and the values are all cut */
+const MAX_COLUMNS = 7
+
+/** The properties that say something: some are the name again, or nothing has them */
+const shownSpecs = computed(() =>
+  specs.filter((spec) =>
+    items.value.some((item) => {
+      if (item.type === 'note') return false
+      const { before, after, name } = item.row
+      const text = formatChange(spec, before, after, formatProp)
+      return text !== '' && text !== name
+    })
+  )
+)
+
+const propColumns = computed<DataTableColumns<ListItem>>(() =>
+  shownSpecs.value.length > MAX_COLUMNS
+    ? [
+        {
+          key: 'props',
+          title: 'Properties',
+          render: (item) =>
+            item.type === 'row'
+              ? describeProps(props.catalog, item.row.before, item.row.after, formatProp)
+              : ''
+        }
+      ]
+    : shownSpecs.value.map((spec) => ({
+        key: `prop-${spec.name}`,
+        title: propTitle(spec.name),
+        minWidth: 110,
+        ellipsis: { tooltip: true },
+        render: (item) =>
+          item.type === 'row' ? formatChange(spec, item.row.before, item.row.after, formatProp) : ''
+      }))
+)
+
 const columns = computed<DataTableColumns<ListItem>>(() => [
-  { key: 'name', title: 'Name', minWidth: 280, render: renderName },
+  {
+    key: 'name',
+    title: 'Name',
+    minWidth: 280,
+    width: propColumns.value.length > 0 ? '36%' : undefined,
+    render: renderName
+  },
   ...(props.commits.base
     ? [
         {
@@ -268,14 +311,7 @@ const columns = computed<DataTableColumns<ListItem>>(() => [
         }
       ]
     : []),
-  ...specs.map((spec) => ({
-    key: `prop-${spec.name}`,
-    title: propTitle(spec.name),
-    minWidth: 120,
-    ellipsis: { tooltip: true },
-    render: (item: ListItem) =>
-      item.type === 'row' ? formatChange(spec, item.row.before, item.row.after, formatProp) : ''
-  })),
+  ...propColumns.value,
   {
     key: 'actions',
     title: 'Actions',
