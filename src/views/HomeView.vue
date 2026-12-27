@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { NAlert, NButton, NIcon, NSelect, NSpin } from 'naive-ui'
+import { NAlert, NButton, NIcon, NSelect, NSpin, NTag } from 'naive-ui'
 import { ArchiveOutline, GitBranchOutline, GitCompareOutline } from '@vicons/ionicons5'
 import { useRoute, useRouter } from 'vue-router'
 import CommitGraph from '@/components/CommitGraph.vue'
 import { useAsync } from '@/composables/useAsync'
+import { inspectLink, matrixLink } from '@/composables/useSpanRoute'
 import {
   CommitHistoryDirection,
   FetchBranchesDocument,
@@ -24,7 +25,6 @@ const { data: branches, error: branchesError } = useAsync(
 const selectedBranch = computed(() => (route.query.branch as string | undefined) ?? '')
 
 function selectBranch(branch: string, replace = false) {
-  commitSelection.clear()
   router[replace ? 'replace' : 'push']({ query: { ...route.query, branch } })
 }
 
@@ -54,11 +54,15 @@ const branchOptions = computed(
   () => branches.value?.map(({ name }) => ({ label: name, value: name })) ?? []
 )
 
-function compare() {
-  if (commitSelection.diffLink) {
-    router.push({ path: commitSelection.diffLink, query: { branch: selectedBranch.value } })
-  }
-}
+/** Two commits have a diff. More are the columns of a matrix, which two can be too */
+const comparison = computed(() => {
+  const commits = commitSelection.commits.map(({ hash }) => hash)
+  if (commits.length < 2) return null
+  const matrix = matrixLink({ commits }, '/')
+  return commits.length === 2
+    ? { main: inspectLink(commits[1], { branch: selectedBranch.value }, commits[0]), matrix }
+    : { main: matrix }
+})
 </script>
 
 <template>
@@ -83,11 +87,26 @@ function compare() {
           />
         </label>
 
-        <NButton v-if="commitSelection.canDiff" type="success" @click="compare">
-          <template #icon><NIcon :component="GitCompareOutline" /></template>
-          Compare Selected ({{ commitSelection.selectedCommits.length }}/2)
-        </NButton>
-        <span v-else class="hint-text">Select 2 commits to compare</span>
+        <div class="selection">
+          <span v-if="!comparison" class="hint-text">
+            Select 2 commits to see their diff, or more to see them side by side
+          </span>
+          <NTag
+            v-for="{ hash, name } in commitSelection.commits"
+            :key="hash"
+            closable
+            @close="commitSelection.toggle(hash, name)"
+          >
+            {{ name }}
+          </NTag>
+          <NButton v-if="comparison?.matrix" @click="router.push(comparison.matrix)">
+            Side by side
+          </NButton>
+          <NButton v-if="comparison" type="success" @click="router.push(comparison.main)">
+            <template #icon><NIcon :component="GitCompareOutline" /></template>
+            Compare {{ commitSelection.commits.length }} commits
+          </NButton>
+        </div>
       </div>
 
       <div v-if="!branches || loading" class="loading-container">
@@ -135,6 +154,15 @@ function compare() {
   align-items: center;
   gap: 8px;
   width: 340px;
+}
+
+.selection {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
 }
 
 .hint-text {

@@ -34,8 +34,8 @@ export function useListing(
 ) {
   const levels = shallowRef(new Map<string, Level>())
   const question = () => {
-    const { at, filter, status } = state()
-    return JSON.stringify([commits(), at, filter, status])
+    const { at, filter, status, ignoreCase } = state()
+    return JSON.stringify([commits(), at, filter, status, ignoreCase])
   }
   const root = computed(() => levels.value.get(ROOT) ?? EMPTY)
   /** What the levels answer. The answers to an older question are dropped */
@@ -47,7 +47,7 @@ export function useListing(
 
   async function load(key: string, parent: string | Row, enough: (rows: Row[]) => boolean) {
     const now = asked.value
-    const { filter, status } = state()
+    const { filter, status, ignoreCase } = state()
     let level = { ...(levels.value.get(key) ?? EMPTY), loading: true, error: '' }
     setLevel(key, level)
     try {
@@ -57,7 +57,8 @@ export function useListing(
           first: key ? NESTED_PAGE : level.rows.length ? Math.min(missing(level), MAX_PAGE) : PAGE,
           after: level.next,
           filter: key ? '' : filter,
-          status
+          status,
+          ignoreCase
         })
         if (now !== asked.value) return
         level = {
@@ -86,12 +87,13 @@ export function useListing(
   }
 
   function isSelectionMissing(rows: Row[]): boolean {
-    const { at, select, filter } = state()
+    const { at, select, filter, ignoreCase } = state()
+    const fold = (text: string) => (ignoreCase ? text.toLowerCase() : text)
     if (!select || select.includes('/')) return false
     // The one that is filtered out would never be found
     const name = parseSelector(resolveFrom(at, select)).names.at(-1) ?? ''
     if (!name.toLowerCase().includes(filter.toLowerCase())) return false
-    return !rows.some(({ selector }) => relativeTo(at, selector) === select)
+    return !rows.some(({ selector }) => fold(relativeTo(at, selector)) === fold(select))
   }
 
   const isEnough = (rows: Row[]) =>

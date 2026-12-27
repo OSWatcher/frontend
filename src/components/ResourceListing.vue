@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import {
   NAlert,
   NBreadcrumb,
@@ -19,11 +20,15 @@ import {
   DocumentOutline,
   DownloadOutline,
   FolderOutline,
+  GridOutline,
+  LocateOutline,
   SearchOutline,
   TimeOutline
 } from '@vicons/ionicons5'
 import { ChangeStatus } from '@/graphql-types'
 import { useInspectorRoute } from '@/composables/useInspectorRoute'
+import { matrixLink, provenanceLink, timelineLink } from '@/composables/useSpanRoute'
+import { useDebounced } from '@/composables/useDebounced'
 import { PAGE, useListing, type ListItem } from '@/composables/useListing'
 import type { RendererProps } from '@/renderers'
 import type { Row } from '@/resources/api'
@@ -33,6 +38,7 @@ import { CHANGE_STYLES } from '@/utils/changeStatus'
 import { downloadFile, versionedName } from '@/utils/download'
 import { exportDiff } from '@/utils/exportDiff'
 import DiffStatusFilter from './DiffStatusFilter.vue'
+import IconLink from './IconLink.vue'
 
 /** What `at` contains: a table, whose items open or lead further down as the renderer says. */
 const props = defineProps<RendererProps>()
@@ -59,6 +65,12 @@ const breadcrumbs = computed(() => {
   ]
 })
 
+/** What the views over time are about */
+const span = computed(() => ({
+  branch: state.value.branch || props.commits.target,
+  ignoreCase: state.value.ignoreCase
+}))
+
 const relative = (row: Row) => relativeTo(state.value.at, row.selector)
 
 function toggle(row: Row) {
@@ -78,9 +90,10 @@ function openItem(row: Row, event: Event) {
   else toggle(row)
 }
 
+const fold = (name: string) => (state.value.ignoreCase ? name.toLowerCase() : name)
 const isSelected = (row: Row) =>
   !!state.value.select &&
-  relative(row) === state.value.select &&
+  fold(relative(row)) === fold(state.value.select) &&
   (!state.value.kind || state.value.kind === row.kind)
 
 const table = useTemplateRef('table')
@@ -99,24 +112,12 @@ watch(
 // FILTERS
 // ===================================================================
 
-const filter = ref(state.value.filter)
 const filterInput = useTemplateRef('filterInput')
-let typing: ReturnType<typeof setTimeout> | undefined
-
-watch(
+const filter = useDebounced(
   () => state.value.filter,
-  (applied) => (filter.value = applied)
+  // One step back removes the filter, however many keys it took
+  (filter) => change({ filter, rows: 0 }, { replace: !!state.value.filter })
 )
-
-function applyFilter(value: string) {
-  clearTimeout(typing)
-  typing = setTimeout(() => {
-    // One step back removes the filter, however many keys it took
-    if (value !== state.value.filter) {
-      change({ filter: value, rows: 0 }, { replace: !!state.value.filter })
-    }
-  }, 300)
-}
 
 function focusFilter(event: KeyboardEvent) {
   if (event.key !== '/' || document.activeElement?.matches('input, textarea')) return
@@ -124,10 +125,7 @@ function focusFilter(event: KeyboardEvent) {
   filterInput.value?.focus()
 }
 document.addEventListener('keydown', focusFilter)
-onUnmounted(() => {
-  clearTimeout(typing)
-  document.removeEventListener('keydown', focusFilter)
-})
+onUnmounted(() => document.removeEventListener('keydown', focusFilter))
 
 // ===================================================================
 // ACTIONS
@@ -174,11 +172,20 @@ const action = (icon: object, title: string, onClick: () => void) =>
 
 function renderActions(row: Row) {
   const { base, target } = props.commits
+  const { name, selector, kind } = row
+  const link = (icon: object, title: string, to: RouteLocationRaw) =>
+    h(IconLink, { icon, title, to })
   const buttons = [
-    action(TimeOutline, `Show the history of ${row.name}`, () =>
-      change({ select: relative(row), kind: row.kind, history: true })
+    link(TimeOutline, `Timeline of ${name}`, timelineLink(span.value, selector, kind)),
+    link(
+      LocateOutline,
+      `Where else is this ${name}`,
+      provenanceLink((row.after ?? row.before)!, selector, state.value.branch)
     )
   ]
+  if (props.catalog.isContainer(kind)) {
+    buttons.push(link(GridOutline, `Heatmap of ${name}`, matrixLink(span.value, selector)))
+  }
   if (props.catalog.isFile(row.kind)) {
     const versions = [
       { side: 'old', commit: base, version: row.before },
@@ -271,7 +278,7 @@ const columns = computed<DataTableColumns<ListItem>>(() => [
   {
     key: 'actions',
     title: 'Actions',
-    width: 130,
+    width: props.commits.base ? 170 : 130,
     render: (item) => (item.type === 'row' ? renderActions(item.row) : '')
   }
 ])
@@ -314,10 +321,12 @@ const count = computed(() => {
         :input-props="{ 'aria-label': 'Filter by name' }"
         clearable
         size="small"
-        @update:value="applyFilter"
       >
         <template #prefix><NIcon :component="SearchOutline" /></template>
       </NInput>
+      <RouterLink :to="matrixLink(span, state.at)" class="heatmap-link">
+        <NIcon :component="GridOutline" /> Heatmap
+      </RouterLink>
       <template v-if="commits.base">
         <DiffStatusFilter
           :model-value="state.status"
@@ -403,6 +412,14 @@ const count = computed(() => {
 
 .breadcrumb {
   flex: 1;
+}
+
+.heatmap-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #18794e;
+  text-decoration: none;
 }
 
 .filter {

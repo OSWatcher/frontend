@@ -1,75 +1,29 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 
 interface CommitInfo {
   hash: string
   name: string
 }
 
-/**
- * Commit Selection Store
- *
- * Manages selection of commits for diff comparison.
- * Replaces props drilling pattern from old CommitsTable component.
- */
+/** The commits chosen on the home page to compare them, in that order, from any branch. */
 export const useCommitSelectionStore = defineStore('commitSelection', () => {
-  // State
-  const selectedCommits = ref<CommitInfo[]>([])
-  const maxSelection = 2
+  const commits = ref<CommitInfo[]>([])
 
-  // Computed
-  const canDiff = computed(() => selectedCommits.value.length === maxSelection)
-
-  const diffLink = computed(() => {
-    if (canDiff.value) {
-      const [base, diffee] = selectedCommits.value
-      return `/inspect/${base.hash}/vs/${diffee.hash}`
-    }
-    return null
-  })
-
-  const canSelect = computed(() => selectedCommits.value.length < maxSelection)
-
-  // Actions
-  function toggle(hash: string, name: string) {
-    const index = selectedCommits.value.findIndex((c) => c.hash === hash)
-    if (index >= 0) {
-      // Remove if already selected
-      selectedCommits.value.splice(index, 1)
-    } else if (selectedCommits.value.length < maxSelection) {
-      // Add if under limit
-      selectedCommits.value.push({ hash, name })
-    }
+  /** Counted from 1. Null when it is not selected */
+  function rank(hash: string): number | null {
+    return commits.value.findIndex((commit) => commit.hash === hash) + 1 || null
   }
 
-  function isSelected(hash: string): boolean {
-    return selectedCommits.value.some((c) => c.hash === hash)
+  function toggle(hash: string, name: string) {
+    commits.value = rank(hash)
+      ? commits.value.filter((commit) => commit.hash !== hash)
+      : [...commits.value, { hash, name }]
   }
 
   function clear() {
-    selectedCommits.value = []
+    commits.value = []
   }
 
-  function getSelectionLabel(hash: string): string | null {
-    const index = selectedCommits.value.findIndex((c) => c.hash === hash)
-    if (index === -1) return null
-    return index === 0 ? 'Base' : 'Diffee'
-  }
-
-  return {
-    // State
-    selectedCommits,
-    maxSelection,
-
-    // Computed
-    canDiff,
-    diffLink,
-    canSelect,
-
-    // Actions
-    toggle,
-    isSelected,
-    clear,
-    getSelectionLabel
-  }
+  return { commits, rank, toggle, clear }
 })

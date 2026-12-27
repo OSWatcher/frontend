@@ -2,11 +2,11 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { NAlert, NButton, NSelect, NSpin, NTab, NTabs } from 'naive-ui'
-import HistoryModal from '@/components/HistoryModal.vue'
 import InspectorHeader from '@/components/InspectorHeader.vue'
 import NodeDetails from '@/components/NodeDetails.vue'
 import { useAsync } from '@/composables/useAsync'
 import { inspectorPath, useInspectorRoute } from '@/composables/useInspectorRoute'
+import { matrixLink } from '@/composables/useSpanRoute'
 import { FetchCommitDocument } from '@/graphql-types'
 import { rendererOf } from '@/renderers'
 import { listSources, query, type Source } from '@/resources/api'
@@ -99,6 +99,18 @@ const removeComparison = () =>
     path: inspectorPath({ base: null, target: commits.value.base! }),
     query: route.query
   })
+
+/** One more: a diff for two commits, a matrix for three */
+function addCommit(hash: string) {
+  const { base, target } = commits.value
+  if (hash === base || hash === target) return
+  const { at, ignoreCase } = state.value
+  router.push(
+    base
+      ? matrixLink({ commits: [base, target, hash], ignoreCase }, at)
+      : { path: inspectorPath({ base: target, target: hash }), query: route.query }
+  )
+}
 </script>
 
 <template>
@@ -114,6 +126,7 @@ const removeComparison = () =>
         :branch="state.branch"
         :tab="entry?.title"
         @remove-comparison="removeComparison"
+        @add-commit="addCommit"
       />
 
       <NSpin v-if="!manifests.catalog" class="loading" size="large" />
@@ -166,16 +179,12 @@ const removeComparison = () =>
             :commits="commits"
             :selector="selected"
             :kind="state.kind"
+            :branch="state.branch"
+            :ignore-case="state.ignoreCase"
             :format-prop="renderer.formatProp"
           />
         </div>
       </div>
-
-      <HistoryModal
-        v-if="manifests.catalog && entry"
-        :catalog="manifests.catalog"
-        :format-prop="renderer?.formatProp"
-      />
     </template>
   </div>
 </template>

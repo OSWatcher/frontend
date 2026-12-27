@@ -15,21 +15,21 @@ export interface InspectorState {
   select: string
   /** Its kind: a name can lead to two items */
   kind: string
-  /** Is the history of the selected item shown? */
-  history: boolean
   filter: string
   /** Changes to list when comparing. All of them when empty */
   status: ChangeStatus[]
   /** How many items were listed, when more than a page */
   rows: number
+  /** Do the names of the URL match others that differ by case? */
+  ignoreCase: boolean
 }
 
 /** The state of a place where nothing has been done yet */
-const FRESH = { open: [], select: '', kind: '', history: false, filter: '', rows: 0 }
+const FRESH = { open: [], select: '', kind: '', filter: '', rows: 0 }
 
-const texts = (value: LocationQuery[string]) =>
+export const texts = (value: LocationQuery[string]) =>
   [value].flat().filter((text): text is string => !!text)
-const text = (value: LocationQuery[string]) => texts(value)[0] ?? ''
+export const text = (value: LocationQuery[string]) => texts(value)[0] ?? ''
 
 export const readState = (query: LocationQuery): InspectorState => ({
   branch: text(query.branch),
@@ -37,10 +37,10 @@ export const readState = (query: LocationQuery): InspectorState => ({
   open: texts(query.open),
   select: text(query.select),
   kind: text(query.kind),
-  history: !!text(query.history),
   filter: text(query.filter),
   status: Object.values(ChangeStatus).filter((status) => texts(query.status).includes(status)),
-  rows: Number(text(query.rows)) || 0
+  rows: Number(text(query.rows)) || 0,
+  ignoreCase: !!text(query.nocase)
 })
 
 /** Only what differs from the default is written. */
@@ -50,10 +50,10 @@ export const writeState = (state: Partial<InspectorState>): LocationQueryRaw => 
   open: state.open?.length ? state.open : undefined,
   select: state.select || undefined,
   kind: state.kind || undefined,
-  history: state.history ? '1' : undefined,
   filter: state.filter || undefined,
   status: state.status?.length ? state.status : undefined,
-  rows: state.rows || undefined
+  rows: state.rows || undefined,
+  nocase: state.ignoreCase ? '1' : undefined
 })
 
 export const inspectorPath = ({ base, target }: Commits) =>

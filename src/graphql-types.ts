@@ -21,366 +21,8 @@ export type Scalars = {
   JSON: { input: Record<string, unknown>; output: Record<string, unknown> }
 }
 
-export type BlobHas_StructAggregateInput = {
-  AND?: InputMaybe<Array<BlobHas_StructAggregateInput>>
-  NOT?: InputMaybe<BlobHas_StructAggregateInput>
-  OR?: InputMaybe<Array<BlobHas_StructAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasNameRelAggregationWhereInput>
-  node?: InputMaybe<BlobHas_StructNodeAggregationWhereInput>
-}
-
-export type BlobHas_StructConnectionSort = {
-  edge?: InputMaybe<HasNameRelSort>
-  node?: InputMaybe<StructSort>
-}
-
-export type BlobHas_StructConnectionWhere = {
-  AND?: InputMaybe<Array<BlobHas_StructConnectionWhere>>
-  NOT?: InputMaybe<BlobHas_StructConnectionWhere>
-  OR?: InputMaybe<Array<BlobHas_StructConnectionWhere>>
-  edge?: InputMaybe<HasNameRelWhere>
-  node?: InputMaybe<StructWhere>
-}
-
-export type BlobHas_StructNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<BlobHas_StructNodeAggregationWhereInput>>
-  NOT?: InputMaybe<BlobHas_StructNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<BlobHas_StructNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  kind_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  kind_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  size_AVERAGE_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_GT?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_GTE?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_LT?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_LTE?: InputMaybe<Scalars['Float']['input']>
-  size_MAX_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_GT?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_GTE?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_LT?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_LTE?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_GT?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_GTE?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_LT?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_LTE?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_GT?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_GTE?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_LT?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type BlobHas_SymbolAggregateInput = {
-  AND?: InputMaybe<Array<BlobHas_SymbolAggregateInput>>
-  NOT?: InputMaybe<BlobHas_SymbolAggregateInput>
-  OR?: InputMaybe<Array<BlobHas_SymbolAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasNameRelAggregationWhereInput>
-  node?: InputMaybe<BlobHas_SymbolNodeAggregationWhereInput>
-}
-
-export type BlobHas_SymbolConnectionSort = {
-  edge?: InputMaybe<HasNameRelSort>
-  node?: InputMaybe<SymbolSort>
-}
-
-export type BlobHas_SymbolConnectionWhere = {
-  AND?: InputMaybe<Array<BlobHas_SymbolConnectionWhere>>
-  NOT?: InputMaybe<BlobHas_SymbolConnectionWhere>
-  OR?: InputMaybe<Array<BlobHas_SymbolConnectionWhere>>
-  edge?: InputMaybe<HasNameRelWhere>
-  node?: InputMaybe<SymbolWhere>
-}
-
-export type BlobHas_SymbolNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<BlobHas_SymbolNodeAggregationWhereInput>>
-  NOT?: InputMaybe<BlobHas_SymbolNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<BlobHas_SymbolNodeAggregationWhereInput>>
-  address_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  address_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  address_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  address_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  address_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  address_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  address_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  address_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  address_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  address_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  address_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  address_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  address_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  address_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  address_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type BlobHas_WinregAggregateInput = {
-  AND?: InputMaybe<Array<BlobHas_WinregAggregateInput>>
-  NOT?: InputMaybe<BlobHas_WinregAggregateInput>
-  OR?: InputMaybe<Array<BlobHas_WinregAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  node?: InputMaybe<BlobHas_WinregNodeAggregationWhereInput>
-}
-
-export type BlobHas_WinregConnectionSort = {
-  node?: InputMaybe<WinRegKeySort>
-}
-
-export type BlobHas_WinregConnectionWhere = {
-  AND?: InputMaybe<Array<BlobHas_WinregConnectionWhere>>
-  NOT?: InputMaybe<BlobHas_WinregConnectionWhere>
-  OR?: InputMaybe<Array<BlobHas_WinregConnectionWhere>>
-  node?: InputMaybe<WinRegKeyWhere>
-}
-
-export type BlobHas_WinregNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<BlobHas_WinregNodeAggregationWhereInput>>
-  NOT?: InputMaybe<BlobHas_WinregNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<BlobHas_WinregNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type BlobOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more BlobSort objects to sort Blobs by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<BlobSort>>
-}
-
-/** Fields to sort Blobs by. The order in which sorts are applied is not guaranteed when specifying many fields in one BlobSort object. */
-export type BlobSort = {
-  hash?: InputMaybe<SortDirection>
-}
-
-export type BlobWhere = {
-  AND?: InputMaybe<Array<BlobWhere>>
-  NOT?: InputMaybe<BlobWhere>
-  OR?: InputMaybe<Array<BlobWhere>>
-  has_structAggregate?: InputMaybe<BlobHas_StructAggregateInput>
-  /** Return Blobs where all of the related BlobHas_structConnections match this filter */
-  has_structConnection_ALL?: InputMaybe<BlobHas_StructConnectionWhere>
-  /** Return Blobs where none of the related BlobHas_structConnections match this filter */
-  has_structConnection_NONE?: InputMaybe<BlobHas_StructConnectionWhere>
-  /** Return Blobs where one of the related BlobHas_structConnections match this filter */
-  has_structConnection_SINGLE?: InputMaybe<BlobHas_StructConnectionWhere>
-  /** Return Blobs where some of the related BlobHas_structConnections match this filter */
-  has_structConnection_SOME?: InputMaybe<BlobHas_StructConnectionWhere>
-  /** Return Blobs where all of the related Structs match this filter */
-  has_struct_ALL?: InputMaybe<StructWhere>
-  /** Return Blobs where none of the related Structs match this filter */
-  has_struct_NONE?: InputMaybe<StructWhere>
-  /** Return Blobs where one of the related Structs match this filter */
-  has_struct_SINGLE?: InputMaybe<StructWhere>
-  /** Return Blobs where some of the related Structs match this filter */
-  has_struct_SOME?: InputMaybe<StructWhere>
-  has_symbolAggregate?: InputMaybe<BlobHas_SymbolAggregateInput>
-  /** Return Blobs where all of the related BlobHas_symbolConnections match this filter */
-  has_symbolConnection_ALL?: InputMaybe<BlobHas_SymbolConnectionWhere>
-  /** Return Blobs where none of the related BlobHas_symbolConnections match this filter */
-  has_symbolConnection_NONE?: InputMaybe<BlobHas_SymbolConnectionWhere>
-  /** Return Blobs where one of the related BlobHas_symbolConnections match this filter */
-  has_symbolConnection_SINGLE?: InputMaybe<BlobHas_SymbolConnectionWhere>
-  /** Return Blobs where some of the related BlobHas_symbolConnections match this filter */
-  has_symbolConnection_SOME?: InputMaybe<BlobHas_SymbolConnectionWhere>
-  /** Return Blobs where all of the related Symbols match this filter */
-  has_symbol_ALL?: InputMaybe<SymbolWhere>
-  /** Return Blobs where none of the related Symbols match this filter */
-  has_symbol_NONE?: InputMaybe<SymbolWhere>
-  /** Return Blobs where one of the related Symbols match this filter */
-  has_symbol_SINGLE?: InputMaybe<SymbolWhere>
-  /** Return Blobs where some of the related Symbols match this filter */
-  has_symbol_SOME?: InputMaybe<SymbolWhere>
-  has_winreg?: InputMaybe<WinRegKeyWhere>
-  has_winregAggregate?: InputMaybe<BlobHas_WinregAggregateInput>
-  has_winregConnection?: InputMaybe<BlobHas_WinregConnectionWhere>
-  has_winregConnection_NOT?: InputMaybe<BlobHas_WinregConnectionWhere>
-  has_winreg_NOT?: InputMaybe<WinRegKeyWhere>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-}
-
-export type BranchOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more BranchSort objects to sort Branches by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<BranchSort>>
-}
-
-/** Fields to sort Branches by. The order in which sorts are applied is not guaranteed when specifying many fields in one BranchSort object. */
-export type BranchSort = {
-  name?: InputMaybe<SortDirection>
-}
-
-export type BranchTracksAggregateInput = {
-  AND?: InputMaybe<Array<BranchTracksAggregateInput>>
-  NOT?: InputMaybe<BranchTracksAggregateInput>
-  OR?: InputMaybe<Array<BranchTracksAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  node?: InputMaybe<BranchTracksNodeAggregationWhereInput>
-}
-
-export type BranchTracksConnectionSort = {
-  node?: InputMaybe<CommitSort>
-}
-
-export type BranchTracksConnectionWhere = {
-  AND?: InputMaybe<Array<BranchTracksConnectionWhere>>
-  NOT?: InputMaybe<BranchTracksConnectionWhere>
-  OR?: InputMaybe<Array<BranchTracksConnectionWhere>>
-  node?: InputMaybe<CommitWhere>
-}
-
-export type BranchTracksNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<BranchTracksNodeAggregationWhereInput>>
-  NOT?: InputMaybe<BranchTracksNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<BranchTracksNodeAggregationWhereInput>>
-  date_MAX_EQUAL?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_GT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_GTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_LT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_LTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_EQUAL?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_GT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_GTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_LT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_LTE?: InputMaybe<Scalars['DateTime']['input']>
-  description_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  description_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  name_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
 export type BranchWhere = {
-  AND?: InputMaybe<Array<BranchWhere>>
-  NOT?: InputMaybe<BranchWhere>
-  OR?: InputMaybe<Array<BranchWhere>>
   name?: InputMaybe<Scalars['String']['input']>
-  name_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  name_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  name_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  name_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  tracks?: InputMaybe<CommitWhere>
-  tracksAggregate?: InputMaybe<BranchTracksAggregateInput>
-  tracksConnection?: InputMaybe<BranchTracksConnectionWhere>
-  tracksConnection_NOT?: InputMaybe<BranchTracksConnectionWhere>
-  tracks_NOT?: InputMaybe<CommitWhere>
 }
 
 export enum ChangeStatus {
@@ -390,228 +32,9 @@ export enum ChangeStatus {
   Unchanged = 'UNCHANGED'
 }
 
-export type CommitFilesystemAggregateInput = {
-  AND?: InputMaybe<Array<CommitFilesystemAggregateInput>>
-  NOT?: InputMaybe<CommitFilesystemAggregateInput>
-  OR?: InputMaybe<Array<CommitFilesystemAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  node?: InputMaybe<CommitFilesystemNodeAggregationWhereInput>
-}
-
-export type CommitFilesystemConnectionSort = {
-  node?: InputMaybe<TreeSort>
-}
-
-export type CommitFilesystemConnectionWhere = {
-  AND?: InputMaybe<Array<CommitFilesystemConnectionWhere>>
-  NOT?: InputMaybe<CommitFilesystemConnectionWhere>
-  OR?: InputMaybe<Array<CommitFilesystemConnectionWhere>>
-  node?: InputMaybe<TreeWhere>
-}
-
-export type CommitFilesystemNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<CommitFilesystemNodeAggregationWhereInput>>
-  NOT?: InputMaybe<CommitFilesystemNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<CommitFilesystemNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
 export enum CommitHistoryDirection {
   Backward = 'BACKWARD',
   Forward = 'FORWARD'
-}
-
-export type CommitNextAggregateInput = {
-  AND?: InputMaybe<Array<CommitNextAggregateInput>>
-  NOT?: InputMaybe<CommitNextAggregateInput>
-  OR?: InputMaybe<Array<CommitNextAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  node?: InputMaybe<CommitNextNodeAggregationWhereInput>
-}
-
-export type CommitNextConnectionSort = {
-  node?: InputMaybe<CommitSort>
-}
-
-export type CommitNextConnectionWhere = {
-  AND?: InputMaybe<Array<CommitNextConnectionWhere>>
-  NOT?: InputMaybe<CommitNextConnectionWhere>
-  OR?: InputMaybe<Array<CommitNextConnectionWhere>>
-  node?: InputMaybe<CommitWhere>
-}
-
-export type CommitNextNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<CommitNextNodeAggregationWhereInput>>
-  NOT?: InputMaybe<CommitNextNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<CommitNextNodeAggregationWhereInput>>
-  date_MAX_EQUAL?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_GT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_GTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_LT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_LTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_EQUAL?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_GT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_GTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_LT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_LTE?: InputMaybe<Scalars['DateTime']['input']>
-  description_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  description_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  name_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type CommitOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more CommitSort objects to sort Commits by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<CommitSort>>
-}
-
-export type CommitPreviousAggregateInput = {
-  AND?: InputMaybe<Array<CommitPreviousAggregateInput>>
-  NOT?: InputMaybe<CommitPreviousAggregateInput>
-  OR?: InputMaybe<Array<CommitPreviousAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  node?: InputMaybe<CommitPreviousNodeAggregationWhereInput>
-}
-
-export type CommitPreviousConnectionSort = {
-  node?: InputMaybe<CommitSort>
-}
-
-export type CommitPreviousConnectionWhere = {
-  AND?: InputMaybe<Array<CommitPreviousConnectionWhere>>
-  NOT?: InputMaybe<CommitPreviousConnectionWhere>
-  OR?: InputMaybe<Array<CommitPreviousConnectionWhere>>
-  node?: InputMaybe<CommitWhere>
-}
-
-export type CommitPreviousNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<CommitPreviousNodeAggregationWhereInput>>
-  NOT?: InputMaybe<CommitPreviousNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<CommitPreviousNodeAggregationWhereInput>>
-  date_MAX_EQUAL?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_GT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_GTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_LT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MAX_LTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_EQUAL?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_GT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_GTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_LT?: InputMaybe<Scalars['DateTime']['input']>
-  date_MIN_LTE?: InputMaybe<Scalars['DateTime']['input']>
-  description_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  description_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  description_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  description_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  description_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  name_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
 }
 
 export type CommitRange = {
@@ -622,205 +45,27 @@ export type CommitRange = {
   startRef: Scalars['String']['input']
 }
 
-/** Fields to sort Commits by. The order in which sorts are applied is not guaranteed when specifying many fields in one CommitSort object. */
-export type CommitSort = {
-  date?: InputMaybe<SortDirection>
-  description?: InputMaybe<SortDirection>
-  hash?: InputMaybe<SortDirection>
-  name?: InputMaybe<SortDirection>
-}
-
 export type CommitWhere = {
-  AND?: InputMaybe<Array<CommitWhere>>
-  NOT?: InputMaybe<CommitWhere>
-  OR?: InputMaybe<Array<CommitWhere>>
-  date?: InputMaybe<Scalars['DateTime']['input']>
-  date_GT?: InputMaybe<Scalars['DateTime']['input']>
-  date_GTE?: InputMaybe<Scalars['DateTime']['input']>
-  date_IN?: InputMaybe<Array<Scalars['DateTime']['input']>>
-  date_LT?: InputMaybe<Scalars['DateTime']['input']>
-  date_LTE?: InputMaybe<Scalars['DateTime']['input']>
-  description?: InputMaybe<Scalars['String']['input']>
-  description_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  description_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  description_IN?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>
-  description_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  filesystem?: InputMaybe<TreeWhere>
-  filesystemAggregate?: InputMaybe<CommitFilesystemAggregateInput>
-  filesystemConnection?: InputMaybe<CommitFilesystemConnectionWhere>
-  filesystemConnection_NOT?: InputMaybe<CommitFilesystemConnectionWhere>
-  filesystem_NOT?: InputMaybe<TreeWhere>
   hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  name?: InputMaybe<Scalars['String']['input']>
-  name_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  name_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  name_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  name_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  nextAggregate?: InputMaybe<CommitNextAggregateInput>
-  /** Return Commits where all of the related CommitNextConnections match this filter */
-  nextConnection_ALL?: InputMaybe<CommitNextConnectionWhere>
-  /** Return Commits where none of the related CommitNextConnections match this filter */
-  nextConnection_NONE?: InputMaybe<CommitNextConnectionWhere>
-  /** Return Commits where one of the related CommitNextConnections match this filter */
-  nextConnection_SINGLE?: InputMaybe<CommitNextConnectionWhere>
-  /** Return Commits where some of the related CommitNextConnections match this filter */
-  nextConnection_SOME?: InputMaybe<CommitNextConnectionWhere>
-  /** Return Commits where all of the related Commits match this filter */
-  next_ALL?: InputMaybe<CommitWhere>
-  /** Return Commits where none of the related Commits match this filter */
-  next_NONE?: InputMaybe<CommitWhere>
-  /** Return Commits where one of the related Commits match this filter */
-  next_SINGLE?: InputMaybe<CommitWhere>
-  /** Return Commits where some of the related Commits match this filter */
-  next_SOME?: InputMaybe<CommitWhere>
-  previous?: InputMaybe<CommitWhere>
-  previousAggregate?: InputMaybe<CommitPreviousAggregateInput>
-  previousConnection?: InputMaybe<CommitPreviousConnectionWhere>
-  previousConnection_NOT?: InputMaybe<CommitPreviousConnectionWhere>
-  previous_NOT?: InputMaybe<CommitWhere>
 }
 
-export type DiffNodesOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  status_filter?: InputMaybe<Array<DiffStatus>>
+export type MatrixRowInput = {
+  /** Which node to take, when a name leads to nodes of several kinds */
+  kind?: InputMaybe<Scalars['String']['input']>
+  selector: Scalars['String']['input']
 }
 
-export enum DiffStatus {
-  Del = 'DEL',
-  Mod = 'MOD',
-  New = 'NEW',
-  Unchanged = 'UNCHANGED'
-}
-
-export enum EntityType {
-  Filesystem = 'FILESYSTEM',
-  Registry = 'REGISTRY',
-  Struct = 'STRUCT',
-  Symbol = 'SYMBOL'
-}
-
-export type GitLogOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  order?: InputMaybe<GitLogOrder>
-  status_filter?: InputMaybe<Array<DiffStatus>>
-}
-
-export enum GitLogOrder {
-  Asc = 'ASC',
-  Desc = 'DESC'
-}
-
-export type HasFilenameRelAggregationWhereInput = {
-  AND?: InputMaybe<Array<HasFilenameRelAggregationWhereInput>>
-  NOT?: InputMaybe<HasFilenameRelAggregationWhereInput>
-  OR?: InputMaybe<Array<HasFilenameRelAggregationWhereInput>>
-  name_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  name_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type HasFilenameRelSort = {
-  name?: InputMaybe<SortDirection>
-}
-
-export type HasFilenameRelWhere = {
-  AND?: InputMaybe<Array<HasFilenameRelWhere>>
-  NOT?: InputMaybe<HasFilenameRelWhere>
-  OR?: InputMaybe<Array<HasFilenameRelWhere>>
-  name?: InputMaybe<Scalars['String']['input']>
-  name_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  name_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  name_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  name_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-}
-
-export type HasNameRelAggregationWhereInput = {
-  AND?: InputMaybe<Array<HasNameRelAggregationWhereInput>>
-  NOT?: InputMaybe<HasNameRelAggregationWhereInput>
-  OR?: InputMaybe<Array<HasNameRelAggregationWhereInput>>
-  name_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  name_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  name_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  name_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type HasNameRelSort = {
-  name?: InputMaybe<SortDirection>
-}
-
-export type HasNameRelWhere = {
-  AND?: InputMaybe<Array<HasNameRelWhere>>
-  NOT?: InputMaybe<HasNameRelWhere>
-  OR?: InputMaybe<Array<HasNameRelWhere>>
-  name?: InputMaybe<Scalars['String']['input']>
-  name_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  name_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  name_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  name_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-}
-
-export enum HashableImplementation {
-  Blob = 'Blob',
-  Commit = 'Commit',
-  Struct = 'Struct',
-  StructField = 'StructField',
-  Symbol = 'Symbol',
-  Tree = 'Tree',
-  WinRegKey = 'WinRegKey',
-  WinRegValue = 'WinRegValue'
-}
-
-export type HashableOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more HashableSort objects to sort Hashables by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<InputMaybe<HashableSort>>>
-}
-
-/** Fields to sort Hashables by. The order in which sorts are applied is not guaranteed when specifying many fields in one HashableSort object. */
-export type HashableSort = {
-  hash?: InputMaybe<SortDirection>
-}
-
-export type HashableWhere = {
-  AND?: InputMaybe<Array<HashableWhere>>
-  NOT?: InputMaybe<HashableWhere>
-  OR?: InputMaybe<Array<HashableWhere>>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  typename_IN?: InputMaybe<Array<HashableImplementation>>
+/**
+ * "Every commit" leaves out the ones that tell nothing: without the container of `childrenOf`, or
+ * where nothing was extracted from the file
+ */
+export enum MatrixSet {
+  /** In every commit, the same or not */
+  Common = 'COMMON',
+  /** The same in every commit */
+  Stable = 'STABLE',
+  /** In one commit only */
+  Unique = 'UNIQUE'
 }
 
 /** Either `kind` and `hash`, or `commit` and `selector` */
@@ -833,16 +78,6 @@ export type NodeRef = {
   /** With a selector: which node to take, when a name leads to nodes of several kinds */
   kind?: InputMaybe<Scalars['String']['input']>
   selector?: InputMaybe<Scalars['String']['input']>
-}
-
-export enum NodeType {
-  Blob = 'Blob',
-  Struct = 'Struct',
-  StructField = 'StructField',
-  Symbol = 'Symbol',
-  Tree = 'Tree',
-  WinRegKey = 'WinRegKey',
-  WinRegValue = 'WinRegValue'
 }
 
 export enum ResolutionState {
@@ -860,767 +95,12 @@ export type ResolveTarget = {
   selector: Scalars['String']['input']
 }
 
-export type SearchInput = {
-  case_sensitive?: InputMaybe<Scalars['Boolean']['input']>
-  commit_range: CommitRange
-  entity_types?: InputMaybe<Array<EntityType>>
-  search_term: Scalars['String']['input']
-}
-
 export type SearchNamesInput = {
   caseSensitive?: Scalars['Boolean']['input']
   /** All kinds by default */
   kinds?: InputMaybe<Array<Scalars['String']['input']>>
   range: CommitRange
   term: Scalars['String']['input']
-}
-
-/** An enum for sorting in either ascending or descending order. */
-export enum SortDirection {
-  /** Sort by field values in ascending order. */
-  Asc = 'ASC',
-  /** Sort by field values in descending order. */
-  Desc = 'DESC'
-}
-
-export type StructBlobAggregateInput = {
-  AND?: InputMaybe<Array<StructBlobAggregateInput>>
-  NOT?: InputMaybe<StructBlobAggregateInput>
-  OR?: InputMaybe<Array<StructBlobAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasNameRelAggregationWhereInput>
-  node?: InputMaybe<StructBlobNodeAggregationWhereInput>
-}
-
-export type StructBlobConnectionSort = {
-  edge?: InputMaybe<HasNameRelSort>
-  node?: InputMaybe<BlobSort>
-}
-
-export type StructBlobConnectionWhere = {
-  AND?: InputMaybe<Array<StructBlobConnectionWhere>>
-  NOT?: InputMaybe<StructBlobConnectionWhere>
-  OR?: InputMaybe<Array<StructBlobConnectionWhere>>
-  edge?: InputMaybe<HasNameRelWhere>
-  node?: InputMaybe<BlobWhere>
-}
-
-export type StructBlobNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<StructBlobNodeAggregationWhereInput>>
-  NOT?: InputMaybe<StructBlobNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<StructBlobNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type StructFieldOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more StructFieldSort objects to sort StructFields by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<StructFieldSort>>
-}
-
-/** Fields to sort StructFields by. The order in which sorts are applied is not guaranteed when specifying many fields in one StructFieldSort object. */
-export type StructFieldSort = {
-  data_type?: InputMaybe<SortDirection>
-  hash?: InputMaybe<SortDirection>
-  offset?: InputMaybe<SortDirection>
-}
-
-export type StructFieldStructAggregateInput = {
-  AND?: InputMaybe<Array<StructFieldStructAggregateInput>>
-  NOT?: InputMaybe<StructFieldStructAggregateInput>
-  OR?: InputMaybe<Array<StructFieldStructAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasNameRelAggregationWhereInput>
-  node?: InputMaybe<StructFieldStructNodeAggregationWhereInput>
-}
-
-export type StructFieldStructConnectionSort = {
-  edge?: InputMaybe<HasNameRelSort>
-  node?: InputMaybe<StructSort>
-}
-
-export type StructFieldStructConnectionWhere = {
-  AND?: InputMaybe<Array<StructFieldStructConnectionWhere>>
-  NOT?: InputMaybe<StructFieldStructConnectionWhere>
-  OR?: InputMaybe<Array<StructFieldStructConnectionWhere>>
-  edge?: InputMaybe<HasNameRelWhere>
-  node?: InputMaybe<StructWhere>
-}
-
-export type StructFieldStructNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<StructFieldStructNodeAggregationWhereInput>>
-  NOT?: InputMaybe<StructFieldStructNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<StructFieldStructNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  kind_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  kind_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  kind_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  kind_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  kind_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  size_AVERAGE_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_GT?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_GTE?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_LT?: InputMaybe<Scalars['Float']['input']>
-  size_AVERAGE_LTE?: InputMaybe<Scalars['Float']['input']>
-  size_MAX_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_GT?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_GTE?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_LT?: InputMaybe<Scalars['Int']['input']>
-  size_MAX_LTE?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_GT?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_GTE?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_LT?: InputMaybe<Scalars['Int']['input']>
-  size_MIN_LTE?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_GT?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_GTE?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_LT?: InputMaybe<Scalars['Int']['input']>
-  size_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type StructFieldWhere = {
-  AND?: InputMaybe<Array<StructFieldWhere>>
-  NOT?: InputMaybe<StructFieldWhere>
-  OR?: InputMaybe<Array<StructFieldWhere>>
-  data_type?: InputMaybe<Scalars['JSON']['input']>
-  data_type_IN?: InputMaybe<Array<Scalars['JSON']['input']>>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  offset_GT?: InputMaybe<Scalars['Int']['input']>
-  offset_GTE?: InputMaybe<Scalars['Int']['input']>
-  offset_IN?: InputMaybe<Array<Scalars['Int']['input']>>
-  offset_LT?: InputMaybe<Scalars['Int']['input']>
-  offset_LTE?: InputMaybe<Scalars['Int']['input']>
-  struct?: InputMaybe<StructWhere>
-  structAggregate?: InputMaybe<StructFieldStructAggregateInput>
-  structConnection?: InputMaybe<StructFieldStructConnectionWhere>
-  structConnection_NOT?: InputMaybe<StructFieldStructConnectionWhere>
-  struct_NOT?: InputMaybe<StructWhere>
-}
-
-export type StructFieldsAggregateInput = {
-  AND?: InputMaybe<Array<StructFieldsAggregateInput>>
-  NOT?: InputMaybe<StructFieldsAggregateInput>
-  OR?: InputMaybe<Array<StructFieldsAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasNameRelAggregationWhereInput>
-  node?: InputMaybe<StructFieldsNodeAggregationWhereInput>
-}
-
-export type StructFieldsConnectionSort = {
-  edge?: InputMaybe<HasNameRelSort>
-  node?: InputMaybe<StructFieldSort>
-}
-
-export type StructFieldsConnectionWhere = {
-  AND?: InputMaybe<Array<StructFieldsConnectionWhere>>
-  NOT?: InputMaybe<StructFieldsConnectionWhere>
-  OR?: InputMaybe<Array<StructFieldsConnectionWhere>>
-  edge?: InputMaybe<HasNameRelWhere>
-  node?: InputMaybe<StructFieldWhere>
-}
-
-export type StructFieldsNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<StructFieldsNodeAggregationWhereInput>>
-  NOT?: InputMaybe<StructFieldsNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<StructFieldsNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  offset_AVERAGE_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  offset_AVERAGE_GT?: InputMaybe<Scalars['Float']['input']>
-  offset_AVERAGE_GTE?: InputMaybe<Scalars['Float']['input']>
-  offset_AVERAGE_LT?: InputMaybe<Scalars['Float']['input']>
-  offset_AVERAGE_LTE?: InputMaybe<Scalars['Float']['input']>
-  offset_MAX_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  offset_MAX_GT?: InputMaybe<Scalars['Int']['input']>
-  offset_MAX_GTE?: InputMaybe<Scalars['Int']['input']>
-  offset_MAX_LT?: InputMaybe<Scalars['Int']['input']>
-  offset_MAX_LTE?: InputMaybe<Scalars['Int']['input']>
-  offset_MIN_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  offset_MIN_GT?: InputMaybe<Scalars['Int']['input']>
-  offset_MIN_GTE?: InputMaybe<Scalars['Int']['input']>
-  offset_MIN_LT?: InputMaybe<Scalars['Int']['input']>
-  offset_MIN_LTE?: InputMaybe<Scalars['Int']['input']>
-  offset_SUM_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  offset_SUM_GT?: InputMaybe<Scalars['Int']['input']>
-  offset_SUM_GTE?: InputMaybe<Scalars['Int']['input']>
-  offset_SUM_LT?: InputMaybe<Scalars['Int']['input']>
-  offset_SUM_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type StructOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more StructSort objects to sort Structs by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<StructSort>>
-}
-
-/** Fields to sort Structs by. The order in which sorts are applied is not guaranteed when specifying many fields in one StructSort object. */
-export type StructSort = {
-  hash?: InputMaybe<SortDirection>
-  kind?: InputMaybe<SortDirection>
-  size?: InputMaybe<SortDirection>
-}
-
-export type StructWhere = {
-  AND?: InputMaybe<Array<StructWhere>>
-  NOT?: InputMaybe<StructWhere>
-  OR?: InputMaybe<Array<StructWhere>>
-  blob?: InputMaybe<BlobWhere>
-  blobAggregate?: InputMaybe<StructBlobAggregateInput>
-  blobConnection?: InputMaybe<StructBlobConnectionWhere>
-  blobConnection_NOT?: InputMaybe<StructBlobConnectionWhere>
-  blob_NOT?: InputMaybe<BlobWhere>
-  fieldsAggregate?: InputMaybe<StructFieldsAggregateInput>
-  /** Return Structs where all of the related StructFieldsConnections match this filter */
-  fieldsConnection_ALL?: InputMaybe<StructFieldsConnectionWhere>
-  /** Return Structs where none of the related StructFieldsConnections match this filter */
-  fieldsConnection_NONE?: InputMaybe<StructFieldsConnectionWhere>
-  /** Return Structs where one of the related StructFieldsConnections match this filter */
-  fieldsConnection_SINGLE?: InputMaybe<StructFieldsConnectionWhere>
-  /** Return Structs where some of the related StructFieldsConnections match this filter */
-  fieldsConnection_SOME?: InputMaybe<StructFieldsConnectionWhere>
-  /** Return Structs where all of the related StructFields match this filter */
-  fields_ALL?: InputMaybe<StructFieldWhere>
-  /** Return Structs where none of the related StructFields match this filter */
-  fields_NONE?: InputMaybe<StructFieldWhere>
-  /** Return Structs where one of the related StructFields match this filter */
-  fields_SINGLE?: InputMaybe<StructFieldWhere>
-  /** Return Structs where some of the related StructFields match this filter */
-  fields_SOME?: InputMaybe<StructFieldWhere>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  kind?: InputMaybe<Scalars['String']['input']>
-  kind_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  kind_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  kind_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  kind_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  size?: InputMaybe<Scalars['Int']['input']>
-  size_GT?: InputMaybe<Scalars['Int']['input']>
-  size_GTE?: InputMaybe<Scalars['Int']['input']>
-  size_IN?: InputMaybe<Array<Scalars['Int']['input']>>
-  size_LT?: InputMaybe<Scalars['Int']['input']>
-  size_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type SymbolBlobAggregateInput = {
-  AND?: InputMaybe<Array<SymbolBlobAggregateInput>>
-  NOT?: InputMaybe<SymbolBlobAggregateInput>
-  OR?: InputMaybe<Array<SymbolBlobAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasNameRelAggregationWhereInput>
-  node?: InputMaybe<SymbolBlobNodeAggregationWhereInput>
-}
-
-export type SymbolBlobConnectionSort = {
-  edge?: InputMaybe<HasNameRelSort>
-  node?: InputMaybe<BlobSort>
-}
-
-export type SymbolBlobConnectionWhere = {
-  AND?: InputMaybe<Array<SymbolBlobConnectionWhere>>
-  NOT?: InputMaybe<SymbolBlobConnectionWhere>
-  OR?: InputMaybe<Array<SymbolBlobConnectionWhere>>
-  edge?: InputMaybe<HasNameRelWhere>
-  node?: InputMaybe<BlobWhere>
-}
-
-export type SymbolBlobNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<SymbolBlobNodeAggregationWhereInput>>
-  NOT?: InputMaybe<SymbolBlobNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<SymbolBlobNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type SymbolOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more SymbolSort objects to sort Symbols by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<SymbolSort>>
-}
-
-/** Fields to sort Symbols by. The order in which sorts are applied is not guaranteed when specifying many fields in one SymbolSort object. */
-export type SymbolSort = {
-  address?: InputMaybe<SortDirection>
-  hash?: InputMaybe<SortDirection>
-}
-
-export type SymbolWhere = {
-  AND?: InputMaybe<Array<SymbolWhere>>
-  NOT?: InputMaybe<SymbolWhere>
-  OR?: InputMaybe<Array<SymbolWhere>>
-  address?: InputMaybe<Scalars['String']['input']>
-  address_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  address_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  address_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  address_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  blob?: InputMaybe<BlobWhere>
-  blobAggregate?: InputMaybe<SymbolBlobAggregateInput>
-  blobConnection?: InputMaybe<SymbolBlobConnectionWhere>
-  blobConnection_NOT?: InputMaybe<SymbolBlobConnectionWhere>
-  blob_NOT?: InputMaybe<BlobWhere>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-}
-
-export type TreeChild_BlobsAggregateInput = {
-  AND?: InputMaybe<Array<TreeChild_BlobsAggregateInput>>
-  NOT?: InputMaybe<TreeChild_BlobsAggregateInput>
-  OR?: InputMaybe<Array<TreeChild_BlobsAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
-  node?: InputMaybe<TreeChild_BlobsNodeAggregationWhereInput>
-}
-
-export type TreeChild_BlobsConnectionSort = {
-  edge?: InputMaybe<HasFilenameRelSort>
-  node?: InputMaybe<BlobSort>
-}
-
-export type TreeChild_BlobsConnectionWhere = {
-  AND?: InputMaybe<Array<TreeChild_BlobsConnectionWhere>>
-  NOT?: InputMaybe<TreeChild_BlobsConnectionWhere>
-  OR?: InputMaybe<Array<TreeChild_BlobsConnectionWhere>>
-  edge?: InputMaybe<HasFilenameRelWhere>
-  node?: InputMaybe<BlobWhere>
-}
-
-export type TreeChild_BlobsNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<TreeChild_BlobsNodeAggregationWhereInput>>
-  NOT?: InputMaybe<TreeChild_BlobsNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<TreeChild_BlobsNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type TreeChild_TreesAggregateInput = {
-  AND?: InputMaybe<Array<TreeChild_TreesAggregateInput>>
-  NOT?: InputMaybe<TreeChild_TreesAggregateInput>
-  OR?: InputMaybe<Array<TreeChild_TreesAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
-  node?: InputMaybe<TreeChild_TreesNodeAggregationWhereInput>
-}
-
-export type TreeChild_TreesConnectionSort = {
-  edge?: InputMaybe<HasFilenameRelSort>
-  node?: InputMaybe<TreeSort>
-}
-
-export type TreeChild_TreesConnectionWhere = {
-  AND?: InputMaybe<Array<TreeChild_TreesConnectionWhere>>
-  NOT?: InputMaybe<TreeChild_TreesConnectionWhere>
-  OR?: InputMaybe<Array<TreeChild_TreesConnectionWhere>>
-  edge?: InputMaybe<HasFilenameRelWhere>
-  node?: InputMaybe<TreeWhere>
-}
-
-export type TreeChild_TreesNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<TreeChild_TreesNodeAggregationWhereInput>>
-  NOT?: InputMaybe<TreeChild_TreesNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<TreeChild_TreesNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type TreeOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more TreeSort objects to sort Trees by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<TreeSort>>
-}
-
-/** Fields to sort Trees by. The order in which sorts are applied is not guaranteed when specifying many fields in one TreeSort object. */
-export type TreeSort = {
-  hash?: InputMaybe<SortDirection>
-}
-
-export type TreeWhere = {
-  AND?: InputMaybe<Array<TreeWhere>>
-  NOT?: InputMaybe<TreeWhere>
-  OR?: InputMaybe<Array<TreeWhere>>
-  child_blobsAggregate?: InputMaybe<TreeChild_BlobsAggregateInput>
-  /** Return Trees where all of the related TreeChild_blobsConnections match this filter */
-  child_blobsConnection_ALL?: InputMaybe<TreeChild_BlobsConnectionWhere>
-  /** Return Trees where none of the related TreeChild_blobsConnections match this filter */
-  child_blobsConnection_NONE?: InputMaybe<TreeChild_BlobsConnectionWhere>
-  /** Return Trees where one of the related TreeChild_blobsConnections match this filter */
-  child_blobsConnection_SINGLE?: InputMaybe<TreeChild_BlobsConnectionWhere>
-  /** Return Trees where some of the related TreeChild_blobsConnections match this filter */
-  child_blobsConnection_SOME?: InputMaybe<TreeChild_BlobsConnectionWhere>
-  /** Return Trees where all of the related Blobs match this filter */
-  child_blobs_ALL?: InputMaybe<BlobWhere>
-  /** Return Trees where none of the related Blobs match this filter */
-  child_blobs_NONE?: InputMaybe<BlobWhere>
-  /** Return Trees where one of the related Blobs match this filter */
-  child_blobs_SINGLE?: InputMaybe<BlobWhere>
-  /** Return Trees where some of the related Blobs match this filter */
-  child_blobs_SOME?: InputMaybe<BlobWhere>
-  child_treesAggregate?: InputMaybe<TreeChild_TreesAggregateInput>
-  /** Return Trees where all of the related TreeChild_treesConnections match this filter */
-  child_treesConnection_ALL?: InputMaybe<TreeChild_TreesConnectionWhere>
-  /** Return Trees where none of the related TreeChild_treesConnections match this filter */
-  child_treesConnection_NONE?: InputMaybe<TreeChild_TreesConnectionWhere>
-  /** Return Trees where one of the related TreeChild_treesConnections match this filter */
-  child_treesConnection_SINGLE?: InputMaybe<TreeChild_TreesConnectionWhere>
-  /** Return Trees where some of the related TreeChild_treesConnections match this filter */
-  child_treesConnection_SOME?: InputMaybe<TreeChild_TreesConnectionWhere>
-  /** Return Trees where all of the related Trees match this filter */
-  child_trees_ALL?: InputMaybe<TreeWhere>
-  /** Return Trees where none of the related Trees match this filter */
-  child_trees_NONE?: InputMaybe<TreeWhere>
-  /** Return Trees where one of the related Trees match this filter */
-  child_trees_SINGLE?: InputMaybe<TreeWhere>
-  /** Return Trees where some of the related Trees match this filter */
-  child_trees_SOME?: InputMaybe<TreeWhere>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-}
-
-export type WinRegKeyChild_KeysAggregateInput = {
-  AND?: InputMaybe<Array<WinRegKeyChild_KeysAggregateInput>>
-  NOT?: InputMaybe<WinRegKeyChild_KeysAggregateInput>
-  OR?: InputMaybe<Array<WinRegKeyChild_KeysAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
-  node?: InputMaybe<WinRegKeyChild_KeysNodeAggregationWhereInput>
-}
-
-export type WinRegKeyChild_KeysConnectionSort = {
-  edge?: InputMaybe<HasFilenameRelSort>
-  node?: InputMaybe<WinRegKeySort>
-}
-
-export type WinRegKeyChild_KeysConnectionWhere = {
-  AND?: InputMaybe<Array<WinRegKeyChild_KeysConnectionWhere>>
-  NOT?: InputMaybe<WinRegKeyChild_KeysConnectionWhere>
-  OR?: InputMaybe<Array<WinRegKeyChild_KeysConnectionWhere>>
-  edge?: InputMaybe<HasFilenameRelWhere>
-  node?: InputMaybe<WinRegKeyWhere>
-}
-
-export type WinRegKeyChild_KeysNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<WinRegKeyChild_KeysNodeAggregationWhereInput>>
-  NOT?: InputMaybe<WinRegKeyChild_KeysNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<WinRegKeyChild_KeysNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type WinRegKeyChild_ValuesAggregateInput = {
-  AND?: InputMaybe<Array<WinRegKeyChild_ValuesAggregateInput>>
-  NOT?: InputMaybe<WinRegKeyChild_ValuesAggregateInput>
-  OR?: InputMaybe<Array<WinRegKeyChild_ValuesAggregateInput>>
-  count?: InputMaybe<Scalars['Int']['input']>
-  count_GT?: InputMaybe<Scalars['Int']['input']>
-  count_GTE?: InputMaybe<Scalars['Int']['input']>
-  count_LT?: InputMaybe<Scalars['Int']['input']>
-  count_LTE?: InputMaybe<Scalars['Int']['input']>
-  edge?: InputMaybe<HasFilenameRelAggregationWhereInput>
-  node?: InputMaybe<WinRegKeyChild_ValuesNodeAggregationWhereInput>
-}
-
-export type WinRegKeyChild_ValuesConnectionSort = {
-  edge?: InputMaybe<HasFilenameRelSort>
-  node?: InputMaybe<WinRegValueSort>
-}
-
-export type WinRegKeyChild_ValuesConnectionWhere = {
-  AND?: InputMaybe<Array<WinRegKeyChild_ValuesConnectionWhere>>
-  NOT?: InputMaybe<WinRegKeyChild_ValuesConnectionWhere>
-  OR?: InputMaybe<Array<WinRegKeyChild_ValuesConnectionWhere>>
-  edge?: InputMaybe<HasFilenameRelWhere>
-  node?: InputMaybe<WinRegValueWhere>
-}
-
-export type WinRegKeyChild_ValuesNodeAggregationWhereInput = {
-  AND?: InputMaybe<Array<WinRegKeyChild_ValuesNodeAggregationWhereInput>>
-  NOT?: InputMaybe<WinRegKeyChild_ValuesNodeAggregationWhereInput>
-  OR?: InputMaybe<Array<WinRegKeyChild_ValuesNodeAggregationWhereInput>>
-  hash_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  hash_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  hash_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  hash_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  type_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  type_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  type_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  type_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  type_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  value_AVERAGE_LENGTH_EQUAL?: InputMaybe<Scalars['Float']['input']>
-  value_AVERAGE_LENGTH_GT?: InputMaybe<Scalars['Float']['input']>
-  value_AVERAGE_LENGTH_GTE?: InputMaybe<Scalars['Float']['input']>
-  value_AVERAGE_LENGTH_LT?: InputMaybe<Scalars['Float']['input']>
-  value_AVERAGE_LENGTH_LTE?: InputMaybe<Scalars['Float']['input']>
-  value_LONGEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  value_LONGEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  value_LONGEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  value_LONGEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  value_LONGEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-  value_SHORTEST_LENGTH_EQUAL?: InputMaybe<Scalars['Int']['input']>
-  value_SHORTEST_LENGTH_GT?: InputMaybe<Scalars['Int']['input']>
-  value_SHORTEST_LENGTH_GTE?: InputMaybe<Scalars['Int']['input']>
-  value_SHORTEST_LENGTH_LT?: InputMaybe<Scalars['Int']['input']>
-  value_SHORTEST_LENGTH_LTE?: InputMaybe<Scalars['Int']['input']>
-}
-
-export type WinRegKeyOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more WinRegKeySort objects to sort WinRegKeys by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<WinRegKeySort>>
-}
-
-/** Fields to sort WinRegKeys by. The order in which sorts are applied is not guaranteed when specifying many fields in one WinRegKeySort object. */
-export type WinRegKeySort = {
-  hash?: InputMaybe<SortDirection>
-}
-
-export type WinRegKeyWhere = {
-  AND?: InputMaybe<Array<WinRegKeyWhere>>
-  NOT?: InputMaybe<WinRegKeyWhere>
-  OR?: InputMaybe<Array<WinRegKeyWhere>>
-  child_keysAggregate?: InputMaybe<WinRegKeyChild_KeysAggregateInput>
-  /** Return WinRegKeys where all of the related WinRegKeyChild_keysConnections match this filter */
-  child_keysConnection_ALL?: InputMaybe<WinRegKeyChild_KeysConnectionWhere>
-  /** Return WinRegKeys where none of the related WinRegKeyChild_keysConnections match this filter */
-  child_keysConnection_NONE?: InputMaybe<WinRegKeyChild_KeysConnectionWhere>
-  /** Return WinRegKeys where one of the related WinRegKeyChild_keysConnections match this filter */
-  child_keysConnection_SINGLE?: InputMaybe<WinRegKeyChild_KeysConnectionWhere>
-  /** Return WinRegKeys where some of the related WinRegKeyChild_keysConnections match this filter */
-  child_keysConnection_SOME?: InputMaybe<WinRegKeyChild_KeysConnectionWhere>
-  /** Return WinRegKeys where all of the related WinRegKeys match this filter */
-  child_keys_ALL?: InputMaybe<WinRegKeyWhere>
-  /** Return WinRegKeys where none of the related WinRegKeys match this filter */
-  child_keys_NONE?: InputMaybe<WinRegKeyWhere>
-  /** Return WinRegKeys where one of the related WinRegKeys match this filter */
-  child_keys_SINGLE?: InputMaybe<WinRegKeyWhere>
-  /** Return WinRegKeys where some of the related WinRegKeys match this filter */
-  child_keys_SOME?: InputMaybe<WinRegKeyWhere>
-  child_valuesAggregate?: InputMaybe<WinRegKeyChild_ValuesAggregateInput>
-  /** Return WinRegKeys where all of the related WinRegKeyChild_valuesConnections match this filter */
-  child_valuesConnection_ALL?: InputMaybe<WinRegKeyChild_ValuesConnectionWhere>
-  /** Return WinRegKeys where none of the related WinRegKeyChild_valuesConnections match this filter */
-  child_valuesConnection_NONE?: InputMaybe<WinRegKeyChild_ValuesConnectionWhere>
-  /** Return WinRegKeys where one of the related WinRegKeyChild_valuesConnections match this filter */
-  child_valuesConnection_SINGLE?: InputMaybe<WinRegKeyChild_ValuesConnectionWhere>
-  /** Return WinRegKeys where some of the related WinRegKeyChild_valuesConnections match this filter */
-  child_valuesConnection_SOME?: InputMaybe<WinRegKeyChild_ValuesConnectionWhere>
-  /** Return WinRegKeys where all of the related WinRegValues match this filter */
-  child_values_ALL?: InputMaybe<WinRegValueWhere>
-  /** Return WinRegKeys where none of the related WinRegValues match this filter */
-  child_values_NONE?: InputMaybe<WinRegValueWhere>
-  /** Return WinRegKeys where one of the related WinRegValues match this filter */
-  child_values_SINGLE?: InputMaybe<WinRegValueWhere>
-  /** Return WinRegKeys where some of the related WinRegValues match this filter */
-  child_values_SOME?: InputMaybe<WinRegValueWhere>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-}
-
-export type WinRegValueOptions = {
-  limit?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  /** Specify one or more WinRegValueSort objects to sort WinRegValues by. The sorts will be applied in the order in which they are arranged in the array. */
-  sort?: InputMaybe<Array<WinRegValueSort>>
-}
-
-/** Fields to sort WinRegValues by. The order in which sorts are applied is not guaranteed when specifying many fields in one WinRegValueSort object. */
-export type WinRegValueSort = {
-  hash?: InputMaybe<SortDirection>
-  type?: InputMaybe<SortDirection>
-  value?: InputMaybe<SortDirection>
-}
-
-export type WinRegValueWhere = {
-  AND?: InputMaybe<Array<WinRegValueWhere>>
-  NOT?: InputMaybe<WinRegValueWhere>
-  OR?: InputMaybe<Array<WinRegValueWhere>>
-  hash?: InputMaybe<Scalars['String']['input']>
-  hash_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  hash_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  hash_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  hash_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  type?: InputMaybe<Scalars['String']['input']>
-  type_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  type_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  type_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  type_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
-  value?: InputMaybe<Scalars['String']['input']>
-  value_CONTAINS?: InputMaybe<Scalars['String']['input']>
-  value_ENDS_WITH?: InputMaybe<Scalars['String']['input']>
-  value_IN?: InputMaybe<Array<Scalars['String']['input']>>
-  value_STARTS_WITH?: InputMaybe<Scalars['String']['input']>
 }
 
 export type FetchBranchesQueryVariables = Exact<{ [key: string]: never }>
@@ -1755,10 +235,10 @@ export type DiffQueryVariables = Exact<{
   target: NodeRef
   maxDepth?: InputMaybe<Scalars['Int']['input']>
   status?: InputMaybe<Array<ChangeStatus> | ChangeStatus>
+  nameContains?: InputMaybe<Scalars['String']['input']>
   first: Scalars['Int']['input']
   after?: InputMaybe<Scalars['String']['input']>
   withTotal: Scalars['Boolean']['input']
-  withNames: Scalars['Boolean']['input']
 }>
 
 export type DiffQuery = {
@@ -1771,8 +251,7 @@ export type DiffQuery = {
       __typename?: 'DiffEntry'
       status: ChangeStatus
       kind: string
-      path: string
-      names?: Array<string>
+      names: Array<string>
       before?: {
         __typename?: 'NodeVersion'
         kind: string
@@ -1791,6 +270,7 @@ export type DiffQuery = {
 
 export type ResolveQueryVariables = Exact<{
   targets: Array<ResolveTarget> | ResolveTarget
+  ignoreCase: Scalars['Boolean']['input']
 }>
 
 export type ResolveQuery = {
@@ -1808,38 +288,81 @@ export type ResolveQuery = {
   }>
 }
 
-export type HistoryQueryVariables = Exact<{
-  selector: Scalars['String']['input']
-  kind?: InputMaybe<Scalars['String']['input']>
-  range: CommitRange
+export type MatrixQueryVariables = Exact<{
+  rows?: InputMaybe<Array<MatrixRowInput> | MatrixRowInput>
+  childrenOf?: InputMaybe<Scalars['String']['input']>
+  nameContains?: InputMaybe<Scalars['String']['input']>
+  commits?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>
+  range?: InputMaybe<CommitRange>
+  ignoreCase: Scalars['Boolean']['input']
+  set?: InputMaybe<MatrixSet>
+  first: Scalars['Int']['input']
+  after?: InputMaybe<Scalars['String']['input']>
+  withProps: Scalars['Boolean']['input']
+}>
+
+export type MatrixQuery = {
+  __typename?: 'Query'
+  matrix: {
+    __typename?: 'Matrix'
+    containerIn?: number | null
+    rowCount: number
+    stableCount: number
+    commonCount: number
+    uniqueCount: number
+    next?: string | null
+    commits: Array<{ __typename?: 'CommitInfo'; hash: string; name: string; date: string }>
+    rows: Array<{
+      __typename?: 'MatrixRow'
+      name: string
+      selector: string
+      distinctHashes: number
+      presentIn: number
+      cells: Array<{
+        __typename?: 'MatrixCell'
+        state: ResolutionState
+        kind?: string | null
+        hash?: string | null
+        props?: Record<string, unknown> | null
+      }>
+    }>
+  }
+}
+
+export type ProvenanceQueryVariables = Exact<{
+  kind: Scalars['String']['input']
+  hash: Scalars['String']['input']
   first: Scalars['Int']['input']
   after?: InputMaybe<Scalars['String']['input']>
 }>
 
-export type HistoryQuery = {
+export type ProvenanceQuery = {
   __typename?: 'Query'
-  history: {
-    __typename?: 'HistoryPage'
+  provenance: {
+    __typename?: 'ProvenancePage'
     next?: string | null
     items: Array<{
-      __typename?: 'HistoryEntry'
-      status: ChangeStatus
-      commit: { __typename?: 'CommitInfo'; hash: string; name: string }
-      previousCommit?: { __typename?: 'CommitInfo'; hash: string; name: string } | null
-      before?: {
-        __typename?: 'NodeVersion'
-        kind: string
-        hash: string
-        props: Record<string, unknown>
-      } | null
-      after?: {
-        __typename?: 'NodeVersion'
-        kind: string
-        hash: string
-        props: Record<string, unknown>
-      } | null
+      __typename?: 'Occurrence'
+      selector: string
+      commit: { __typename?: 'CommitInfo'; hash: string; name: string; date: string }
     }>
   }
+}
+
+export type CommitGraphQueryVariables = Exact<{ [key: string]: never }>
+
+export type CommitGraphQuery = {
+  __typename?: 'Query'
+  branches: Array<{
+    __typename?: 'Branch'
+    name: string
+    tracks?: { __typename?: 'Commit'; hash: string } | null
+  }>
+  commits: Array<{
+    __typename?: 'Commit'
+    hash: string
+    previous?: { __typename?: 'Commit'; hash: string } | null
+  }>
 }
 
 export type SearchNamesSubscriptionVariables = Exact<{
@@ -2359,6 +882,11 @@ export const DiffDocument = {
         },
         {
           kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'nameContains' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
           variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
           type: {
             kind: 'NonNullType',
@@ -2373,14 +901,6 @@ export const DiffDocument = {
         {
           kind: 'VariableDefinition',
           variable: { kind: 'Variable', name: { kind: 'Name', value: 'withTotal' } },
-          type: {
-            kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
-          }
-        },
-        {
-          kind: 'VariableDefinition',
-          variable: { kind: 'Variable', name: { kind: 'Name', value: 'withNames' } },
           type: {
             kind: 'NonNullType',
             type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
@@ -2413,6 +933,11 @@ export const DiffDocument = {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'status' },
                 value: { kind: 'Variable', name: { kind: 'Name', value: 'status' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'nameContains' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'nameContains' } }
               },
               {
                 kind: 'Argument',
@@ -2454,27 +979,7 @@ export const DiffDocument = {
                     selections: [
                       { kind: 'Field', name: { kind: 'Name', value: 'status' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'path' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'names' },
-                        directives: [
-                          {
-                            kind: 'Directive',
-                            name: { kind: 'Name', value: 'include' },
-                            arguments: [
-                              {
-                                kind: 'Argument',
-                                name: { kind: 'Name', value: 'if' },
-                                value: {
-                                  kind: 'Variable',
-                                  name: { kind: 'Name', value: 'withNames' }
-                                }
-                              }
-                            ]
-                          }
-                        ]
-                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'names' } },
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'before' },
@@ -2546,6 +1051,14 @@ export const ResolveDocument = {
               }
             }
           }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ignoreCase' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
+          }
         }
       ],
       selectionSet: {
@@ -2559,6 +1072,11 @@ export const ResolveDocument = {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'targets' },
                 value: { kind: 'Variable', name: { kind: 'Name', value: 'targets' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'ignoreCase' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'ignoreCase' } }
               }
             ],
             selectionSet: {
@@ -2586,17 +1104,224 @@ export const ResolveDocument = {
     }
   ]
 } as unknown as DocumentNode<ResolveQuery, ResolveQueryVariables>
-export const HistoryDocument = {
+export const MatrixDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
       operation: 'query',
-      name: { kind: 'Name', value: 'History' },
+      name: { kind: 'Name', value: 'Matrix' },
       variableDefinitions: [
         {
           kind: 'VariableDefinition',
-          variable: { kind: 'Variable', name: { kind: 'Name', value: 'selector' } },
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'rows' } },
+          type: {
+            kind: 'ListType',
+            type: {
+              kind: 'NonNullType',
+              type: { kind: 'NamedType', name: { kind: 'Name', value: 'MatrixRowInput' } }
+            }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'childrenOf' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'nameContains' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'commits' } },
+          type: {
+            kind: 'ListType',
+            type: {
+              kind: 'NonNullType',
+              type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+            }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'range' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'CommitRange' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ignoreCase' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'set' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'MatrixSet' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'after' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'withProps' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
+          }
+        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'matrix' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rows' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'rows' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'childrenOf' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'childrenOf' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'nameContains' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'nameContains' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'commits' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'commits' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'range' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'range' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'ignoreCase' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'ignoreCase' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'set' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'set' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'after' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commits' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'containerIn' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'rowCount' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'stableCount' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'commonCount' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'uniqueCount' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'next' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'rows' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'selector' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'distinctHashes' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'presentIn' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'cells' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'props' },
+                              directives: [
+                                {
+                                  kind: 'Directive',
+                                  name: { kind: 'Name', value: 'include' },
+                                  arguments: [
+                                    {
+                                      kind: 'Argument',
+                                      name: { kind: 'Name', value: 'if' },
+                                      value: {
+                                        kind: 'Variable',
+                                        name: { kind: 'Name', value: 'withProps' }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<MatrixQuery, MatrixQueryVariables>
+export const ProvenanceDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Provenance' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'kind' } },
           type: {
             kind: 'NonNullType',
             type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
@@ -2604,15 +1329,10 @@ export const HistoryDocument = {
         },
         {
           kind: 'VariableDefinition',
-          variable: { kind: 'Variable', name: { kind: 'Name', value: 'kind' } },
-          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
-        },
-        {
-          kind: 'VariableDefinition',
-          variable: { kind: 'Variable', name: { kind: 'Name', value: 'range' } },
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'hash' } },
           type: {
             kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'CommitRange' } }
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
           }
         },
         {
@@ -2634,13 +1354,8 @@ export const HistoryDocument = {
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'history' },
+            name: { kind: 'Name', value: 'provenance' },
             arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'selector' },
-                value: { kind: 'Variable', name: { kind: 'Name', value: 'selector' } }
-              },
               {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'kind' },
@@ -2648,8 +1363,8 @@ export const HistoryDocument = {
               },
               {
                 kind: 'Argument',
-                name: { kind: 'Name', value: 'range' },
-                value: { kind: 'Variable', name: { kind: 'Name', value: 'range' } }
+                name: { kind: 'Name', value: 'hash' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'hash' } }
               },
               {
                 kind: 'Argument',
@@ -2672,7 +1387,6 @@ export const HistoryDocument = {
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'status' } },
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'commit' },
@@ -2680,47 +1394,12 @@ export const HistoryDocument = {
                           kind: 'SelectionSet',
                           selections: [
                             { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'name' } }
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'date' } }
                           ]
                         }
                       },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'previousCommit' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'name' } }
-                          ]
-                        }
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'before' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'VersionFields' }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'after' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'VersionFields' }
-                            }
-                          ]
-                        }
-                      }
+                      { kind: 'Field', name: { kind: 'Name', value: 'selector' } }
                     ]
                   }
                 }
@@ -2729,22 +1408,60 @@ export const HistoryDocument = {
           }
         ]
       }
-    },
+    }
+  ]
+} as unknown as DocumentNode<ProvenanceQuery, ProvenanceQueryVariables>
+export const CommitGraphDocument = {
+  kind: 'Document',
+  definitions: [
     {
-      kind: 'FragmentDefinition',
-      name: { kind: 'Name', value: 'VersionFields' },
-      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeVersion' } },
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'CommitGraph' },
       selectionSet: {
         kind: 'SelectionSet',
         selections: [
-          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
-          { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
-          { kind: 'Field', name: { kind: 'Name', value: 'props' } }
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'branches' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'tracks' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'hash' } }]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'commits' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'previous' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'hash' } }]
+                  }
+                }
+              ]
+            }
+          }
         ]
       }
     }
   ]
-} as unknown as DocumentNode<HistoryQuery, HistoryQueryVariables>
+} as unknown as DocumentNode<CommitGraphQuery, CommitGraphQueryVariables>
 export const SearchNamesDocument = {
   kind: 'Document',
   definitions: [

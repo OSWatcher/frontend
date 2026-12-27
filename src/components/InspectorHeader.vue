@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { NBreadcrumb, NBreadcrumbItem, NButton, NCard, NIcon } from 'naive-ui'
 import {
   CloseOutline,
@@ -6,8 +7,10 @@ import {
   FolderOutline,
   GitBranchOutline,
   GitCompareOutline,
-  HomeOutline
+  HomeOutline,
+  AddOutline
 } from '@vicons/ionicons5'
+import CommitPicker from './CommitPicker.vue'
 
 interface Commit {
   hash: string
@@ -16,7 +19,8 @@ interface Commit {
 
 /** `base` is null when there is only one commit. Both are null while they load. */
 defineProps<{ base: Commit | null; target: Commit | null; branch: string; tab?: string }>()
-const emit = defineEmits<{ removeComparison: [] }>()
+const emit = defineEmits<{ removeComparison: []; addCommit: [hash: string] }>()
+const isPicking = ref(false)
 </script>
 
 <template>
@@ -64,6 +68,15 @@ const emit = defineEmits<{ removeComparison: [] }>()
           <template #icon><NIcon :component="CloseOutline" /></template>
         </NButton>
       </NCard>
+      <NButton @click="isPicking = true">
+        <template #icon><NIcon :component="AddOutline" /></template>
+        {{ base ? 'Add a commit' : 'Compare with' }}
+      </NButton>
+      <CommitPicker
+        v-model:show="isPicking"
+        :branch="branch"
+        @pick="(hash: string) => emit('addCommit', hash)"
+      />
     </div>
   </div>
 </template>

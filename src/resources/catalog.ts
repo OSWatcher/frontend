@@ -10,6 +10,8 @@ export interface Entry {
   title: string
   /** Null for an attribute, only shown on the node it is attached to */
   display: string | null
+  /** The kinds it is attached to */
+  from: string[]
   /** The kinds it leads to */
   kinds: string[]
 }
@@ -36,12 +38,14 @@ export class Catalog {
         const same = from !== COMMIT && this.entries.find((entry) => entry.rel === rel)
         if (same) {
           same.kinds.push(to)
+          same.from.push(from)
           continue
         }
         const entry: Entry = {
           rel: from === COMMIT ? null : rel,
           title: title ?? rel,
           display: display ?? null,
+          from: [from],
           kinds: [to]
         }
         if (from === COMMIT) root = entry

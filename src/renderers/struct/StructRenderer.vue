@@ -1,17 +1,21 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import ResourceListing from '@/components/ResourceListing.vue'
 import { useInspectorRoute } from '@/composables/useInspectorRoute'
 import type { RendererProps } from '@/renderers'
 import type { Row } from '@/resources/api'
-import { relativeTo } from '@/resources/selector'
+import { timelineLink } from '@/composables/useSpanRoute'
 import StructPanel from './StructPanel.vue'
 
 /** The list of the structs, and the C definition of the opened ones. */
-defineProps<RendererProps>()
-const { state, change } = useInspectorRoute()
+const props = defineProps<RendererProps>()
+const router = useRouter()
+const { state } = useInspectorRoute()
 
-const showHistory = ({ selector, kind }: Row) =>
-  change({ select: relativeTo(state.value.at, selector), kind, history: true })
+function openTimeline({ selector, kind }: Row) {
+  const { branch, ignoreCase } = state.value
+  router.push(timelineLink({ branch: branch || props.commits.target, ignoreCase }, selector, kind))
+}
 </script>
 
 <template>
@@ -23,7 +27,7 @@ const showHistory = ({ selector, kind }: Row) =>
         :catalog="catalog"
         :commits="commits"
         :struct="row"
-        @history="showHistory"
+        @timeline="openTimeline"
       />
     </template>
   </ResourceListing>

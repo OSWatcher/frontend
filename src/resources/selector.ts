@@ -59,3 +59,21 @@ export const relativeTo = (at: string, selector: string) =>
 
 export const resolveFrom = (at: string, relative: string) =>
   at === '/' ? `/${relative}` : `${at}/${relative}`
+
+export interface Crumb {
+  /** Null for a step that is not a name: the root, or an entry point */
+  name: string | null
+  rel: string | null
+  at: string
+}
+
+/** Every step to a selector, itself included. */
+export function crumbsOf(selector: string): Crumb[] {
+  const { source, rel, base, names } = parseSelector(selector)
+  let at = base
+  return [
+    ...(source === null ? [] : crumbsOf(source)),
+    { name: null, rel, at },
+    ...names.map((name) => ({ name, rel: null, at: (at = childSelector(at, name)) }))
+  ]
+}

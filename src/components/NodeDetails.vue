@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { NAlert, NButton, NCard, NIcon, NSpin } from 'naive-ui'
 import { CloseOutline } from '@vicons/ionicons5'
 import { useAsync } from '@/composables/useAsync'
 import { useInspectorRoute } from '@/composables/useInspectorRoute'
+import { provenanceLink, timelineLink } from '@/composables/useSpanRoute'
 import { ChildrenDocument, ResolutionState, ResolveDocument } from '@/graphql-types'
 import { query, type Commits } from '@/resources/api'
 import type { Catalog, Entry } from '@/resources/catalog'
@@ -16,6 +18,8 @@ const props = defineProps<{
   commits: Commits
   selector: string
   kind: string
+  branch: string
+  ignoreCase: boolean
   formatProp?: PropFormatter
 }>()
 const { change, browse } = useInspectorRoute()
@@ -45,11 +49,17 @@ async function attributesOf(node: { kind: string; hash: string }, rels: string[]
 }
 
 const { data, error, loading } = useAsync(
-  () => ({ commits: props.commits, selector: props.selector, kind: props.kind }),
-  async ({ commits: { base, target }, selector, kind }) => {
+  () => ({
+    commits: props.commits,
+    selector: props.selector,
+    kind: props.kind,
+    ignoreCase: props.ignoreCase
+  }),
+  async ({ commits: { base, target }, selector, kind, ignoreCase }) => {
     const hashes = base ? [base, target] : [target]
     const { resolve } = await query(ResolveDocument, {
-      targets: hashes.map((commit) => ({ commit, selector, kind: kind || null }))
+      targets: hashes.map((commit) => ({ commit, selector, kind: kind || null })),
+      ignoreCase
     })
     return Promise.all(
       resolve.map(async ({ state, node }, i) => ({
@@ -110,9 +120,20 @@ const openResource = ({ rel }: Entry) => browse(collection(props.selector, rel!)
             <dd>{{ text }}</dd>
           </template>
           <dt>Hash</dt>
-          <dd>{{ version.node.hash }}</dd>
+          <dd>
+            {{ version.node.hash }}
+            <RouterLink :to="provenanceLink(version.node, selector, branch)"
+              >Where else?</RouterLink
+            >
+          </dd>
         </dl>
       </section>
+      <p>
+        <RouterLink
+          :to="timelineLink({ branch: branch || commits.target, ignoreCase }, selector, kind)"
+          >Timeline</RouterLink
+        >
+      </p>
       <NButton
         v-for="resource in resources"
         :key="resource.rel!"
@@ -133,6 +154,10 @@ const openResource = ({ rel }: Entry) => browse(collection(props.selector, rel!)
   max-height: 90vh;
   overflow-y: auto;
   border-radius: 12px;
+}
+
+a {
+  color: #18794e;
 }
 
 h5 {

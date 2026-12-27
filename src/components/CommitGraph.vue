@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import * as d3 from 'd3'
 import { useCommitSelectionStore } from '@/stores/commitSelection'
@@ -86,10 +86,9 @@ const CONFIG = {
     descFontWeight: '400'
   },
 
-  // Selection badge
-  badge: {
-    offsetY: -18,
-    fontSize: 10,
+  // Order of a selected commit
+  rank: {
+    fontSize: 13,
     fontWeight: '600',
     color: 'white'
   },
@@ -194,13 +193,6 @@ function calculateNodePositions(
 }
 
 /**
- * Gets the color for a commit circle based on selection state
- */
-function getCommitColor(isSelected: boolean): string {
-  return isSelected ? CONFIG.circle.selectedColor : CONFIG.circle.defaultColor
-}
-
-/**
  * Calculates row width from container width
  */
 function calculateRowWidth(containerWidth: number): number {
@@ -233,14 +225,45 @@ function createHoverBackground(group: D3Selection, width: number, offsetX: numbe
 /**
  * Creates a commit circle
  */
-function createCommitCircle(group: D3Selection, isSelected: boolean): D3Circle {
-  return group
+function createCommitCircle(group: D3Selection, { hash, name }: { hash: string; name: string }) {
+  const circle = group
     .append('circle')
+    .attr('class', 'commit')
+    .attr('data-hash', hash)
     .attr('r', CONFIG.nodeRadius)
-    .attr('fill', getCommitColor(isSelected))
     .attr('stroke', CONFIG.circle.stroke)
     .attr('stroke-width', CONFIG.circle.strokeWidth)
     .style('cursor', 'pointer')
+    .on('click', (event) => {
+      event.stopPropagation()
+      commitSelection.toggle(hash, name)
+    })
+  group
+    .append('text')
+    .attr('class', 'commit-rank')
+    .attr('data-hash', hash)
+    .attr('text-anchor', 'middle')
+    .attr('dominant-baseline', 'central')
+    .attr('font-size', `${CONFIG.rank.fontSize}px`)
+    .attr('font-weight', CONFIG.rank.fontWeight)
+    .attr('fill', CONFIG.rank.color)
+    .style('pointer-events', 'none')
+  return circle
+}
+
+/**
+ * Shows which commits are selected, and their order
+ */
+function showSelection() {
+  if (!svgRef.value) return
+  const rankOf = (element: Element) => commitSelection.rank(element.getAttribute('data-hash')!)
+  const svg = d3.select(svgRef.value)
+  svg.selectAll<SVGCircleElement, unknown>('.commit').attr('fill', function () {
+    return rankOf(this) ? CONFIG.circle.selectedColor : CONFIG.circle.defaultColor
+  })
+  svg.selectAll<SVGTextElement, unknown>('.commit-rank').text(function () {
+    return rankOf(this) ?? ''
+  })
 }
 
 /**
@@ -285,23 +308,6 @@ function createCommitText(
   }
 
   return text
-}
-
-/**
- * Creates a selection badge (Base/Diffee)
- */
-function createSelectionBadge(group: D3Selection, label: string | null) {
-  return group
-    .append('text')
-    .attr('x', 0)
-    .attr('y', CONFIG.badge.offsetY)
-    .attr('text-anchor', 'middle')
-    .attr('font-size', `${CONFIG.badge.fontSize}px`)
-    .attr('font-weight', CONFIG.badge.fontWeight)
-    .attr('fill', CONFIG.badge.color)
-    .style('opacity', label ? 1 : 0)
-    .style('pointer-events', 'none')
-    .text(label || '')
 }
 
 /**
@@ -591,26 +597,7 @@ function renderMainCommit(g: D3Selection, node: CommitNode, y: number, rowWidth:
   // Hover background
   const hoverBg = createHoverBackground(nodeGroup, rowWidth)
 
-  // Circle
-  const isSelected = commitSelection.isSelected(node.hash)
-  const circle = createCommitCircle(nodeGroup, isSelected)
-
-  // Click handler for circle
-  circle.on('click', function (event) {
-    event.stopPropagation()
-    commitSelection.toggle(node.hash, node.name)
-    d3.select(this).attr('fill', getCommitColor(commitSelection.isSelected(node.hash)))
-    updateSelectionBadge()
-  })
-
-  // Selection badge
-  const selectionLabel = commitSelection.getSelectionLabel(node.hash)
-  const selectionBadge = createSelectionBadge(nodeGroup, selectionLabel)
-
-  const updateSelectionBadge = () => {
-    const label = commitSelection.getSelectionLabel(node.hash)
-    selectionBadge.text(label || '').style('opacity', label ? 1 : 0)
-  }
+  const circle = createCommitCircle(nodeGroup, node)
 
   // Hover effects
   attachHoverEffects(hoverBg, circle, (event: any) => {
@@ -618,8 +605,6 @@ function renderMainCommit(g: D3Selection, node: CommitNode, y: number, rowWidth:
     if (event.target.tagName === 'BUTTON' || event.target.closest('button')) return
     event.stopPropagation()
     commitSelection.toggle(node.hash, node.name)
-    circle.attr('fill', getCommitColor(commitSelection.isSelected(node.hash)))
-    updateSelectionBadge()
   })
 
   // Text
@@ -652,23 +637,13 @@ function renderUpdateCommit(g: D3Selection, updateCommit: any, updateY: number, 
   // Hover background
   const updateHoverBg = createHoverBackground(updateGroup, rowWidth, CONFIG.updateIndent)
 
-  // Circle
-  const isSelected = commitSelection.isSelected(updateCommit.hash)
-  const updateCircle = createCommitCircle(updateGroup, isSelected)
-
-  // Click handler for circle
-  updateCircle.on('click', function (event) {
-    event.stopPropagation()
-    commitSelection.toggle(updateCommit.hash, updateCommit.name)
-    d3.select(this).attr('fill', getCommitColor(commitSelection.isSelected(updateCommit.hash)))
-  })
+  const updateCircle = createCommitCircle(updateGroup, updateCommit)
 
   // Hover effects
   attachHoverEffects(updateHoverBg, updateCircle, (event: any) => {
     if (event.target.tagName === 'BUTTON' || event.target.closest('button')) return
     event.stopPropagation()
     commitSelection.toggle(updateCommit.hash, updateCommit.name)
-    updateCircle.attr('fill', getCommitColor(commitSelection.isSelected(updateCommit.hash)))
   })
 
   // Text
@@ -792,6 +767,7 @@ function renderGraph() {
 
   // Render the graph
   renderSimpleGraph(nodes)
+  showSelection()
 }
 
 // ============================================================================
@@ -799,6 +775,7 @@ function renderGraph() {
 // ============================================================================
 
 onMounted(() => renderGraph())
+watch(() => commitSelection.commits, showSelection)
 </script>
 
 <template>

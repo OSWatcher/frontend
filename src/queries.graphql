@@ -100,16 +100,17 @@ query Diff(
   $target: NodeRef!
   $maxDepth: Int
   $status: [ChangeStatus!]
+  $nameContains: String
   $first: Int!
   $after: String
   $withTotal: Boolean!
-  $withNames: Boolean!
 ) {
   diff(
     base: $base
     target: $target
     maxDepth: $maxDepth
     status: $status
+    nameContains: $nameContains
     first: $first
     after: $after
   ) {
@@ -118,8 +119,7 @@ query Diff(
     items {
       status
       kind
-      path
-      names @include(if: $withNames)
+      names
       before {
         ...VersionFields
       }
@@ -130,8 +130,8 @@ query Diff(
   }
 }
 
-query Resolve($targets: [ResolveTarget!]!) {
-  resolve(targets: $targets) {
+query Resolve($targets: [ResolveTarget!]!, $ignoreCase: Boolean!) {
+  resolve(targets: $targets, ignoreCase: $ignoreCase) {
     state
     node {
       kind
@@ -142,31 +142,80 @@ query Resolve($targets: [ResolveTarget!]!) {
   }
 }
 
-query History(
-  $selector: String!
-  $kind: String
-  $range: CommitRange!
+query Matrix(
+  $rows: [MatrixRowInput!]
+  $childrenOf: String
+  $nameContains: String
+  $commits: [String!]
+  $range: CommitRange
+  $ignoreCase: Boolean!
+  $set: MatrixSet
   $first: Int!
   $after: String
+  $withProps: Boolean!
 ) {
-  history(selector: $selector, kind: $kind, range: $range, first: $first, after: $after) {
+  matrix(
+    rows: $rows
+    childrenOf: $childrenOf
+    nameContains: $nameContains
+    commits: $commits
+    range: $range
+    ignoreCase: $ignoreCase
+    set: $set
+    first: $first
+    after: $after
+  ) {
+    commits {
+      hash
+      name
+      date
+    }
+    containerIn
+    rowCount
+    stableCount
+    commonCount
+    uniqueCount
+    next
+    rows {
+      name
+      selector
+      distinctHashes
+      presentIn
+      cells {
+        state
+        kind
+        hash
+        props @include(if: $withProps)
+      }
+    }
+  }
+}
+
+query Provenance($kind: String!, $hash: String!, $first: Int!, $after: String) {
+  provenance(kind: $kind, hash: $hash, first: $first, after: $after) {
     next
     items {
-      status
       commit {
         hash
         name
+        date
       }
-      previousCommit {
-        hash
-        name
-      }
-      before {
-        ...VersionFields
-      }
-      after {
-        ...VersionFields
-      }
+      selector
+    }
+  }
+}
+
+query CommitGraph {
+  branches {
+    name
+    tracks {
+      hash
+    }
+  }
+  commits {
+    hash
+    previous {
+      hash
     }
   }
 }

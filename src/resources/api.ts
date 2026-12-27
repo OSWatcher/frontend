@@ -36,26 +36,30 @@ export interface Row {
 export interface Page {
   rows: Row[]
   next: string | null
-  /** Only on the first page, and unknown for a filtered diff */
+  /** Only on the first page */
   total: number | null
 }
 
 export interface ListOptions {
   first: number
   after?: string | null
-  /** Part of the name of a child, ignoring case */
+  /** Part of the name, ignoring case */
   filter?: string
   /** All but UNCHANGED by default. Only for two commits */
   status?: ChangeStatus[]
   /** Everything below, not only the children. Only for two commits */
   deep?: boolean
+  /** For a parent given by its selector: its names may differ by case */
+  ignoreCase?: boolean
 }
 
 export async function query<Result, Variables extends object>(
   document: TypedDocumentNode<Result, Variables>,
-  variables: Variables
+  variables: Variables,
+  { cache = true } = {}
 ): Promise<Result> {
-  return (await gqlClient.query({ query: document, variables })).data
+  const fetchPolicy = cache ? 'cache-first' : 'no-cache'
+  return (await gqlClient.query({ query: document, variables, fetchPolicy })).data
 }
 
 /** The list of what is below a node: `parent` is a selector, or an item of another list. */
@@ -63,12 +67,12 @@ export async function listRows(
   catalog: Catalog,
   { base, target }: Commits,
   parent: string | Row,
-  { first, after = null, filter = '', status, deep = false }: ListOptions
+  { first, after = null, filter = '', status, deep = false, ignoreCase = false }: ListOptions
 ): Promise<Page> {
   const selector = typeof parent === 'string' ? parent : parent.selector
   // A side where the parent does not exist is asked by name: the API compares with nothing
   const ref = (commit: string, side: 'before' | 'after'): NodeRef => {
-    if (typeof parent === 'string') return { commit, selector }
+    if (typeof parent === 'string') return { commit, selector, ignoreCase }
     const version = parent[side]
     return version
       ? { kind: version.kind, hash: version.hash }
@@ -103,39 +107,33 @@ export async function listRows(
     }
   }
 
-  const rows: Row[] = []
-  let next = after
-  let total: number | null = null
-  // The API cannot filter a diff by name: read on until there is something to show
-  do {
-    const { diff } = await query(DiffDocument, {
-      base: ref(base, 'before'),
-      target: ref(target, 'after'),
-      maxDepth: deep ? null : 1,
-      status: status?.length ? status : null,
-      first: filter ? MAX_PAGE : first,
-      after: next,
-      withTotal: !next && !filter,
-      // Ten times slower than the path, which is the name of a child. Unnamed ones match no filter
-      withNames: !filter
-    })
-    total ??= diff.totalCount ?? null
-    next = diff.next ?? null
-    for (const { status, kind, path, names = [path], before = null, after = null } of diff.items) {
+  const { diff } = await query(DiffDocument, {
+    base: ref(base, 'before'),
+    target: ref(target, 'after'),
+    maxDepth: deep ? null : 1,
+    status: status?.length ? status : null,
+    nameContains: filter || null,
+    first,
+    after,
+    withTotal: !after
+  })
+  return {
+    next: diff.next ?? null,
+    total: diff.totalCount ?? null,
+    rows: diff.items.map(({ status, kind, names, before = null, after = null }) => ({
       // Without a name, it is the compared node itself
-      const at = names.reduce(childSelector, selector)
-      const name = names.at(-1) ?? parseSelector(selector).names.at(-1) ?? ''
-      if (!name.toLowerCase().includes(filter.toLowerCase())) continue
-      rows.push({
-        ...row(name, kind, at, (after ?? before)!),
-        status,
-        before,
-        after,
-        hasChildren: catalog.isContainer(kind)
-      })
-    }
-  } while (filter && next && rows.length < first)
-  return { rows, next, total }
+      ...row(
+        names.at(-1) ?? parseSelector(selector).names.at(-1) ?? '',
+        kind,
+        names.reduce(childSelector, selector),
+        (after ?? before)!
+      ),
+      status,
+      before,
+      after,
+      hasChildren: catalog.isContainer(kind)
+    }))
+  }
 }
 
 type Resource = ResourcesQuery['resources']['items'][number]

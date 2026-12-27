@@ -1,6 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import InspectorView from '@/views/InspectorView.vue'
+import MatrixView from '@/views/MatrixView.vue'
+import ProvenanceView from '@/views/ProvenanceView.vue'
+import TimelineView from '@/views/TimelineView.vue'
 import { redirectOldLink } from './oldLinks'
 
 const router = createRouter({
@@ -22,7 +25,12 @@ const router = createRouter({
       name: 'InspectorComparison',
       component: InspectorView,
       beforeEnter: redirectOldLink
-    }
+    },
+    // The same matrix: of a branch, or of the given commits
+    { path: '/heatmap', name: 'heatmap', component: MatrixView },
+    { path: '/compare', name: 'compare', component: MatrixView },
+    { path: '/timeline', name: 'timeline', component: TimelineView },
+    { path: '/provenance', name: 'provenance', component: ProvenanceView }
   ]
 })
 

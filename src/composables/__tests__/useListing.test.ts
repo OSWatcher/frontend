@@ -135,16 +135,16 @@ describe('a listing of one commit', () => {
 describe('a listing of two commits', () => {
   const commits = { base: 'old', target: 'new' }
 
-  it('reads the whole diff to filter it by name', async () => {
-    const names = ['alpha', 'beta', 'alphabet']
-    answers.Diff = ({ after }) => {
-      const i = Number(after ?? 0)
-      const item = { status: 'ADDED', kind: 'File', path: names[i], after: node('File', names[i]) }
-      return { diff: { next: i < 2 ? String(i + 1) : null, items: [item] } }
+  it('lets the API filter the diff by name', async () => {
+    answers.Diff = ({ nameContains }) => {
+      expect(nameContains).toBe('ALPHA')
+      const item = { status: 'ADDED', kind: 'File', names: ['alphabet'], after: node('File', 'a') }
+      return { diff: { next: null, totalCount: 1, items: [item] } }
     }
-    const { lines } = list({ filter: 'ALPHA' }, commits)
+    const { listing, lines } = list({ filter: 'ALPHA' }, commits)
     await flushPromises()
-    expect(lines()).toEqual(['alpha', 'alphabet'])
+    expect(lines()).toEqual(['alphabet'])
+    expect(listing.root.value.total).toBe(1)
   })
 
   it('compares an item that is only on one side with nothing', async () => {
@@ -158,7 +158,7 @@ describe('a listing of two commits', () => {
         expect(base).toEqual({ commit: 'old', selector: '/plugins', kind: 'Dir' })
         expect(target).toEqual({ kind: 'Dir', hash: 'plugins-hash' })
       }
-      return { diff: { next: null, items: [{ status: 'ADDED', path: '', ...item }] } }
+      return { diff: { next: null, items: [{ status: 'ADDED', ...item }] } }
     }
     const { lines } = list({ open: ['plugins'] }, commits)
     await flushPromises()
