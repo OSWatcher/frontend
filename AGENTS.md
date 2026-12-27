@@ -49,12 +49,12 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 |---|---|
 | `src/main.ts`, `src/App.vue` | Entry point; header and search modal (Ctrl+K) |
 | `src/router/` | The three routes; `oldLinks.ts` redirects the parameters of the previous version |
-| `src/views/` | `HomeView.vue` (branches, commit graph), `InspectorView.vue` (one commit or two) |
-| `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from) |
+| `src/views/` | `HomeView.vue` (branches, commit graph), `InspectorView.vue` (one commit or two), `MatrixView.vue` (heatmap, N-way comparison), `TimelineView.vue`, `ProvenanceView.vue` |
+| `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from), `matrix.ts` (rows × commits), `branches.ts` (the branch of a commit) |
 | `src/renderers/` | `index.ts`: which component shows a `display`. `struct/`: the C view and its diff |
 | `src/components/ResourceListing.vue` | The list behind every display: tree or flat, one commit or two |
-| `src/components/` | Also `NodeDetails` (selected item), `HistoryModal`, `SearchModal`, `CommitGraph` |
-| `src/composables/` | `useInspectorRoute` (the state in the URL), `useListing` (paging, opened items), `useAsync` |
+| `src/components/` | Also `NodeDetails` (selected item), `MatrixGrid` (virtualised), `TimelineAxis`, `SpanBar` (branch or commits of a view), `SearchModal`, `CommitGraph` |
+| `src/composables/` | `useInspectorRoute` and `useSpanRoute` (the state in the URL, and the links to every view), `useListing` (paging, opened items), `usePages`, `useAsync` |
 | `src/queries.graphql` | Every GraphQL operation |
 | `src/graphql-types.ts` | Generated, do not edit |
 | `src/stores/` | Pinia: `manifests` (loaded once), `commitSelection` (home page) |
@@ -76,8 +76,13 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 | `/` | Commit graph of `branch` (the first one by default) |
 | `/inspect/:commitHash` | One snapshot |
 | `/inspect/:baseHash/vs/:diffeeHash` | Diff of two snapshots |
+| `/heatmap` | Children of a container (rows) in every commit of a `branch` (columns) |
+| `/compare` | The same matrix for the given commits (`commit`, repeated), from any branch |
+| `/timeline` | Life of one item (`at`, `kind`), in a `branch` or in the given commits |
+| `/provenance` | Every commit and path with the same content (`kind`, `hash`) |
 
-The URL is the only view state. Read and change it through `useInspectorRoute`, never keep a copy.
+The URL is the only view state. Read and change it through `useInspectorRoute`, never keep a copy. For the last four views, it is
+`useSpanRoute`, which also builds the links (`matrixLink`, `timelineLink`, `provenanceLink`, `inspectLink`).
 
 | Parameter | Meaning |
 |---|---|
@@ -85,7 +90,9 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `at` | Selector of what is listed: `/etc`, `/bin/app::RELATIONSHIP`, `/bin/app::RELATIONSHIP/name`. It gives the tab |
 | `open` (repeated) | Opened items, from `at` |
 | `select`, `kind` | Selected item, from `at`, and its kind |
-| `history` | Shows the history of the selected item |
+| `nocase` | The names of `at` match others that differ by case (`WINDOWS/system32` on old Windows) |
+| `commit` (repeated) | Columns of `/compare`, instead of `branch` |
+| `set`, `sort` | Matrix: `STABLE`/`COMMON`/`UNIQUE` rows, `churn` or `first` appearance |
 | `filter`, `status` (repeated), `rows` | Part of a name, `ADDED`/`MODIFIED`/`REMOVED`, number of listed items |
 | `search`, `in` (repeated), `case` | Search modal: term, titles of the tabs to search, case sensitive |
 
@@ -100,7 +107,10 @@ Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
 
 - There is no file content view or content diff. Files can only be downloaded.
 - An opened item lists its first 100 children. The others are in its own page (`More in ...`).
-- The API does not filter a diff by name: filtering one reads all of it (a few seconds for 40,000 items).
+- A matrix is limited to 300,000 cells by the API: filter the symbols of a kernel by name, or compare
+  fewer commits.
+- The rows of a matrix load as you scroll. Another order than by name loads them all.
+- A commit is in one group of the provenance only: the main branch, or the branch of its updates.
 - Search covers one commit inside its inspector, and the whole branch elsewhere, where it can run for
   minutes. It is limited to the current tab by default.
 - Unknown routes render an empty page. There is no login, settings or dark mode.
