@@ -7,8 +7,12 @@ export function trailOf(
   selector: string
 ): { label: string; at: string | null }[] {
   const crumbs = crumbsOf(selector)
-  return crumbs.map(({ name, rel, at }, i) => ({
-    label: name === null ? catalog.entry(rel)?.title ?? rel ?? '' : name || '(unnamed)',
-    at: crumbs[i + 1]?.rel ? null : at
-  }))
+  return crumbs.map(({ name, rel, at }, i) => {
+    const attached = crumbs[i + 1]?.rel
+    const entry = attached ? catalog.entry(attached) : undefined
+    return {
+      label: name === null ? catalog.entry(rel)?.title ?? rel ?? '' : name || '(unnamed)',
+      at: attached && !(entry && catalog.isOnContainers(entry)) ? null : at
+    }
+  })
 }

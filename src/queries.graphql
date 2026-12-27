@@ -191,6 +191,65 @@ query Matrix(
   }
 }
 
+query Census($of: CensusInput!, $commits: [String!], $range: CommitRange) {
+  census(of: $of, commits: $commits, range: $range) {
+    commit {
+      hash
+      name
+      date
+    }
+    total
+    without
+    values {
+      value
+      count
+    }
+  }
+}
+
+query CensusItems(
+  $of: CensusInput!
+  $commit: String!
+  $value: String
+  $first: Int!
+  $after: String
+) {
+  censusItems(of: $of, commit: $commit, value: $value, first: $first, after: $after) {
+    next
+    items {
+      selector
+    }
+  }
+}
+
+query CensusChanges(
+  $of: CensusInput!
+  $base: String!
+  $target: String!
+  $only: CensusTransitionInput
+  $first: Int!
+  $after: String
+) {
+  censusChanges(of: $of, base: $base, target: $target, only: $only, first: $first, after: $after) {
+    next
+    items {
+      selector
+      from
+      to
+    }
+  }
+}
+
+query CensusTransitions($of: CensusInput!, $base: String!, $target: String!) {
+  censusChanges(of: $of, base: $base, target: $target, first: 1) {
+    transitions {
+      from
+      to
+      count
+    }
+  }
+}
+
 query Provenance($kind: String!, $hash: String!, $first: Int!, $after: String) {
   provenance(kind: $kind, hash: $hash, first: $first, after: $after) {
     next

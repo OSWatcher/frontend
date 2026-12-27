@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter, type LocationQuery, type RouteLocationRaw } from 'vue-router'
 import { CommitHistoryDirection, MatrixSet, type MatrixQueryVariables } from '@/graphql-types'
 import type { Sort } from '@/resources/matrix'
+import { collection, parseSelector } from '@/resources/selector'
 import { inspectorPath, text, texts, writeState, type InspectorState } from './useInspectorRoute'
 
 /** The commits a view is about: a whole branch, or the given ones. */
@@ -21,9 +22,39 @@ export interface SpanState extends Span {
   filter: string
   set: MatrixSet | null
   sort: Sort
+  /** Census: the names below an item, separated by `/` as in a selector */
+  below: string
+  /** Census: the property whose values are counted. Empty to count what is there */
+  prop: string
+  shares: boolean
+  /** Census: list every value */
+  all: boolean
+  /** Census: the commit and the value whose items are listed */
+  cell: Cell | null
+  /** Census: the commits whose items are compared */
+  base: string
+  target: string
+  /** Census: only the items that went from one value to another */
+  change: Transition | null
+  /** How many items were listed, when more than a page */
+  rows: number
+}
+
+/** Null is for the items without a value */
+export interface Cell {
+  commit: string
+  value: string | null
+}
+export interface Transition {
+  from: string | null
+  to: string | null
 }
 
 const SORTS: Sort[] = ['churn', 'first']
+
+/** A value can be empty, which is not the same as none */
+const optional = (value: LocationQuery[string] | undefined) =>
+  typeof value === 'string' ? value : null
 
 const readSpan = (query: LocationQuery): SpanState => ({
   branch: text(query.branch),
@@ -33,7 +64,19 @@ const readSpan = (query: LocationQuery): SpanState => ({
   kind: text(query.kind),
   filter: text(query.filter),
   set: Object.values(MatrixSet).find((set) => set === text(query.set)) ?? null,
-  sort: SORTS.find((sort) => sort === text(query.sort)) ?? 'name'
+  sort: SORTS.find((sort) => sort === text(query.sort)) ?? 'name',
+  below: text(query.below),
+  prop: text(query.prop),
+  shares: text(query.as) === 'shares',
+  all: !!text(query.all),
+  cell: text(query.in) ? { commit: text(query.in), value: optional(query.value) } : null,
+  base: text(query.base),
+  target: text(query.target),
+  change:
+    'was' in query || 'now' in query
+      ? { from: optional(query.was), to: optional(query.now) }
+      : null,
+  rows: Number(text(query.rows)) || 0
 })
 
 const writeSpan = (state: Partial<SpanState>) => ({
@@ -44,7 +87,18 @@ const writeSpan = (state: Partial<SpanState>) => ({
   kind: state.kind || undefined,
   filter: state.filter || undefined,
   set: state.set ?? undefined,
-  sort: state.sort && state.sort !== 'name' ? state.sort : undefined
+  sort: state.sort && state.sort !== 'name' ? state.sort : undefined,
+  below: state.below || undefined,
+  prop: state.prop || undefined,
+  as: state.shares ? 'shares' : undefined,
+  all: state.all ? '1' : undefined,
+  in: state.cell?.commit,
+  value: state.cell?.value ?? undefined,
+  base: state.base || undefined,
+  target: state.target || undefined,
+  was: state.change?.from ?? undefined,
+  now: state.change?.to ?? undefined,
+  rows: state.rows || undefined
 })
 
 const pick = ({ branch, commits, ignoreCase }: Partial<Span>): Partial<Span> => ({
@@ -62,6 +116,15 @@ export const matrixLink = (
   path: span.commits?.length ? '/compare' : '/heatmap',
   query: writeSpan({ ...pick(span), at, ...more })
 })
+
+/** How many items have each value. Of what is attached below `at`, when it is in a file. */
+export const censusLink = (span: Partial<Span>, at: string): RouteLocationRaw => {
+  const { rel } = parseSelector(at)
+  return {
+    path: '/census',
+    query: writeSpan({ ...pick(span), at: rel ? collection('/', rel) : at })
+  }
+}
 
 /** The life of one item. */
 export const timelineLink = (span: Partial<Span>, at: string, kind = ''): RouteLocationRaw => ({

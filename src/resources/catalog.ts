@@ -73,6 +73,28 @@ export class Catalog {
     return [...seen]
   }
 
+  /** The ways into what is attached to the files and directories of a commit, attributes included. */
+  get attached(): (Entry & { rel: string })[] {
+    const tree = this.kindsBelow(this.root)
+    return this.entries.filter(
+      (entry): entry is Entry & { rel: string } =>
+        entry.rel !== null && entry.from.some((kind) => tree.includes(kind))
+    )
+  }
+
+  /** The kinds that are this many names below an item of an entry point. */
+  kindsAt({ kinds }: Entry, depth: number): string[] {
+    for (let i = 0; i < depth; i++) {
+      kinds = [...new Set(kinds.flatMap((kind) => this.children.get(kind) ?? []))]
+    }
+    return kinds
+  }
+
+  /** Is it attached to directories? */
+  isOnContainers({ from }: Entry): boolean {
+    return from.some((kind) => this.isContainer(kind))
+  }
+
   /** The leaves of the tree of a commit are files: their content can be downloaded. */
   isFile(kind: string): boolean {
     return !this.isContainer(kind) && this.kindsBelow(this.root).includes(kind)

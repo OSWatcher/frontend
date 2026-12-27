@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MANIFESTS } from '@/tests/toyApi'
 import { Catalog } from '../catalog'
+import { trailOf } from '../trail'
 import { formatChange, formatProp, summarize } from '../format'
 
 const catalog = new Catalog(MANIFESTS)
@@ -12,8 +13,24 @@ describe('catalog', () => {
       ['BOXES', 'Registry', 'tree'],
       ['MARKS', 'Symbols', 'table'],
       ['LAYOUTS', 'Structs', 'struct'],
-      ['TYPE', '', null]
+      ['TYPE', '', null],
+      ['SEALS', 'Seals', 'table']
     ])
+  })
+
+  it('goes down name by name, and tells what is attached to directories', () => {
+    const [boxes, marks, , type, seals] = catalog.attached
+    expect(catalog.kindsAt(boxes, 0)).toEqual(['Box'])
+    expect(catalog.kindsAt(boxes, 2)).toEqual(['Box', 'Toy'])
+    expect(catalog.kindsAt(marks, 1)).toEqual([])
+    expect([boxes, type, seals].map((entry) => catalog.isOnContainers(entry))).toEqual([
+      false,
+      false,
+      true
+    ])
+    // A file has no list of its own, a directory has
+    expect(trailOf(catalog, '/f::BOXES').map(({ at }) => at)).toEqual(['/', null, '/f::BOXES'])
+    expect(trailOf(catalog, '/::SEALS').map(({ at }) => at)).toEqual(['/', '/::SEALS'])
   })
 
   it('knows what is below, and what can be downloaded', () => {

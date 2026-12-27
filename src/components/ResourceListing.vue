@@ -23,11 +23,12 @@ import {
   GridOutline,
   LocateOutline,
   SearchOutline,
+  StatsChartOutline,
   TimeOutline
 } from '@vicons/ionicons5'
 import { ChangeStatus } from '@/graphql-types'
 import { useInspectorRoute } from '@/composables/useInspectorRoute'
-import { matrixLink, provenanceLink, timelineLink } from '@/composables/useSpanRoute'
+import { censusLink, matrixLink, provenanceLink, timelineLink } from '@/composables/useSpanRoute'
 import { useDebounced } from '@/composables/useDebounced'
 import { PAGE, useListing, type ListItem } from '@/composables/useListing'
 import type { RendererProps } from '@/renderers'
@@ -326,6 +327,9 @@ const count = computed(() => {
       </NInput>
       <RouterLink :to="matrixLink(span, state.at)" class="heatmap-link">
         <NIcon :component="GridOutline" /> Heatmap
+      </RouterLink>
+      <RouterLink :to="censusLink(span, state.at)" class="heatmap-link">
+        <NIcon :component="StatsChartOutline" /> Census
       </RouterLink>
       <template v-if="commits.base">
         <DiffStatusFilter

@@ -49,11 +49,11 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 |---|---|
 | `src/main.ts`, `src/App.vue` | Entry point; header and search modal (Ctrl+K) |
 | `src/router/` | The three routes; `oldLinks.ts` redirects the parameters of the previous version |
-| `src/views/` | `HomeView.vue` (branches, commit graph), `InspectorView.vue` (one commit or two), `MatrixView.vue` (heatmap, N-way comparison), `TimelineView.vue`, `ProvenanceView.vue` |
-| `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from), `matrix.ts` (rows × commits), `branches.ts` (the branch of a commit) |
+| `src/views/` | `HomeView.vue` (branches, commit graph), `InspectorView.vue` (one commit or two), `MatrixView.vue` (heatmap, N-way comparison), `TimelineView.vue`, `CensusView.vue`, `ProvenanceView.vue` |
+| `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from), `matrix.ts` (rows × commits), `census.ts` (values × commits), `branches.ts` (the branch of a commit) |
 | `src/renderers/` | `index.ts`: which component shows a `display`. `struct/`: the C view and its diff |
 | `src/components/ResourceListing.vue` | The list behind every display: tree or flat, one commit or two |
-| `src/components/` | Also `NodeDetails` (selected item), `MatrixGrid` (virtualised), `TimelineAxis`, `SpanBar` (branch or commits of a view), `SearchModal`, `CommitGraph` |
+| `src/components/` | Also `NodeDetails` (selected item), `MatrixGrid` (virtualised), `TimelineAxis`, `CensusChart` (stacked bars over their table), `CensusItems` (what is behind a number), `SpanBar` (branch or commits of a view), `SearchModal`, `CommitGraph` |
 | `src/composables/` | `useInspectorRoute` and `useSpanRoute` (the state in the URL, and the links to every view), `useListing` (paging, opened items), `usePages`, `useAsync` |
 | `src/queries.graphql` | Every GraphQL operation |
 | `src/graphql-types.ts` | Generated, do not edit |
@@ -79,10 +79,11 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 | `/heatmap` | Children of a container (rows) in every commit of a `branch` (columns) |
 | `/compare` | The same matrix for the given commits (`commit`, repeated), from any branch |
 | `/timeline` | Life of one item (`at`, `kind`), in a `branch` or in the given commits |
+| `/census` | How many items of an entry point have each value of a property, in every commit of a `branch` or in the given ones, and which changed |
 | `/provenance` | Every commit and path with the same content (`kind`, `hash`) |
 
-The URL is the only view state. Read and change it through `useInspectorRoute`, never keep a copy. For the last four views, it is
-`useSpanRoute`, which also builds the links (`matrixLink`, `timelineLink`, `provenanceLink`, `inspectLink`).
+The URL is the only view state. Read and change it through `useInspectorRoute`, never keep a copy. For the last five views, it is
+`useSpanRoute`, which also builds the links (`matrixLink`, `timelineLink`, `censusLink`, `provenanceLink`, `inspectLink`).
 
 | Parameter | Meaning |
 |---|---|
@@ -93,6 +94,10 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `nocase` | The names of `at` match others that differ by case (`WINDOWS/system32` on old Windows) |
 | `commit` (repeated) | Selected commits on `/`, columns of `/compare` instead of `branch` |
 | `set`, `sort` | Matrix: `STABLE`/`COMMON`/`UNIQUE` rows, `churn` or `first` appearance |
+| `below`, `prop` | Census: `at` is a directory and an entry point (`/usr/bin::RELATIONSHIP`). Names below each item, and the property of what they lead to. Without `prop`, it counts what is there |
+| `as=shares`, `all` | Census: shares instead of counts, a row for every value |
+| `in`, `value` | Census: lists the items of a commit with this value, or without a value when there is no `value` |
+| `base`, `target`, `was`, `now` | Census: lists the items whose value changed between two commits, from `was` to `now` only when one is there |
 | `filter`, `status` (repeated), `rows` | Part of a name, `ADDED`/`MODIFIED`/`REMOVED`, number of listed items |
 | `search`, `in` (repeated), `case` | Search modal: term, titles of the tabs to search, case sensitive |
 
@@ -109,6 +114,8 @@ Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
 - An opened item lists its first 100 children. The others are in its own page (`More in ...`).
 - A matrix is limited to 300,000 cells by the API: filter the symbols of a kernel by name, or compare
   fewer commits.
+- A census is limited to 100 commits and 20,000 numbers by the API, and gives a colour to 8 values: the others are
+  grey. Zero items can mean that nothing was analyzed.
 - Keys of a matrix: arrows, Page Up/Down, Home/End (with Ctrl: first and last loaded row), Enter to open.
 - The rows of a matrix load as you scroll. Another order than by name loads them all.
 - A commit is in one group of the provenance only: the main branch, or the branch of its updates.

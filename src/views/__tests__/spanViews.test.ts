@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Component } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { answers, resetApi } from '@/tests/toyApi'
+import CensusView from '../CensusView.vue'
 import MatrixView from '../MatrixView.vue'
 import ProvenanceView from '../ProvenanceView.vue'
 import TimelineView from '../TimelineView.vue'
@@ -58,6 +59,7 @@ async function open(component: Component, path: string) {
     '/heatmap',
     '/compare',
     '/timeline',
+    '/census',
     '/provenance',
     '/inspect/:pathMatch(.*)*'
   ]
@@ -169,4 +171,101 @@ it('the matrix is operated with the keyboard', async () => {
   expect(decodeURIComponent(router.currentRoute.value.fullPath)).toBe(
     '/inspect/c3?branch=main&at=/box::BOXES/top&select=car'
   )
+})
+
+describe('the census', () => {
+  const census = [
+    { commit: commits[1], total: 4, without: 1, values: [{ value: '32', count: 3 }] },
+    {
+      commit: commits[0],
+      total: 4,
+      without: 0,
+      values: [
+        { value: '16', count: 3 },
+        { value: '32', count: 1 }
+      ]
+    }
+  ]
+  const path = '/census?branch=main&at=/usr::BOXES&below=top/car&prop=unit_price'
+  const rows = (wrapper: Awaited<ReturnType<typeof open>>['wrapper']) =>
+    wrapper.findAll('tbody tr').map((row) => row.findAll('th, td').map((cell) => cell.text()))
+
+  beforeEach(() => {
+    answers.Census = vi.fn(() => ({ census }))
+  })
+
+  it('counts by commit, the oldest first, or shares', async () => {
+    const { router, wrapper } = await open(CensusView, path)
+    expect(answers.Census).toHaveBeenCalledWith({
+      of: { items: '/usr::BOXES', path: ['top', 'car'], prop: 'unit_price', ignoreCase: false },
+      range: { startRef: 'main', direction: 'BACKWARD' }
+    })
+    expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2'])
+    expect(rows(wrapper)).toEqual([
+      ['0x20', '1', '3'],
+      ['0x10', '3', '0'],
+      ['No value', '0', '1']
+    ])
+    await router.push(`${path}&as=shares`)
+    await flushPromises()
+    expect(rows(wrapper)[0]).toEqual(['0x20', '25%', '75%'])
+    expect(answers.Census).toHaveBeenCalledTimes(1)
+  })
+
+  it('lists the files of a segment', async () => {
+    answers.CensusItems = vi.fn(() => ({
+      censusItems: { next: null, items: [{ selector: '/usr/a::BOXES/top' }] }
+    }))
+    const { router, wrapper, links } = await open(CensusView, path)
+    // The last layer of the second bar: the items without a value
+    await wrapper.findAll('.bars td')[1].findAll('.segment')[1].trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({ in: 'c2', prop: 'unit_price' })
+    expect(answers.CensusItems).toHaveBeenCalledWith(
+      expect.objectContaining({ commit: 'c2', value: null })
+    )
+    expect(wrapper.text()).toContain('Unit price: No value, in v2')
+    expect(links()).toContain('/inspect/c2?branch=main&at=/usr&select=a')
+  })
+
+  it('lists what changed between two commits, one way or the other', async () => {
+    answers.CensusTransitions = () => ({
+      censusChanges: {
+        transitions: [
+          { from: '32', to: '16', count: 2 },
+          { from: '16', to: null, count: 1 }
+        ]
+      }
+    })
+    answers.CensusChanges = vi.fn(() => ({
+      censusChanges: {
+        next: null,
+        items: [{ selector: '/usr/a::BOXES/top', from: '16', to: null }]
+      }
+    }))
+    const { router, wrapper, links } = await open(CensusView, `${path}&base=c1&target=c2`)
+    expect(wrapper.text()).toContain('0x10 → No value')
+    expect(links()).toContain('/inspect/c1/vs/c2?branch=main&at=/usr&select=a')
+
+    await wrapper.findAll('.transitions button')[1].trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({ was: '16', base: 'c1' })
+    expect(answers.CensusChanges).toHaveBeenLastCalledWith(
+      expect.objectContaining({ only: { from: '16', to: null } })
+    )
+  })
+
+  it('links what is attached to a directory to its own list', async () => {
+    answers.CensusItems = () => ({
+      censusItems: { next: null, items: [{ selector: '/::SEALS/%2Fusr%2Fa' }] }
+    })
+    const { links } = await open(CensusView, '/census?branch=main&at=/::SEALS&in=c1&value=')
+    expect(links()).toContain('/inspect/c1?branch=main&at=/::SEALS&select=%2Fusr%2Fa&filter=/usr/a')
+  })
+
+  it('does not ask for what the manifests exclude', async () => {
+    const { wrapper } = await open(CensusView, '/census?branch=main&at=/::MARKS&below=x')
+    expect(wrapper.text()).toContain('Nothing can be that far below')
+    expect(answers.Census).not.toHaveBeenCalled()
+  })
 })

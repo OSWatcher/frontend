@@ -21,6 +21,7 @@ import { useAsync } from '@/composables/useAsync'
 import { useDebounced } from '@/composables/useDebounced'
 import { usePages } from '@/composables/usePages'
 import {
+  censusLink,
   columnsOf,
   inspectLink,
   matrixLink,
@@ -261,6 +262,7 @@ const emptyReason = computed(() => {
           :options="SORTS"
           @update:value="(sort: Sort) => change({ sort })"
         />
+        <RouterLink class="census-link" :to="censusLink(state, state.at)">Census</RouterLink>
       </div>
       <div class="toolbar">
         <NRadioGroup
@@ -375,6 +377,10 @@ const emptyReason = computed(() => {
 .trail a {
   color: inherit;
   text-decoration: none;
+}
+
+.census-link {
+  color: #18794e;
 }
 
 .filter {

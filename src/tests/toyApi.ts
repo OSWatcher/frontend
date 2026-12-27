@@ -46,6 +46,11 @@ export const MANIFESTS: ManifestsQuery['manifests'] = [
       edge('Box', 'IN_BOX', 'Box'),
       edge('Box', 'IN_BOX', 'Toy')
     ]
+  },
+  {
+    name: 'seals',
+    kinds: [{ name: 'Seal', props: [{ name: 'mode', type: 'string' }] }],
+    edges: [edge('Dir', 'SEALS', 'Seal', 'table', 'Seals')]
   }
 ]
 
