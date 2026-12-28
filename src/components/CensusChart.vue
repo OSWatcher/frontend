@@ -62,7 +62,6 @@ const select = (series: Series, column: number) =>
     ? props.showAll || emit('toggleAll')
     : emit('select', { commit: props.columns[column].commit.hash, value: series.value })
 
-const PARTIAL = 'Partly analyzed'
 const numberOf = ({ counts }: Series, column: number, shares = props.shares) =>
   shares
     ? formatShare(counts[column], props.columns[column].total)
@@ -103,8 +102,6 @@ const width = computed(() => {
             v-for="(layers, column) in bars"
             :key="columns[column].commit.hash"
             :style="{ width }"
-            :class="{ partial: !columns[column].analyzed }"
-            :title="columns[column].analyzed ? undefined : PARTIAL"
           >
             <svg :height="HEIGHT + 1" :style="{ width }">
               <line
@@ -115,6 +112,10 @@ const width = computed(() => {
                 :y1="y + 0.5"
                 :y2="y + 0.5"
               />
+              <g v-if="!columns[column].analyzed" class="partial">
+                <rect x="14%" width="72%" :y="TOP" :height="HEIGHT - TOP" />
+                <text x="50%" :y="HEIGHT / 2" writing-mode="vertical-rl">Partly analyzed</text>
+              </g>
               <rect
                 v-for="{ series, y, height } in layers"
                 :key="series.key"
@@ -134,10 +135,8 @@ const width = computed(() => {
         </tr>
         <tr class="names">
           <th class="side"><slot name="corner" /></th>
-          <th v-for="{ commit, analyzed } in columns" :key="commit.hash" scope="col">
-            <span :title="`${commit.name}, ${commit.date.slice(0, 10)}`"
-              >{{ commit.name }}<small v-if="!analyzed"> {{ PARTIAL }}</small></span
-            >
+          <th v-for="{ commit } in columns" :key="commit.hash" scope="col">
+            <span :title="`${commit.name}, ${commit.date.slice(0, 10)}`">{{ commit.name }}</span>
           </th>
         </tr>
       </thead>
@@ -181,7 +180,8 @@ const width = computed(() => {
         <tr>
           <th class="side" scope="row">All</th>
           <td v-for="{ commit, analyzed, total } in columns" :key="commit.hash">
-            <span class="number">{{ analyzed ? total.toLocaleString('en') : '?' }}</span>
+            <span v-if="analyzed" class="number">{{ total.toLocaleString('en') }}</span>
+            <span v-else class="number" role="img" aria-label="Partly analyzed">?</span>
           </td>
         </tr>
       </tfoot>
@@ -244,17 +244,15 @@ line {
   stroke: #e5e7eb;
 }
 
-.partial {
-  background: repeating-linear-gradient(135deg, #f3f4f6 0 6px, #d1d5db 6px 8px);
-  background-clip: content-box;
+.partial rect {
+  fill: #f3f4f6;
+  stroke: #9ca3af;
+  stroke-dasharray: 2 4;
 }
 
-.bars .partial {
-  padding: 0 7%;
-}
-
-small {
-  color: #92400e;
+.partial text {
+  text-anchor: middle;
+  fill: #92400e;
 }
 
 .segment {

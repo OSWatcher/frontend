@@ -120,7 +120,7 @@ Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
   fewer commits.
 - A census is limited to 100 commits and 20,000 numbers by the API. It gives a colour to 8 values, and groups the
   others in grey; the many values of a number are in up to 8 ranges. A commit that was not fully analyzed by the current
-  version of the extractor has no numbers: it is hatched, and named "Partly analyzed".
+  version of the extractor has no numbers: its bar is a grey box, "Partly analyzed".
 - A list with more than 7 columns of properties puts them in one. A property that only repeats the name has none.
 - Keys of a matrix: arrows, Page Up/Down, Home/End (with Ctrl: first and last loaded row), Enter to open.
 - The rows of a matrix load as you scroll. Another order than by name loads them all.
