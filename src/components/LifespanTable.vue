@@ -144,9 +144,16 @@ const columns: DataTableColumns<Row> = [
   {
     key: 'count',
     title: 'Commits',
-    width: 95,
+    width: 110,
     sorter: (a, b) => a.life.commitCount - b.life.commitCount,
-    render: ({ life }) => life.commitCount
+    render: ({ life: { commitCount, partialCount } }) =>
+      partialCount > 0
+        ? h(
+            'span',
+            { title: 'It may also be in the commits of the branch that are partly analyzed' },
+            `${commitCount} (${partialCount} partly analyzed)`
+          )
+        : commitCount
   },
   {
     key: 'references',

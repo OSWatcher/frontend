@@ -25,7 +25,7 @@ import {
 import { CensusDocument, CensusTransitionsDocument } from '@/graphql-types'
 import { rendererOf, reveal } from '@/renderers'
 import { query } from '@/resources/api'
-import { entryTitle, seriesOf, valueLabel, withValue } from '@/resources/census'
+import { analyzedOnly, entryTitle, seriesOf, valueLabel, withValue } from '@/resources/census'
 import { propTitle } from '@/resources/format'
 import { childSelector, collection, parseSelector } from '@/resources/selector'
 import { useManifestStore } from '@/stores/manifests'
@@ -79,12 +79,21 @@ const { data, error, loading, reload } = useAsync(
   }
 )
 const columns = computed(() => {
-  const all = data.value ?? []
+  const all = analyzedOnly(data.value ?? [])
   return state.value.known && spec.value ? withValue(all) : all
 })
 const series = computed(() => seriesOf(columns.value, spec.value?.type === 'int'))
 const isPartial = computed(() => !!spec.value && data.value?.some(({ without }) => without > 0))
-const isEmpty = computed(() => !!data.value && data.value.every(({ total }) => total === 0))
+const isEmpty = computed(
+  () => !!data.value && data.value.every(({ analyzed, total }) => analyzed && total === 0)
+)
+const unanalyzed = computed(() => data.value?.filter(({ analyzed }) => !analyzed) ?? [])
+/** Of the list below the chart, that such commits make too short */
+const unanalyzedListed = computed(() => {
+  const { cell, base, target } = state.value
+  const listed = cell ? [cell.commit] : [base, target]
+  return unanalyzed.value.filter(({ commit }) => listed.includes(commit.hash))
+})
 
 // ===================================================================
 // FORM
@@ -272,9 +281,13 @@ function inspect(selector: string) {
       <NEmpty
         v-else-if="isEmpty"
         class="empty"
-        :description="`Nothing to count in ${directoryText}: it is in none of these commits, or was not analyzed`"
+        :description="`Nothing to count in ${directoryText}, in any of these commits`"
       />
       <template v-else-if="data">
+        <NAlert v-if="unanalyzed.length > 0" type="warning">
+          {{ unanalyzed.length }} of {{ data.length }} commits are partly analyzed: their numbers
+          would be too low, and are not shown.
+        </NAlert>
         <CensusChart
           :columns="columns"
           :drawn="series"
@@ -313,6 +326,10 @@ function inspect(selector: string) {
           </label>
         </div>
 
+        <NAlert v-if="(state.cell || compared) && unanalyzedListed.length > 0" type="warning">
+          Partly analyzed: {{ unanalyzedListed.map(({ commit }) => commit.name).join(', ') }}. This
+          list is not complete.
+        </NAlert>
         <CensusItems
           v-if="state.cell || compared"
           :of="of"

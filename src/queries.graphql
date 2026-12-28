@@ -196,6 +196,7 @@ query Lifespans($kind: String!, $first: Int!, $after: String) {
         date
       }
       commitCount
+      partialCount
       references {
         ...ReferenceFields
       }
@@ -263,6 +264,7 @@ query Census($of: CensusInput!, $commits: [String!], $range: CommitRange) {
       name
       date
     }
+    analyzed
     total
     without
     values {

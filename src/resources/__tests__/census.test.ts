@@ -1,8 +1,16 @@
 import { expect, it } from 'vitest'
-import { formatShare, layersOf, seriesOf, withValue, type CensusColumn } from '../census'
+import {
+  analyzedOnly,
+  formatShare,
+  layersOf,
+  seriesOf,
+  withValue,
+  type CensusColumn
+} from '../census'
 
 const column = (without: number, ...counts: [string, number][]): CensusColumn => ({
   commit: { hash: 'h', name: 'n', date: '2020' },
+  analyzed: true,
   without,
   total: without + counts.reduce((sum, [, count]) => sum + count, 0),
   values: counts.map(([value, count]) => ({ value, count }))
@@ -81,4 +89,12 @@ it('keeps the size that stands out apart from close ones', () => {
 
 it('leaves out the items without a value', () => {
   expect(withValue([column(6, ['1', 3], ['0', 1])])[0]).toMatchObject({ total: 4, without: 0 })
+})
+
+it('forgets the numbers of a commit that was not fully analyzed', () => {
+  const partial = { ...column(1, ['a', 2]), analyzed: false }
+  expect(analyzedOnly([column(0, ['a', 5]), partial])).toEqual([
+    column(0, ['a', 5]),
+    { ...partial, total: 0, without: 0, values: [] }
+  ])
 })

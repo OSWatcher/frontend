@@ -62,6 +62,7 @@ const select = (series: Series, column: number) =>
     ? props.showAll || emit('toggleAll')
     : emit('select', { commit: props.columns[column].commit.hash, value: series.value })
 
+const PARTIAL = 'Partly analyzed'
 const numberOf = ({ counts }: Series, column: number, shares = props.shares) =>
   shares
     ? formatShare(counts[column], props.columns[column].total)
@@ -102,6 +103,8 @@ const width = computed(() => {
             v-for="(layers, column) in bars"
             :key="columns[column].commit.hash"
             :style="{ width }"
+            :class="{ partial: !columns[column].analyzed }"
+            :title="columns[column].analyzed ? undefined : PARTIAL"
           >
             <svg :height="HEIGHT + 1" :style="{ width }">
               <line
@@ -131,8 +134,10 @@ const width = computed(() => {
         </tr>
         <tr class="names">
           <th class="side"><slot name="corner" /></th>
-          <th v-for="{ commit } in columns" :key="commit.hash" scope="col">
-            <span :title="`${commit.name}, ${commit.date.slice(0, 10)}`">{{ commit.name }}</span>
+          <th v-for="{ commit, analyzed } in columns" :key="commit.hash" scope="col">
+            <span :title="`${commit.name}, ${commit.date.slice(0, 10)}`"
+              >{{ commit.name }}<small v-if="!analyzed"> {{ PARTIAL }}</small></span
+            >
           </th>
         </tr>
       </thead>
@@ -167,7 +172,7 @@ const width = computed(() => {
               {{ numberOf(series, column) }}
             </button>
             <span v-else class="number" :class="{ zero: count === 0 }">{{
-              numberOf(series, column) || '–'
+              (columns[column].analyzed && numberOf(series, column)) || '–'
             }}</span>
           </td>
         </tr>
@@ -175,8 +180,8 @@ const width = computed(() => {
       <tfoot>
         <tr>
           <th class="side" scope="row">All</th>
-          <td v-for="{ commit, total } in columns" :key="commit.hash">
-            <span class="number">{{ total.toLocaleString('en') }}</span>
+          <td v-for="{ commit, analyzed, total } in columns" :key="commit.hash">
+            <span class="number">{{ analyzed ? total.toLocaleString('en') : '?' }}</span>
           </td>
         </tr>
       </tfoot>
@@ -237,6 +242,19 @@ text {
 
 line {
   stroke: #e5e7eb;
+}
+
+.partial {
+  background: repeating-linear-gradient(135deg, #f3f4f6 0 6px, #d1d5db 6px 8px);
+  background-clip: content-box;
+}
+
+.bars .partial {
+  padding: 0 7%;
+}
+
+small {
+  color: #92400e;
 }
 
 .segment {

@@ -302,6 +302,7 @@ export type LifespansQuery = {
       branch: string
       selectors: Array<string>
       commitCount: number
+      partialCount: number
       node: { kind: string; hash: string; props: Record<string, unknown> }
       first: { hash: string; name: string; date: string }
       last: { name: string; date: string }
@@ -377,6 +378,7 @@ export type CensusQueryVariables = Exact<{
 
 export type CensusQuery = {
   census: Array<{
+    analyzed: boolean
     total: number
     without: number
     commit: { hash: string; name: string; date: string }
@@ -1455,6 +1457,7 @@ export const LifespansDocument = {
                         }
                       },
                       { kind: 'Field', name: { kind: 'Name', value: 'commitCount' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'partialCount' } },
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'references' },
@@ -1923,6 +1926,7 @@ export const CensusDocument = {
                     ]
                   }
                 },
+                { kind: 'Field', name: { kind: 'Name', value: 'analyzed' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'total' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'without' } },
                 {

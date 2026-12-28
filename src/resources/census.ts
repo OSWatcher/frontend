@@ -111,6 +111,12 @@ export function seriesOf(columns: CensusColumn[], isNumber = false): Series[] {
 export const withValue = (columns: CensusColumn[]): CensusColumn[] =>
   columns.map((column) => ({ ...column, total: column.total - column.without, without: 0 }))
 
+/** The numbers of a commit that was not fully analyzed are too low: without them, nobody compares them. */
+export const analyzedOnly = (columns: CensusColumn[]): CensusColumn[] =>
+  columns.map((column) =>
+    column.analyzed ? column : { ...column, total: 0, without: 0, values: [] }
+  )
+
 /** From the bottom to the top of the bar of each column, as counts or as parts of 1. */
 export function layersOf(columns: CensusColumn[], series: Series[], shares: boolean) {
   const counts = new Map(series.map(({ key, counts }) => [key, counts]))

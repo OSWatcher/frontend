@@ -155,6 +155,7 @@ describe('every node of a kind', () => {
     first: commits[0],
     last: commits[1],
     commitCount: 2,
+    partialCount: branch === 'old' ? 5 : 0,
     references
   })
   beforeEach(() => {
@@ -175,6 +176,9 @@ describe('every node of a kind', () => {
     expect(wrapper.text()).toContain('2 of 2, one row per branch')
     expect(wrapper.findAll('td')[0].text()).toBe('main')
     expect(wrapper.text()).toContain('Number: N-a')
+    expect(wrapper.findAll('td').map((cell) => cell.text())).toEqual(
+      expect.arrayContaining(['2', '2 (5 partly analyzed)'])
+    )
     expect(wrapper.text()).toMatch(/2020-01-01\s*v1/)
     expect(wrapper.text()).toMatch(/2021-01-01\s*v2/)
     expect(wrapper.text()).toMatch(/x:\s*Recalled since 2021-03-04/)
@@ -240,9 +244,16 @@ it('the matrix is operated with the keyboard', async () => {
 
 describe('the census', () => {
   const census = [
-    { commit: commits[1], total: 4, without: 1, values: [{ value: '32', count: 3 }] },
+    {
+      commit: commits[1],
+      analyzed: true,
+      total: 4,
+      without: 1,
+      values: [{ value: '32', count: 3 }]
+    },
     {
       commit: commits[0],
+      analyzed: true,
       total: 4,
       without: 0,
       values: [
@@ -288,13 +299,43 @@ describe('the census', () => {
       { value: '1', count: 2 },
       { value: '0', count: 1 }
     ]
-    answers.Census = () => ({ census: [{ commit: commits[0], total: 4, without: 1, values }] })
+    answers.Census = () => ({
+      census: [{ commit: commits[0], analyzed: true, total: 4, without: 1, values }]
+    })
     const { wrapper } = await open(CensusView, '/census?branch=main&at=/::CARS&prop=is_sold')
     expect(rows(wrapper).map(([legend]) => legend)).toEqual([
       'Is sold: yes',
       'Is sold: no',
       'No value'
     ])
+  })
+
+  it('does not show the numbers of a commit that is partly analyzed', async () => {
+    const partial = { ...census[1], analyzed: false, values: [{ value: '99', count: 4 }] }
+    answers.Census = () => ({ census: [census[0], partial] })
+    const { router, wrapper } = await open(CensusView, path)
+    expect(wrapper.text()).toContain('1 of 2 commits are partly analyzed')
+    expect(rows(wrapper)).toEqual([
+      ['0x20', '3', '–'],
+      ['No value', '1', '–']
+    ])
+    expect(wrapper.findAll('tfoot td').map((total) => total.text())).toEqual(['4', '?'])
+    expect(wrapper.text()).not.toContain('This list is not complete')
+
+    answers.CensusItems = () => ({ censusItems: { next: null, items: [] } })
+    await router.push(`${path}&in=c1&value=99`)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Partly analyzed: v1. This list is not complete')
+  })
+
+  it('tells nothing to count from nothing analyzed', async () => {
+    const none = { commit: commits[0], analyzed: true, total: 0, without: 0, values: [] }
+    answers.Census = () => ({ census: [none] })
+    expect((await open(CensusView, path)).wrapper.text()).toContain('Nothing to count in /usr')
+    answers.Census = () => ({ census: [{ ...none, analyzed: false }] })
+    const { wrapper } = await open(CensusView, path)
+    expect(wrapper.text()).toContain('1 of 1 commits are partly analyzed')
+    expect(wrapper.text()).not.toContain('Nothing to count')
   })
 
   it('puts the given commits in the order of their dates, a branch in its own', async () => {
