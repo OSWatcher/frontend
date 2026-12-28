@@ -44,6 +44,15 @@ describe('catalog', () => {
   })
 })
 
+it('names the kinds that a list would mix up', () => {
+  const kinds = ['CarSeat', 'CarFrontDoor', 'Car', 'Dir', 'File', 'Box', 'Toy']
+  expect(kinds.map((kind) => catalog.groupOf(kind))).toEqual([
+    { title: 'Seat', rank: 0 },
+    { title: 'Front door', rank: 1 },
+    ...Array(5).fill(null)
+  ])
+})
+
 describe('properties', () => {
   const [price] = catalog.propsOf(['Toy'])
   const [address] = catalog.propsOf(['Mark'])

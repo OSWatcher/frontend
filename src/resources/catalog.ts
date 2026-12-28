@@ -1,4 +1,5 @@
 import type { ManifestsQuery } from '@/graphql-types'
+import { propTitle } from './format'
 
 type Manifest = ManifestsQuery['manifests'][number]
 export type PropSpec = Manifest['kinds'][number]['props'][number]
@@ -64,6 +65,24 @@ export class Catalog {
 
   isContainer(kind: string): boolean {
     return this.children.has(kind)
+  }
+
+  /**
+   * What tells this kind from the others that are below the same one: a list shows containers and
+   * leaves differently, but not two kinds of leaves. Null when there is no such other kind.
+   */
+  groupOf(kind: string): { title: string; rank: number } | null {
+    for (const [parent, kinds] of this.children) {
+      const alike = kinds.filter((other) => this.isContainer(other) === this.isContainer(kind))
+      if (alike.length < 2 || !alike.includes(kind)) continue
+      // `BoxLargeLid` below `Box` → `Large lid`
+      const words = (kind.startsWith(parent) && kind.slice(parent.length)) || kind
+      return {
+        title: propTitle(words.replace(/(?<=[a-z])(?=[A-Z])/g, '_').toLowerCase()),
+        rank: kinds.indexOf(kind)
+      }
+    }
+    return null
   }
 
   /** The kinds an entry point leads to, and all that is below them. */

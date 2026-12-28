@@ -219,6 +219,7 @@ function renderNote({ parent, level }: Extract<ListItem, { type: 'note' }>) {
 function renderName(item: ListItem) {
   const indent = { paddingLeft: `${item.depth * 24}px` }
   if (item.type === 'note') return h('div', { class: 'name note', style: indent }, renderNote(item))
+  if (item.type === 'group') return h('strong', { class: 'name', style: indent }, item.title)
   const { row, open } = item
   const isOpenable = !!expand && row.hasChildren
   return h('div', { class: 'name', style: indent }, [
@@ -262,7 +263,7 @@ const MAX_COLUMNS = 7
 const shownSpecs = computed(() =>
   specs.filter((spec) =>
     items.value.some((item) => {
-      if (item.type === 'note') return false
+      if (item.type !== 'row') return false
       const { before, after, name } = item.row
       const text = formatChange(spec, before, after, formatProp)
       return text !== '' && text !== name
@@ -321,7 +322,7 @@ const columns = computed<DataTableColumns<ListItem>>(() => [
 ])
 
 function rowProps(item: ListItem) {
-  if (item.type === 'note') return {}
+  if (item.type !== 'row') return {}
   const { row } = item
   return {
     class: [

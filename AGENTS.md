@@ -65,6 +65,8 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 - Tabs are the entry points of the manifests with a `display`, when the commit has such a resource.
   Entry points without one are attributes, shown in the details of the selected item.
 - `src/__tests__/genericity.test.ts` fails when a resource is named outside of `src/renderers/struct/`.
+- Below an opened item, or in its own page, two kinds that would look the same (both containers, or both leaves) are
+  in groups named after their kind: `Catalog.groupOf`.
 - To add a display mode, write a component that takes `RendererProps` and add one line to `renderers`
   in `src/renderers/index.ts`. A list with something more is `ResourceListing` and its `panels` slot, as
   in `StructRenderer.vue`. An unknown display is shown as a tree.

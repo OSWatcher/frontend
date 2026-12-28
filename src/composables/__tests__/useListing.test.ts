@@ -31,11 +31,12 @@ function list(patch: object, commits: Commits = { base: null, target: 'new' }, n
     )
   )!
   const lines = () =>
-    listing.items.value.map((item) =>
-      item.type === 'row'
-        ? '  '.repeat(item.depth) + item.row.name
-        : `${'  '.repeat(item.depth)}[${item.level.error || (item.level.next ? 'more' : 'empty')}]`
-    )
+    listing.items.value.map((item) => {
+      const indent = '  '.repeat(item.depth)
+      if (item.type === 'row') return indent + item.row.name
+      if (item.type === 'group') return `${indent}${item.title}:`
+      return `${indent}[${item.level.error || (item.level.next ? 'more' : 'empty')}]`
+    })
   return { state, listing, lines }
 }
 
@@ -145,6 +146,43 @@ describe('a listing of two commits', () => {
     await flushPromises()
     expect(lines()).toEqual(['alphabet'])
     expect(listing.root.value.total).toBe(1)
+  })
+
+  it('puts the kinds that look the same in groups, in the order of the manifest', async () => {
+    const change = (kind: string, name: string) => ({
+      status: 'ADDED',
+      kind,
+      names: [name],
+      after: node(kind, `${kind} ${name}`)
+    })
+    // The API sorts by name, whatever the kind is
+    const pages: Record<string, object> = {
+      root: { next: null, items: [change('Car', 'car')] },
+      car: {
+        next: 'more',
+        items: [
+          change('CarFrontDoor', 'a'),
+          change('CarSeat', 'a'),
+          change('CarFrontDoor', 'b'),
+          change('CarSeat', 'c')
+        ]
+      }
+    }
+    answers.Diff = ({ target }) => ({ diff: pages[target.hash ? 'car' : 'root'] })
+    const { listing, lines } = list({ at: '/f::CARS', open: ['car'] }, commits)
+    await flushPromises()
+    expect(lines()).toEqual([
+      'car',
+      '  Seat:',
+      '  a',
+      '  c',
+      '  Front door:',
+      '  a',
+      '  b',
+      '  [more]'
+    ])
+    const keys = listing.items.value.map(({ key }) => key)
+    expect(new Set(keys).size).toBe(keys.length)
   })
 
   it('compares an item that is only on one side with nothing', async () => {

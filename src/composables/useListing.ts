@@ -18,6 +18,8 @@ interface Level {
 
 export type ListItem = { key: string; depth: number } & (
   | { type: 'row'; row: Row; open: boolean }
+  /** Above the items of one kind */
+  | { type: 'group'; title: string }
   /** Below an opened item: it is loading, it failed, or it has more items than listed */
   | { type: 'note'; parent: Row; level: Level }
 )
@@ -122,13 +124,21 @@ export function useListing(
     const { at, open } = state()
     const opened = new Set(open)
     const list: ListItem[] = []
-    const add = (rows: Row[], depth: number) => {
-      for (const row of rows) {
+    const rank = ({ kind }: Row) => catalog.groupOf(kind)?.rank ?? -1
+    const add = (rows: Row[], depth: number, parent = ROOT) => {
+      const isGrouped = rows.some((row) => rank(row) >= 0)
+      let group: string | undefined
+      for (const row of isGrouped ? [...rows].sort((a, b) => rank(a) - rank(b)) : rows) {
+        const title = catalog.groupOf(row.kind)?.title
+        if (title && title !== group) {
+          list.push({ type: 'group', key: `${parent} group ${title}`, depth, title })
+        }
+        group = title
         const isOpen = opened.has(relativeTo(at, row.selector)) && row.hasChildren
         list.push({ type: 'row', key: row.key, depth, row, open: isOpen })
         if (!nested || !isOpen) continue
         const level = levels.value.get(row.key) ?? EMPTY
-        add(level.rows, depth + 1)
+        add(level.rows, depth + 1, row.key)
         if (level.loading || level.error || level.next || level.rows.length === 0) {
           list.push({ type: 'note', key: `${row.key} note`, depth: depth + 1, parent: row, level })
         }
