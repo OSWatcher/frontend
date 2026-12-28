@@ -21,6 +21,7 @@ import {
   DownloadOutline,
   FolderOutline,
   GridOutline,
+  ListOutline,
   LocateOutline,
   SearchOutline,
   StatsChartOutline,
@@ -28,7 +29,13 @@ import {
 } from '@vicons/ionicons5'
 import { ChangeStatus } from '@/graphql-types'
 import { useInspectorRoute } from '@/composables/useInspectorRoute'
-import { censusLink, matrixLink, provenanceLink, timelineLink } from '@/composables/useSpanRoute'
+import {
+  censusLink,
+  lifespansLink,
+  matrixLink,
+  provenanceLink,
+  timelineLink
+} from '@/composables/useSpanRoute'
 import { useDebounced } from '@/composables/useDebounced'
 import { PAGE, useListing, type ListItem } from '@/composables/useListing'
 import type { RendererProps } from '@/renderers'
@@ -367,6 +374,14 @@ const count = computed(() => {
       </RouterLink>
       <RouterLink :to="censusLink(span, state.at)" class="heatmap-link">
         <NIcon :component="StatsChartOutline" /> Census
+      </RouterLink>
+      <RouterLink
+        v-for="kind in catalog.isReferred(entry.kinds) ? entry.kinds : []"
+        :key="kind"
+        :to="lifespansLink(kind)"
+        class="heatmap-link"
+      >
+        <NIcon :component="ListOutline" /> Everywhere
       </RouterLink>
       <template v-if="commits.base">
         <DiffStatusFilter

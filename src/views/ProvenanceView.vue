@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { NAlert, NBreadcrumb, NBreadcrumbItem, NButton, NEmpty, NSpin } from 'naive-ui'
+import LifespanTable from '@/components/LifespanTable.vue'
 import { useAsync } from '@/composables/useAsync'
 import { text } from '@/composables/useInspectorRoute'
 import { usePages } from '@/composables/usePages'
@@ -13,7 +14,10 @@ import { branchOfCommits } from '@/resources/branches'
 import { describeSelector, parseSelector } from '@/resources/selector'
 import { useManifestStore } from '@/stores/manifests'
 
-/** Where else the exact same content is. The URL has its hash, and where it was seen (`at`). */
+/**
+ * Where else the exact same content is. The URL has its hash, and where it was seen (`at`).
+ * Without a hash, it is about everything of this kind.
+ */
 type Occurrence = ProvenanceQuery['provenance']['items'][number]
 
 const PAGE = 200
@@ -35,7 +39,7 @@ const { pages, loading, error, count, next, reload } = usePages(
   () => wanted.value
 )
 const { data: owners, error: ownersError } = useAsync(
-  () => true,
+  () => node.value.hash || null,
   async () => branchOfCommits(await query(CommitGraphDocument, {}))
 )
 
@@ -79,13 +83,17 @@ const loadMore = () => router.replace({ query: { ...route.query, rows: count.val
         >
         <NBreadcrumbItem :clickable="false">Provenance</NBreadcrumbItem>
       </NBreadcrumb>
-      <h2>Everywhere this exact content is</h2>
-      <p>
+      <h2>{{ node.hash ? 'Everywhere this exact content is' : `Every ${node.kind}` }}</h2>
+      <p v-if="node.hash">
         <template v-if="at">Seen as {{ describeSelector(at) }}. </template>
         {{ node.kind }} <code>{{ node.hash }}</code>
       </p>
     </header>
-    <div class="body">
+    <template v-if="!node.hash">
+      <NAlert v-if="manifestError" type="error">{{ manifestError }}</NAlert>
+      <LifespanTable v-if="manifests.catalog" :catalog="manifests.catalog" :kind="node.kind" />
+    </template>
+    <div v-else class="body">
       <NAlert
         v-if="error || ownersError || manifestError"
         type="error"

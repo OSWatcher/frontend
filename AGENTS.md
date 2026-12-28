@@ -53,7 +53,7 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 | `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from), `matrix.ts` (rows × commits), `census.ts` (values × commits), `branches.ts` (the branch of a commit) |
 | `src/renderers/` | `index.ts`: which component shows a `display`. `struct/`: the C view and its diff |
 | `src/components/ResourceListing.vue` | The list behind every display: tree or flat, one commit or two |
-| `src/components/` | Also `NodeDetails` (selected item), `MatrixGrid` (virtualised), `TimelineAxis`, `CensusChart` (stacked bars over their table), `CensusItems` (what is behind a number), `SpanBar` (branch or commits of a view), `SearchModal`, `CommitGraph` |
+| `src/components/` | Also `NodeDetails` (selected item), `MatrixGrid` (virtualised), `TimelineAxis`, `CensusChart` (stacked bars over their table), `CensusItems` (what is behind a number), `ReferenceList` (since when something refers to a node: the `refs` of the manifests), `LifespanTable` (every node of a kind), `SpanBar` (branch or commits of a view), `SearchModal`, `CommitGraph` |
 | `src/composables/` | `useInspectorRoute` and `useSpanRoute` (the state in the URL, and the links to every view), `useListing` (paging, opened items), `usePages`, `useAsync` |
 | `src/queries.graphql` | Every GraphQL operation |
 | `src/graphql-types.ts` | Generated, do not edit |
@@ -82,7 +82,7 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 | `/compare` | The same matrix for the given commits (`commit`, repeated), from any branch |
 | `/timeline` | Life of one item (`at`, `kind`), in a `branch` or in the given commits |
 | `/census` | How many items of an entry point have each value of a property, in every commit of a `branch` or in the given ones, and which changed |
-| `/provenance` | Every commit and path with the same content (`kind`, `hash`) |
+| `/provenance` | Every commit and path with the same content (`kind`, `hash`). Without `hash`: every node of a kind, with its first and last commit in each branch, and what refers to it |
 
 The URL is the only view state. Read and change it through `useInspectorRoute`, never keep a copy. For the last five views, it is
 `useSpanRoute`, which also builds the links (`matrixLink`, `timelineLink`, `censusLink`, `provenanceLink`, `inspectLink`).
@@ -101,6 +101,7 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `known` | Census: leaves out the items without a value |
 | `in`, `value` | Census: lists the items of a commit with this value, or without a value when there is no `value` |
 | `base`, `target`, `was`, `now` | Census: lists the items whose value changed between two commits, from `was` to `now` only when one is there |
+| `filter`, `referred` | `/provenance` without `hash`: words of any column, and only what something refers to |
 | `filter`, `status` (repeated), `rows` | Part of a name, `ADDED`/`MODIFIED`/`REMOVED`, number of listed items |
 | `search`, `in` (repeated), `case` | Search modal: term, titles of the tabs to search, case sensitive |
 

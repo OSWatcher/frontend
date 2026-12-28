@@ -17,6 +17,14 @@ const edge = (from: string, rel: string, to: string, display?: string, title?: s
   title
 })
 
+const prop = (name: string, type: string, format?: string, refs: PropRef[] = []) => ({
+  name,
+  type,
+  format,
+  refs
+})
+type PropRef = ManifestsQuery['manifests'][number]['kinds'][number]['props'][number]['refs'][number]
+
 export const MANIFESTS: ManifestsQuery['manifests'] = [
   {
     name: 'files',
@@ -34,9 +42,9 @@ export const MANIFESTS: ManifestsQuery['manifests'] = [
     name: 'toys',
     kinds: [
       { name: 'Box', props: [] },
-      { name: 'Toy', props: [{ name: 'unit_price', type: 'int', format: 'hex' }] },
-      { name: 'Mark', props: [{ name: 'address', type: 'string', format: 'hex' }] },
-      { name: 'Mime', props: [{ name: 'mime', type: 'string' }] }
+      { name: 'Toy', props: [prop('unit_price', 'int', 'hex')] },
+      { name: 'Mark', props: [prop('address', 'string', 'hex')] },
+      { name: 'Mime', props: [prop('mime', 'string')] }
     ],
     edges: [
       edge('File', 'BOXES', 'Box', 'tree', 'Registry'),
@@ -49,13 +57,31 @@ export const MANIFESTS: ManifestsQuery['manifests'] = [
   },
   {
     name: 'seals',
-    kinds: [{ name: 'Seal', props: [{ name: 'mode', type: 'string' }] }],
+    kinds: [{ name: 'Seal', props: [prop('mode', 'string')] }],
     edges: [edge('Dir', 'SEALS', 'Seal', 'table', 'Seals')]
+  },
+  {
+    name: 'recalls',
+    kinds: [
+      {
+        name: 'Plate',
+        props: [
+          prop('number', 'string', undefined, [
+            { kind: 'Recall', prop: 'number', title: 'Recalled' }
+          ])
+        ]
+      },
+      { name: 'Recall', props: [prop('number', 'string')] }
+    ],
+    edges: [
+      edge('File', 'PLATES', 'Plate', 'tree', 'Plates'),
+      edge('File', 'RECALLS', 'Recall', 'table', 'Recalls')
+    ]
   },
   {
     name: 'cars',
     kinds: [
-      { name: 'Car', props: [{ name: 'is_sold', type: 'int', format: 'flag' }] },
+      { name: 'Car', props: [prop('is_sold', 'int', 'flag')] },
       { name: 'CarSeat', props: [] },
       { name: 'CarFrontDoor', props: [] }
     ],
@@ -73,6 +99,22 @@ export const node = (kind: string, hash: string, props = {}, hasChildren = false
   props,
   hasChildren,
   entryPoints: []
+})
+
+/** What refers to a node: something of v2, that v3 does not have any more when it is over */
+export const recall = (names: string[], current: boolean) => ({
+  names,
+  prop: 'number',
+  value: 'X-1',
+  title: 'Recalled',
+  targetKind: 'Recall',
+  current,
+  branch: 'recalls',
+  first: {
+    selector: '/list::RECALLS/X-1',
+    commit: { hash: 'r1', name: 'recalls-1', date: '2021-03-04T00:00:00Z' }
+  },
+  last: { commit: { name: 'recalls-2', date: '2022-05-06T00:00:00Z' } }
 })
 
 type Answer = (variables: any) => unknown

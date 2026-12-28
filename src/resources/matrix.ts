@@ -1,5 +1,10 @@
 import { schemeSet3 } from 'd3'
-import { ChangeStatus, ResolutionState, type MatrixQuery } from '@/graphql-types'
+import {
+  ChangeStatus,
+  ResolutionState,
+  type MatrixQuery,
+  type ReferenceFieldsFragment
+} from '@/graphql-types'
 import type { Catalog } from './catalog'
 import { formatProp, propTitle, shortHash, type PropFormatter } from './format'
 
@@ -10,6 +15,8 @@ export interface Version {
   kind: string
   hash: string
   props: Record<string, unknown>
+  /** What refers to it, when it was asked for */
+  references?: ReferenceFieldsFragment[]
 }
 
 /** In a cell: nothing is there, or nobody looked */
@@ -33,13 +40,18 @@ export function toLine({ name, selector, distinctHashes, cells }: Matrix['rows']
     selector,
     versions,
     distinctHashes,
-    cells: cells.map(({ state, kind, hash, props }) => {
+    cells: cells.map(({ state, kind, hash, props, references }) => {
       if (state === ResolutionState.NotExtracted) return UNKNOWN
       if (state === ResolutionState.Absent) return ABSENT
       const known = versions.findIndex((v) => v.hash === hash && v.kind === kind)
       return known >= 0
         ? known
-        : versions.push({ kind: kind!, hash: hash!, props: props ?? {} }) - 1
+        : versions.push({
+            kind: kind!,
+            hash: hash!,
+            props: props ?? {},
+            references: references ?? []
+          }) - 1
     })
   }
 }

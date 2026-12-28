@@ -146,6 +146,12 @@ export const provenanceLink = (
   query: { ...writeSpan({ branch, at, kind }), hash }
 })
 
+/** Every node of a kind, with when each branch has it. */
+export const lifespansLink = (kind: string): RouteLocationRaw => ({
+  path: '/provenance',
+  query: { kind }
+})
+
 export const inspectLink = (
   commit: string,
   state: Partial<InspectorState>,

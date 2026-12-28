@@ -15,6 +15,8 @@ describe('catalog', () => {
       ['LAYOUTS', 'Structs', 'struct'],
       ['TYPE', '', null],
       ['SEALS', 'Seals', 'table'],
+      ['PLATES', 'Plates', 'tree'],
+      ['RECALLS', 'Recalls', 'table'],
       ['CARS', 'Cars', 'tree']
     ])
   })

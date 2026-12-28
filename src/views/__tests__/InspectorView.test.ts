@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { answers, node, resetApi } from '@/tests/toyApi'
+import { answers, node, recall, resetApi } from '@/tests/toyApi'
 import InspectorView from '../InspectorView.vue'
 
 vi.mock('@/graphql-client', async () => ({
@@ -116,5 +116,28 @@ describe('InspectorView', () => {
     const { wrapper, tabs } = await open('/inspect/a?select=notes')
     expect(wrapper.find('.details dl').text()).toMatch(/Mime\s*text\/x/)
     expect(tabs()).toEqual(['Filesystem'])
+  })
+  it('shows since when something refers to the item, and to what is below it', async () => {
+    answers.Resolve = () => ({
+      resolve: [{ state: 'FOUND', node: node('Plate', 'h', { number: 'X-1' }) }]
+    })
+    answers.References = ({ of }) => ({
+      references: of.hash === 'h' ? [recall([], true), recall(['copy'], false)] : null
+    })
+    const { wrapper } = await open('/inspect/a?at=/car::PLATES&select=plate')
+    const details = wrapper.find('.details')
+    expect(details.text()).toMatch(/NumberX-1\s*Recalled since 2021-03-04\s*\(recalls-1\)/)
+    expect(details.text()).toMatch(
+      /Below it\s*copy:\s*Recalled since 2021-03-04\s*to 2022-05-06, no longer/
+    )
+    const links = details.findAll('a').map((a) => decodeURIComponent(a.attributes('href')!))
+    expect(links).toContain('/timeline?branch=recalls&at=/list::RECALLS/X-1&kind=Recall')
+  })
+
+  it('does not ask what refers to an item that nothing can refer to', async () => {
+    answers.Resolve = () => ({ resolve: [{ state: 'FOUND', node: node('File', 'h') }] })
+    answers.References = () => Promise.reject(new Error('asked'))
+    const { wrapper } = await open('/inspect/a?select=notes')
+    expect(wrapper.find('.details dl').text()).toContain('File')
   })
 })

@@ -36,6 +36,11 @@ query Manifests {
         name
         type
         format
+        refs {
+          kind
+          prop
+          title
+        }
       }
     }
     edges {
@@ -142,6 +147,62 @@ query Resolve($targets: [ResolveTarget!]!, $ignoreCase: Boolean!) {
   }
 }
 
+fragment ReferenceFields on Reference {
+  names
+  prop
+  value
+  title
+  targetKind
+  current
+  branch
+  first {
+    selector
+    commit {
+      hash
+      name
+      date
+    }
+  }
+  last {
+    commit {
+      name
+      date
+    }
+  }
+}
+
+query References($of: NodeRef!) {
+  references(of: $of) {
+    ...ReferenceFields
+  }
+}
+
+query Lifespans($kind: String!, $first: Int!, $after: String) {
+  lifespans(kind: $kind, first: $first, after: $after) {
+    next
+    items {
+      node {
+        ...VersionFields
+      }
+      branch
+      selectors
+      first {
+        hash
+        name
+        date
+      }
+      last {
+        name
+        date
+      }
+      commitCount
+      references {
+        ...ReferenceFields
+      }
+    }
+  }
+}
+
 query Matrix(
   $rows: [MatrixRowInput!]
   $childrenOf: String
@@ -153,6 +214,7 @@ query Matrix(
   $first: Int!
   $after: String
   $withProps: Boolean!
+  $withReferences: Boolean = false
 ) {
   matrix(
     rows: $rows
@@ -186,6 +248,9 @@ query Matrix(
         kind
         hash
         props @include(if: $withProps)
+        references @include(if: $withReferences) {
+          ...ReferenceFields
+        }
       }
     }
   }

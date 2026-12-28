@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { NAlert, NButton, NSpin } from 'naive-ui'
+import ReferenceList from '@/components/ReferenceList.vue'
 import SpanBar from '@/components/SpanBar.vue'
 import TimelineAxis from '@/components/TimelineAxis.vue'
 import { useAsync } from '@/composables/useAsync'
@@ -40,14 +41,17 @@ const formatProp = computed(() => entry.value && rendererOf(entry.value).formatP
 const { data, error, loading, reload } = useAsync(
   () => {
     const { branch, commits, ignoreCase, at, kind } = state.value
-    return branch || commits.length > 0 ? { branch, commits, ignoreCase, at, kind } : null
+    if (!manifests.catalog || (!branch && commits.length === 0)) return null
+    const withReferences = manifests.catalog.isReferred(entry.value?.kinds ?? [])
+    return { branch, commits, ignoreCase, at, kind, withReferences }
   },
-  async ({ at, kind, ...span }) => {
+  async ({ at, kind, withReferences, ...span }) => {
     const { matrix } = await query(MatrixDocument, {
       ...columnsOf(span),
       rows: [{ selector: at, kind: kind || null }],
       ignoreCase: span.ignoreCase,
       withProps: true,
+      withReferences,
       first: 1
     })
     const line = toLine(matrix.rows[0])
@@ -180,7 +184,10 @@ const latest = computed(() => {
                   class="version"
                   :style="{ background: versionColor(moment.cell) }"
                 />
-                <template v-if="isChange(moment)">{{ whatChanged(moment) }}</template>
+                <template v-if="isChange(moment)">
+                  {{ whatChanged(moment) }}
+                  <ReferenceList :references="versionAt(moment.column)?.references ?? []" />
+                </template>
               </td>
               <td>
                 <RouterLink

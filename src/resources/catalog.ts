@@ -85,8 +85,15 @@ export class Catalog {
     return null
   }
 
+  /** Can something refer to a node of these kinds, or to what is below it? */
+  isReferred(kinds: string[]): boolean {
+    return this.kindsBelow({ kinds }).some((kind) =>
+      this.props.get(kind)?.some(({ refs }) => refs.length > 0)
+    )
+  }
+
   /** The kinds an entry point leads to, and all that is below them. */
-  kindsBelow({ kinds }: Entry): string[] {
+  kindsBelow({ kinds }: Pick<Entry, 'kinds'>): string[] {
     const seen = new Set(kinds)
     for (const kind of seen) this.children.get(kind)?.forEach((child) => seen.add(child))
     return [...seen]

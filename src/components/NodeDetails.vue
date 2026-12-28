@@ -6,11 +6,17 @@ import { CloseOutline } from '@vicons/ionicons5'
 import { useAsync } from '@/composables/useAsync'
 import { useInspectorRoute } from '@/composables/useInspectorRoute'
 import { provenanceLink, timelineLink } from '@/composables/useSpanRoute'
-import { ChildrenDocument, ResolutionState, ResolveDocument } from '@/graphql-types'
+import {
+  ChildrenDocument,
+  ReferencesDocument,
+  ResolutionState,
+  ResolveDocument
+} from '@/graphql-types'
 import { query, type Commits } from '@/resources/api'
 import type { Catalog, Entry } from '@/resources/catalog'
 import { formatProp as format, propTitle, type PropFormatter } from '@/resources/format'
 import { collection, parseSelector } from '@/resources/selector'
+import ReferenceList from './ReferenceList.vue'
 
 /** All that is known about the selected item, in each commit. */
 const props = defineProps<{
@@ -50,6 +56,27 @@ async function attributesOf({ kind, hash }: { kind: string; hash: string }) {
   return lists.flat()
 }
 
+async function referencesOf({ kind, hash }: { kind: string; hash: string }) {
+  if (!props.catalog.isReferred([kind])) return []
+  return (await query(ReferencesDocument, { of: { kind, hash } })).references ?? []
+}
+
+/** What the node says, with what refers to it */
+async function describe(node: { kind: string; hash: string; props: Record<string, unknown> }) {
+  const [attributes, references] = await Promise.all([attributesOf(node), referencesOf(node)])
+  return {
+    rows: [
+      ...props.catalog.propsOf([node.kind]).map((spec) => ({
+        title: propTitle(spec.name),
+        text: format(spec, node.props[spec.name], props.formatProp),
+        references: references.filter(({ names, prop }) => names.length === 0 && prop === spec.name)
+      })),
+      ...attributes.map((attribute) => ({ ...attribute, references: [] }))
+    ],
+    below: references.filter(({ names }) => names.length > 0)
+  }
+}
+
 const { data, error, loading } = useAsync(
   () => ({
     commits: props.commits,
@@ -68,13 +95,7 @@ const { data, error, loading } = useAsync(
         title: hashes.length > 1 ? ['Before', 'After'][i] : '',
         state,
         node,
-        props: node
-          ? props.catalog.propsOf([node.kind]).map((spec) => ({
-              title: propTitle(spec.name),
-              text: format(spec, node.props[spec.name], props.formatProp)
-            }))
-          : [],
-        attributes: node ? await attributesOf(node) : []
+        ...(node ? await describe(node) : { rows: [], below: [] })
       }))
     )
   }
@@ -114,12 +135,13 @@ const openResource = ({ rel }: Entry) => browse(collection(props.selector, rel!)
         <dl v-else-if="version.node">
           <dt>Kind</dt>
           <dd>{{ version.node.kind }}</dd>
-          <template
-            v-for="({ title, text }, i) in [...version.props, ...version.attributes]"
-            :key="i"
-          >
+          <template v-for="({ title, text, references }, i) in version.rows" :key="i">
             <dt>{{ title }}</dt>
-            <dd>{{ text }}</dd>
+            <dd>{{ text }}<ReferenceList :references="references" /></dd>
+          </template>
+          <template v-if="version.below.length > 0">
+            <dt>Below it</dt>
+            <dd><ReferenceList :references="version.below" /></dd>
           </template>
           <dt>Hash</dt>
           <dd>

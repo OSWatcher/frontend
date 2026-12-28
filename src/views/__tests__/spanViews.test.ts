@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Component } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { answers, resetApi } from '@/tests/toyApi'
+import { answers, recall, resetApi } from '@/tests/toyApi'
 import CensusView from '../CensusView.vue'
 import MatrixView from '../MatrixView.vue'
 import ProvenanceView from '../ProvenanceView.vue'
@@ -124,6 +124,70 @@ it('the timeline lists every commit, and links a change to its diff', async () =
   ])
   expect(wrapper.text()).toContain('Unit price: 0x10 → 0x20')
   expect(links()).toContain('/inspect/c2/vs/c3?branch=main&at=/box::BOXES/top&select=car&kind=Toy')
+})
+
+it('the timeline tells since when something refers to each version', async () => {
+  const plate = (hash: string, number: string, references: unknown[]) => ({
+    state: 'FOUND',
+    kind: 'Plate',
+    hash,
+    props: { number },
+    references
+  })
+  const cells = [plate('a', 'X-1', [recall([], true)]), plate('a', 'X-1', []), plate('b', 'Y', [])]
+  answers.Matrix = vi.fn(({ withReferences }) => {
+    expect(withReferences).toBe(true)
+    return { matrix: { ...matrix.matrix, rows: [{ ...car, cells }] } }
+  })
+  const { wrapper } = await open(TimelineView, '/timeline?branch=main&at=/car::PLATES/plate')
+  const rows = wrapper.findAll('tbody tr').map((row) => row.text())
+  expect(rows[2]).toContain('Recalled since 2021-03-04')
+  // Said once, not in the commits where nothing changed
+  expect(rows[1]).not.toContain('Recalled')
+  expect(rows[0]).not.toContain('Recalled')
+})
+
+describe('every node of a kind', () => {
+  const life = (hash: string, branch: string, references: unknown[]) => ({
+    node: { kind: 'Plate', hash, props: { number: `N-${hash}` } },
+    branch,
+    selectors: ['/car::PLATES/plate', '/van::PLATES/plate'],
+    first: commits[0],
+    last: commits[1],
+    commitCount: 2,
+    references
+  })
+  beforeEach(() => {
+    answers.Lifespans = ({ kind }) => ({
+      lifespans: {
+        next: null,
+        items:
+          kind === 'Plate'
+            ? [life('a', 'main', [recall(['x'], true), recall(['y'], true)]), life('b', 'old', [])]
+            : []
+      }
+    })
+  })
+
+  it('has its life in each branch, and the first thing that refers to it', async () => {
+    const { wrapper, links } = await open(ProvenanceView, '/provenance?kind=Plate')
+    expect(wrapper.find('h2').text()).toBe('Every Plate')
+    expect(wrapper.text()).toContain('2 of 2, one row per branch')
+    expect(wrapper.text()).toContain('Number: N-a')
+    expect(wrapper.text()).toMatch(/2020-01-01\s*v1/)
+    expect(wrapper.text()).toMatch(/2021-01-01\s*v2/)
+    expect(wrapper.text()).toMatch(/x:\s*Recalled since 2021-03-04/)
+    expect(wrapper.text()).not.toContain('y:')
+    expect(links()).toContain('/provenance?branch=main&at=/car::PLATES/plate&kind=Plate&hash=a')
+  })
+
+  it('is filtered by the URL', async () => {
+    const some = await open(ProvenanceView, '/provenance?kind=Plate&filter=n-b v2')
+    expect(some.wrapper.text()).toContain('1 of 2')
+    const referred = await open(ProvenanceView, '/provenance?kind=Plate&referred=1')
+    expect(referred.wrapper.text()).toContain('1 of 2')
+    expect(referred.wrapper.text()).toContain('Number: N-a')
+  })
 })
 
 it('the provenance groups the places by branch', async () => {

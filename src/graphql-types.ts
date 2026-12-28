@@ -159,7 +159,12 @@ export type ManifestsQuery = {
     name: string
     kinds: Array<{
       name: string
-      props: Array<{ name: string; type: string; format?: string | null }>
+      props: Array<{
+        name: string
+        type: string
+        format?: string | null
+        refs: Array<{ kind: string; prop: string; title: string }>
+      }>
     }>
     edges: Array<{
       from: string
@@ -254,6 +259,67 @@ export type ResolveQuery = {
   }>
 }
 
+export type ReferenceFieldsFragment = {
+  names: Array<string>
+  prop: string
+  value: string
+  title: string
+  targetKind: string
+  current: boolean
+  branch: string
+  first: { selector: string; commit: { hash: string; name: string; date: string } }
+  last: { commit: { name: string; date: string } }
+}
+
+export type ReferencesQueryVariables = Exact<{
+  of: NodeRef
+}>
+
+export type ReferencesQuery = {
+  references?: Array<{
+    names: Array<string>
+    prop: string
+    value: string
+    title: string
+    targetKind: string
+    current: boolean
+    branch: string
+    first: { selector: string; commit: { hash: string; name: string; date: string } }
+    last: { commit: { name: string; date: string } }
+  }> | null
+}
+
+export type LifespansQueryVariables = Exact<{
+  kind: Scalars['String']['input']
+  first: Scalars['Int']['input']
+  after?: InputMaybe<Scalars['String']['input']>
+}>
+
+export type LifespansQuery = {
+  lifespans: {
+    next?: string | null
+    items: Array<{
+      branch: string
+      selectors: Array<string>
+      commitCount: number
+      node: { kind: string; hash: string; props: Record<string, unknown> }
+      first: { hash: string; name: string; date: string }
+      last: { name: string; date: string }
+      references: Array<{
+        names: Array<string>
+        prop: string
+        value: string
+        title: string
+        targetKind: string
+        current: boolean
+        branch: string
+        first: { selector: string; commit: { hash: string; name: string; date: string } }
+        last: { commit: { name: string; date: string } }
+      }>
+    }>
+  }
+}
+
 export type MatrixQueryVariables = Exact<{
   rows?: InputMaybe<Array<MatrixRowInput> | MatrixRowInput>
   childrenOf?: InputMaybe<Scalars['String']['input']>
@@ -265,6 +331,7 @@ export type MatrixQueryVariables = Exact<{
   first: Scalars['Int']['input']
   after?: InputMaybe<Scalars['String']['input']>
   withProps: Scalars['Boolean']['input']
+  withReferences?: InputMaybe<Scalars['Boolean']['input']>
 }>
 
 export type MatrixQuery = {
@@ -286,6 +353,17 @@ export type MatrixQuery = {
         kind?: string | null
         hash?: string | null
         props?: Record<string, unknown> | null
+        references?: Array<{
+          names: Array<string>
+          prop: string
+          value: string
+          title: string
+          targetKind: string
+          current: boolean
+          branch: string
+          first: { selector: string; commit: { hash: string; name: string; date: string } }
+          last: { commit: { name: string; date: string } }
+        }> | null
       }>
     }>
   }
@@ -391,6 +469,70 @@ export const VersionFieldsFragmentDoc = {
     }
   ]
 } as unknown as DocumentNode<VersionFieldsFragment, unknown>
+export const ReferenceFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'ReferenceFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Reference' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'names' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'current' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'first' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'selector' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'last' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<ReferenceFieldsFragment, unknown>
 export const FetchBranchesDocument = {
   kind: 'Document',
   definitions: [
@@ -574,7 +716,19 @@ export const ManifestsDocument = {
                           selections: [
                             { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                             { kind: 'Field', name: { kind: 'Name', value: 'type' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'format' } }
+                            { kind: 'Field', name: { kind: 'Name', value: 'format' } },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'refs' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'title' } }
+                                ]
+                              }
+                            }
                           ]
                         }
                       }
@@ -1098,6 +1252,305 @@ export const ResolveDocument = {
     }
   ]
 } as unknown as DocumentNode<ResolveQuery, ResolveQueryVariables>
+export const ReferencesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'References' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'of' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeRef' } }
+          }
+        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'references' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'of' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'of' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'FragmentSpread', name: { kind: 'Name', value: 'ReferenceFields' } }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'ReferenceFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Reference' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'names' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'current' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'first' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'selector' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'last' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<ReferencesQuery, ReferencesQueryVariables>
+export const LifespansDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Lifespans' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'kind' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'after' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lifespans' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'kind' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'kind' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'after' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'next' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'node' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'VersionFields' }
+                            }
+                          ]
+                        }
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'selectors' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'first' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                          ]
+                        }
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'last' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                          ]
+                        }
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'commitCount' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'references' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'ReferenceFields' }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'VersionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeVersion' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'props' } }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'ReferenceFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Reference' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'names' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'current' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'first' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'selector' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'last' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<LifespansQuery, LifespansQueryVariables>
 export const MatrixDocument = {
   kind: 'Document',
   definitions: [
@@ -1176,6 +1629,12 @@ export const MatrixDocument = {
             kind: 'NonNullType',
             type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
           }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'withReferences' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
+          defaultValue: { kind: 'BooleanValue', value: false }
         }
       ],
       selectionSet: {
@@ -1290,10 +1749,98 @@ export const MatrixDocument = {
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'references' },
+                              directives: [
+                                {
+                                  kind: 'Directive',
+                                  name: { kind: 'Name', value: 'include' },
+                                  arguments: [
+                                    {
+                                      kind: 'Argument',
+                                      name: { kind: 'Name', value: 'if' },
+                                      value: {
+                                        kind: 'Variable',
+                                        name: { kind: 'Name', value: 'withReferences' }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'FragmentSpread',
+                                    name: { kind: 'Name', value: 'ReferenceFields' }
+                                  }
+                                ]
+                              }
                             }
                           ]
                         }
                       }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'ReferenceFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Reference' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'names' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'current' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'first' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'selector' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'last' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'commit' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } }
                     ]
                   }
                 }
