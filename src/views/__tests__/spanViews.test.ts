@@ -173,6 +173,7 @@ describe('every node of a kind', () => {
     const { wrapper, links } = await open(ProvenanceView, '/provenance?kind=Plate')
     expect(wrapper.find('h2').text()).toBe('Every Plate')
     expect(wrapper.text()).toContain('2 of 2, one row per branch')
+    expect(wrapper.findAll('td')[0].text()).toBe('main')
     expect(wrapper.text()).toContain('Number: N-a')
     expect(wrapper.text()).toMatch(/2020-01-01\s*v1/)
     expect(wrapper.text()).toMatch(/2021-01-01\s*v2/)

@@ -101,7 +101,13 @@ const by =
 const referredOn = ({ references }: Row) => references[0]?.first.commit.date ?? '~'
 
 const columns: DataTableColumns<Row> = [
-  { key: 'branch', title: 'Branch', width: 190, sorter: by(({ life }) => life.branch) },
+  {
+    key: 'branch',
+    title: 'Branch',
+    width: 190,
+    sorter: by(({ life }) => life.branch),
+    render: ({ life }) => life.branch
+  },
   {
     key: 'path',
     title: 'Where',
@@ -184,7 +190,7 @@ const columns: DataTableColumns<Row> = [
       :row-key="({ key }: Row) => key"
       :loading="loading && rows.length === 0"
       size="small"
-      :pagination="{ pageSize: 100 }"
+      :pagination="{ pageSize: 50 }"
     />
   </div>
 </template>
