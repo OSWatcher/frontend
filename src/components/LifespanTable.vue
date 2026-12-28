@@ -104,14 +104,14 @@ const columns: DataTableColumns<Row> = [
   {
     key: 'branch',
     title: 'Branch',
-    width: 190,
+    width: 170,
     sorter: by(({ life }) => life.branch),
     render: ({ life }) => life.branch
   },
   {
     key: 'path',
     title: 'Where',
-    width: 260,
+    width: 220,
     render: ({ life }) => {
       const [first, ...others] = life.selectors
       const title = life.selectors.map(describeSelector).join('\n')
@@ -123,11 +123,11 @@ const columns: DataTableColumns<Row> = [
       ])
     }
   },
-  { key: 'values', title: 'Values', minWidth: 320 },
+  { key: 'values', title: 'Values', minWidth: 240 },
   {
     key: 'first',
     title: 'First seen',
-    width: 170,
+    width: 140,
     sorter: by(({ life }) => life.first.date),
     render: ({ life }) => [
       `${day(life.first.date)} `,
@@ -137,7 +137,7 @@ const columns: DataTableColumns<Row> = [
   {
     key: 'last',
     title: 'Last seen',
-    width: 170,
+    width: 140,
     sorter: by(({ life }) => life.last.date),
     render: ({ life }) => `${day(life.last.date)} ${life.last.name}`
   },
@@ -151,7 +151,7 @@ const columns: DataTableColumns<Row> = [
   {
     key: 'references',
     title: 'Referred to',
-    width: 300,
+    width: 230,
     sorter: by(referredOn),
     render: ({ references }) => h(ReferenceList, { references })
   }
