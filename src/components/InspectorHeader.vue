@@ -75,7 +75,7 @@ const isPicking = ref(false)
       <CommitPicker
         v-model:show="isPicking"
         :branch="branch"
-        @pick="(hash: string) => emit('addCommit', hash)"
+        @pick="([hash]) => emit('addCommit', hash)"
       />
     </div>
   </div>

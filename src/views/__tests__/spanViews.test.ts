@@ -49,7 +49,18 @@ beforeEach(() => {
   setActivePinia(createPinia())
   resetApi({
     Matrix: () => matrix,
-    FetchBranches: () => ({ branches: [{ name: 'main', tracks: { hash: 'c3' } }] })
+    FetchBranches: () => ({ branches: [{ name: 'main', tracks: { hash: 'c3' } }] }),
+    CommitGraph: () => ({
+      branches: [
+        { name: 'main', tracks: { hash: 'c2' } },
+        { name: 'other', tracks: { hash: 'c3' } }
+      ],
+      commits: [
+        { hash: 'c1', previous: null },
+        { hash: 'c2', previous: { hash: 'c1' } },
+        { hash: 'c3', previous: null }
+      ]
+    })
   })
 })
 
@@ -273,7 +284,14 @@ describe('the census', () => {
   it('counts by commit, or shares, of all or of those with a value', async () => {
     const { router, wrapper } = await open(CensusView, path)
     expect(answers.Census).toHaveBeenCalledWith({
-      of: { items: '/usr::BOXES', path: ['top', 'car'], prop: 'unit_price', ignoreCase: false },
+      of: {
+        items: '/usr::BOXES',
+        also: [],
+        where: [],
+        path: ['top', 'car'],
+        prop: 'unit_price',
+        ignoreCase: false
+      },
       range: { startRef: 'main', direction: 'BACKWARD' }
     })
     expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v2', 'v1'])
@@ -341,6 +359,88 @@ describe('the census', () => {
   it('puts the given commits in the order of their dates, a branch in its own', async () => {
     const { wrapper } = await open(CensusView, path.replace('branch=main', 'commit=c2&commit=c1'))
     expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2'])
+    expect(wrapper.find('.groups').exists()).toBe(false)
+  })
+
+  it('groups the commits by branch, in the order of the branches', async () => {
+    const other = { ...census[1], commit: { hash: 'c3', name: 'v3', date: '1999' } }
+    answers.Census = () => ({ census: [census[0], other, census[1]] })
+    const commits = 'commit=c2&commit=c3&commit=c1'
+    const { wrapper } = await open(CensusView, path.replace('branch=main', commits))
+    expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2', 'v3'])
+    expect(
+      wrapper.findAll('.groups th').map((group) => [group.text(), group.attributes('colspan')])
+    ).toEqual([
+      ['Branch', undefined],
+      ['main', '2'],
+      ['other', '1']
+    ])
+    expect(rows(wrapper)[0]).toEqual(['0x10', '3', '0', '3'])
+  })
+
+  it('adds a whole branch to the one that is shown', async () => {
+    answers.FetchCommitHistory = () => ({ fetchCommitHistory: [commits[2], commits[1]] })
+    const { router, wrapper } = await open(CensusView, path)
+    await wrapper.findComponent({ name: 'CommitPicker' }).vm.$emit('pick', ['c3', 'c2'])
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({
+      commit: ['c2', 'c1', 'c3'],
+      prop: 'unit_price'
+    })
+  })
+
+  it('counts in several directories, only the items that have some values', async () => {
+    const url =
+      '/census?branch=main&at=/bin::CARS&also=/usr/bin&where=is_sold:1&where=is_sold&prop=is_sold'
+    const { router, wrapper } = await open(CensusView, url)
+    expect(answers.Census).toHaveBeenCalledWith(
+      expect.objectContaining({
+        of: expect.objectContaining({
+          items: '/bin::CARS',
+          also: ['/usr/bin'],
+          where: [
+            { prop: 'is_sold', value: '1' },
+            { prop: 'is_sold', value: null }
+          ]
+        })
+      })
+    )
+    const filters = wrapper.findAll('.filters .n-tag')
+    expect(filters.map((filter) => filter.text())).toEqual(['Is sold: yes', 'Is sold: No value'])
+    await filters[1].find('.n-tag__close').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({
+      where: ['is_sold:1'],
+      also: ['/usr/bin']
+    })
+
+    const directories = wrapper.find('.directory input')
+    expect((directories.element as HTMLInputElement).value).toBe('/bin, /usr/bin')
+    await directories.setValue('/usr/sbin, /a,b')
+    await directories.trigger('change')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({
+      at: '/usr/sbin::CARS',
+      also: ['/a,b'],
+      where: ['is_sold:1']
+    })
+  })
+
+  it('offers the values that the items have as a filter', async () => {
+    const { router, wrapper } = await open(CensusView, '/census?branch=main&at=/::SEALS&prop=mode')
+    const pick = async (kind: string, value: string) => {
+      await wrapper
+        .findAllComponents({ name: 'Select' })
+        .find((select) => select.classes(kind))!
+        .vm.$emit('update:value', value)
+      await flushPromises()
+    }
+    await pick('filter-prop', 'mode')
+    await pick('filter-value', '=32')
+    expect(router.currentRoute.value.query).toMatchObject({ where: ['mode:32'] })
+    await pick('filter-prop', 'mode')
+    await pick('filter-value', 'without')
+    expect(router.currentRoute.value.query.where).toEqual(['mode:32', 'mode'])
   })
 
   it('lists the files of a segment', async () => {

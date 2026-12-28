@@ -3,12 +3,14 @@ import gqlClient from '@/graphql-client'
 import {
   ChangeStatus,
   ChildrenDocument,
+  CommitGraphDocument,
   DiffDocument,
   ResourcesDocument,
   type NodeRef,
   type ResourcesQuery,
   type VersionFieldsFragment
 } from '@/graphql-types'
+import { branchOfCommits } from './branches'
 import type { Catalog } from './catalog'
 import { childSelector, parseSelector } from './selector'
 
@@ -61,6 +63,9 @@ export async function query<Result, Variables extends object>(
   const fetchPolicy = cache ? 'cache-first' : 'no-cache'
   return (await gqlClient.query({ query: document, variables, fetchPolicy })).data
 }
+
+/** The branch of every commit */
+export const loadBranches = async () => branchOfCommits(await query(CommitGraphDocument, {}))
 
 /** The list of what is below a node: `parent` is a selector, or an item of another list. */
 export async function listRows(

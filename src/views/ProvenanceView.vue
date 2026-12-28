@@ -7,10 +7,9 @@ import { useAsync } from '@/composables/useAsync'
 import { text } from '@/composables/useInspectorRoute'
 import { usePages } from '@/composables/usePages'
 import { inspectLink, timelineLink } from '@/composables/useSpanRoute'
-import { CommitGraphDocument, ProvenanceDocument, type ProvenanceQuery } from '@/graphql-types'
+import { ProvenanceDocument, type ProvenanceQuery } from '@/graphql-types'
 import { reveal } from '@/renderers'
-import { query } from '@/resources/api'
-import { branchOfCommits } from '@/resources/branches'
+import { loadBranches, query } from '@/resources/api'
 import { describeSelector, parseSelector } from '@/resources/selector'
 import { useManifestStore } from '@/stores/manifests'
 
@@ -38,10 +37,7 @@ const { pages, loading, error, count, next, reload } = usePages(
   ({ items }) => items.length,
   () => wanted.value
 )
-const { data: owners, error: ownersError } = useAsync(
-  () => node.value.hash || null,
-  async () => branchOfCommits(await query(CommitGraphDocument, {}))
-)
+const { data: owners, error: ownersError } = useAsync(() => node.value.hash || null, loadBranches)
 
 /** By branch, then by path: the same path is often in many commits */
 const branches = computed(() => {

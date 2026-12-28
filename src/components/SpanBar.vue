@@ -5,12 +5,13 @@ import { AddOutline } from '@vicons/ionicons5'
 import { useAsync } from '@/composables/useAsync'
 import { useSpanRoute } from '@/composables/useSpanRoute'
 import { FetchBranchesDocument } from '@/graphql-types'
-import { query } from '@/resources/api'
+import { loadBranches, query } from '@/resources/api'
+import { groupByBranch } from '@/resources/branches'
 import type { Column } from '@/resources/matrix'
 import CommitPicker from './CommitPicker.vue'
 
 /** The top of the views over many commits: the commits they are about. */
-defineProps<{ title: string; commits: Column[] }>()
+const props = defineProps<{ title: string; commits: Column[] }>()
 const { state, change } = useSpanRoute()
 
 const isPicking = ref(false)
@@ -30,12 +31,29 @@ const branchOptions = computed(() => {
   ]
 })
 
-function add(hash: string) {
+/** More tags of one branch than this are one */
+const MAX_TAGS = 4
+const { data: owners } = useAsync(() => state.value.commits.length > 0 || null, loadBranches)
+/** What a tag stands for, and removes */
+const tags = computed(() => {
+  const one = ({ hash, name }: Column) => ({ label: name, hashes: [hash] })
+  const groups = groupByBranch([...props.commits], (commit) => commit, owners.value ?? new Map())
+  if (groups.length < 2) return props.commits.map(one)
+  return groups.flatMap(({ branch, columns }) =>
+    columns.length > MAX_TAGS
+      ? { label: `${branch}: ${columns.length} commits`, hashes: columns.map(({ hash }) => hash) }
+      : columns.map(one)
+  )
+})
+
+/** A branch becomes the list of its commits, to which others can be added */
+function add(hashes: string[]) {
   const { commits } = state.value
-  if (!commits.includes(hash)) change({ commits: [...commits, hash] })
+  const shown = commits.length > 0 ? commits : props.commits.map(({ hash }) => hash)
+  change({ commits: [...new Set([...shown, ...hashes])] })
 }
-const remove = (hash: string) =>
-  change({ commits: state.value.commits.filter((other) => other !== hash) })
+const remove = (hashes: string[]) =>
+  change({ commits: state.value.commits.filter((hash) => !hashes.includes(hash)) })
 </script>
 
 <template>
@@ -50,18 +68,13 @@ const remove = (hash: string) =>
     <div class="commits">
       <template v-if="state.commits.length > 0">
         <NTag
-          v-for="{ hash, name } in commits"
-          :key="hash"
-          :closable="commits.length > 1"
-          @close="remove(hash)"
+          v-for="{ label, hashes } in tags"
+          :key="hashes[0]"
+          :closable="tags.length > 1"
+          @close="remove(hashes)"
         >
-          {{ name }}
+          {{ label }}
         </NTag>
-        <NButton size="small" @click="isPicking = true">
-          <template #icon><NIcon :component="AddOutline" /></template>
-          Add a commit
-        </NButton>
-        <CommitPicker v-model:show="isPicking" :branch="state.branch" @pick="add" />
       </template>
       <label v-else class="branch">
         Branch
@@ -74,6 +87,11 @@ const remove = (hash: string) =>
           @update:value="(branch: string) => change({ branch })"
         />
       </label>
+      <NButton size="small" :disabled="commits.length === 0" @click="isPicking = true">
+        <template #icon><NIcon :component="AddOutline" /></template>
+        Add commits
+      </NButton>
+      <CommitPicker v-model:show="isPicking" many :branch="state.branch" @pick="add" />
       <label class="case">
         <NSwitch
           size="small"

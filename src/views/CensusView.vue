@@ -12,6 +12,7 @@ import {
   NSpin
 } from 'naive-ui'
 import CensusChart from '@/components/CensusChart.vue'
+import CensusFilters from '@/components/CensusFilters.vue'
 import CensusItems from '@/components/CensusItems.vue'
 import SpanBar from '@/components/SpanBar.vue'
 import { useAsync } from '@/composables/useAsync'
@@ -24,8 +25,10 @@ import {
 } from '@/composables/useSpanRoute'
 import { CensusDocument, CensusTransitionsDocument } from '@/graphql-types'
 import { rendererOf, reveal } from '@/renderers'
-import { query } from '@/resources/api'
+import { loadBranches, query } from '@/resources/api'
+import { groupByBranch } from '@/resources/branches'
 import { analyzedOnly, entryTitle, seriesOf, valueLabel, withValue } from '@/resources/census'
+import type { PropSpec } from '@/resources/catalog'
 import { propTitle } from '@/resources/format'
 import { childSelector, collection, parseSelector } from '@/resources/selector'
 import { useManifestStore } from '@/stores/manifests'
@@ -53,17 +56,28 @@ const kinds = computed(() =>
   entry.value ? manifests.catalog!.kindsAt(entry.value, names.value.length) : []
 )
 const specs = computed(() => manifests.catalog?.propsOf(kinds.value) ?? [])
+/** Filters are about the items themselves, not what is below them */
+const itemSpecs = computed(
+  () => (entry.value && manifests.catalog?.propsOf(entry.value.kinds)) ?? []
+)
 const spec = computed(() => specs.value.find(({ name }) => name === state.value.prop))
 
 const of = computed(() => ({
   items: state.value.at,
+  also: state.value.also,
+  where: state.value.where,
   path: names.value,
   prop: state.value.prop || null,
   ignoreCase: state.value.ignoreCase
 }))
 const isAsked = computed(() => !!entry.value && kinds.value.length > 0)
 
-const { data, error, loading, reload } = useAsync(
+const {
+  data: groups,
+  error,
+  loading,
+  reload
+} = useAsync(
   () => {
     const { branch, commits, ignoreCase } = state.value
     return isAsked.value && (branch || commits.length > 0)
@@ -71,13 +85,16 @@ const { data, error, loading, reload } = useAsync(
       : null
   },
   async ({ of, ...span }) => {
-    const { census } = await query(CensusDocument, { of, ...columnsOf(span) })
+    const counting = query(CensusDocument, { of, ...columnsOf(span) })
     // A branch has its own order: a security update of an old release comes before the next release
-    return span.commits.length > 0
-      ? [...census].sort((a, b) => a.commit.date.localeCompare(b.commit.date))
-      : census
+    if (span.commits.length === 0) {
+      return [{ branch: span.branch, columns: (await counting).census }]
+    }
+    const [{ census }, owners] = await Promise.all([counting, loadBranches()])
+    return groupByBranch(census, ({ commit }) => commit, owners)
   }
 )
+const data = computed(() => groups.value?.flatMap(({ columns }) => columns) ?? null)
 const columns = computed(() => {
   const all = analyzedOnly(data.value ?? [])
   return state.value.known && spec.value ? withValue(all) : all
@@ -114,16 +131,24 @@ const entryOptions = computed(() =>
 const openEntry = (rel: string) =>
   ask({
     at: collection(place.value.directory, rel),
+    where: [],
     below: '',
     prop: firstProp(manifests.catalog!.entry(rel)!.kinds)
   })
 
 const typedNames = (text: string) => text.split('/').filter(Boolean)
-const directoryText = computed(() => `/${parseSelector(place.value.directory).names.join('/')}`)
-function setDirectory(text: string) {
-  const directory = typedNames(text.trim()).reduce(childSelector, '/')
+const directoryText = computed(() =>
+  [place.value.directory, ...state.value.also]
+    .map((directory) => `/${parseSelector(directory).names.join('/')}`)
+    .join(', ')
+)
+/** Several are separated by commas, which a name can also have */
+function setDirectories(text: string) {
+  const [directory, ...also] = text
+    .split(/,(?=\s*\/)/)
+    .map((path) => typedNames(path.trim()).reduce(childSelector, '/'))
   const { rel } = place.value
-  ask({ at: rel ? collection(directory, rel) : directory })
+  ask({ at: rel ? collection(directory, rel) : directory, also })
 }
 function setBelow(text: string) {
   const below = typedNames(text.trim())
@@ -145,8 +170,9 @@ const propOptions = computed(() => [
 // LISTS
 // ===================================================================
 
-const formatValue = (value: string | null) =>
-  valueLabel(spec.value, value, entry.value && rendererOf(entry.value).formatProp)
+const labelOf = (spec: PropSpec | undefined, value: string | null) =>
+  valueLabel(spec, value, entry.value && rendererOf(entry.value).formatProp)
+const formatValue = (value: string | null) => labelOf(spec.value, value)
 /** A legend that only says yes or no would not be understood */
 const legendOf = (value: string | null) =>
   spec.value?.format === 'flag' && value !== null
@@ -217,9 +243,9 @@ function inspect(selector: string) {
             :key="directoryText"
             class="directory"
             :default-value="directoryText"
-            :input-props="{ 'aria-label': 'Directory' }"
+            :input-props="{ 'aria-label': 'Directories, separated by commas' }"
             size="small"
-            @change="setDirectory"
+            @change="setDirectories"
           />
         </label>
         <label v-if="isDeep">
@@ -245,6 +271,15 @@ function inspect(selector: string) {
             @update:value="(prop: string) => ask({ prop })"
           />
         </label>
+        <CensusFilters
+          v-if="entry && itemSpecs.length > 0"
+          :key="entry.rel"
+          :where="state.where"
+          :census="{ of, ...columnsOf(state) }"
+          :specs="itemSpecs"
+          :label-of="labelOf"
+          @change="(where) => ask({ where })"
+        />
         <NCheckbox
           v-if="isPartial || state.known"
           :checked="state.known"
@@ -290,6 +325,7 @@ function inspect(selector: string) {
         </NAlert>
         <CensusChart
           :columns="columns"
+          :groups="groups!.map(({ branch, columns }) => ({ branch, size: columns.length }))"
           :drawn="series"
           :shares="state.shares"
           :show-all="state.all"
@@ -394,7 +430,10 @@ function inspect(selector: string) {
   width: 200px;
 }
 
-.directory,
+.directory {
+  width: 260px;
+}
+
 .below {
   width: 150px;
 }

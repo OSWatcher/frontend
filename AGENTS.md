@@ -50,10 +50,10 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 | `src/main.ts`, `src/App.vue` | Entry point; header and search modal (Ctrl+K) |
 | `src/router/` | The three routes; `oldLinks.ts` redirects the parameters of the previous version |
 | `src/views/` | `HomeView.vue` (branches, commit graph), `InspectorView.vue` (one commit or two), `MatrixView.vue` (heatmap, N-way comparison), `TimelineView.vue`, `CensusView.vue`, `ProvenanceView.vue` |
-| `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from), `matrix.ts` (rows × commits), `census.ts` (values × commits), `branches.ts` (the branch of a commit) |
+| `src/resources/` | Everything about resources without UI: `selector.ts`, `catalog.ts` (the manifests), `format.ts`, `api.ts` (lists), `sources.ts` (the files a resource comes from), `matrix.ts` (rows × commits), `census.ts` (values × commits), `branches.ts` (the branch of a commit, commits grouped by branch) |
 | `src/renderers/` | `index.ts`: which component shows a `display`. `struct/`: the C view and its diff |
 | `src/components/ResourceListing.vue` | The list behind every display: tree or flat, one commit or two |
-| `src/components/` | Also `NodeDetails` (selected item), `MatrixGrid` (virtualised), `TimelineAxis`, `CensusChart` (stacked bars over their table), `CensusItems` (what is behind a number), `ReferenceList` (since when something refers to a node: the `refs` of the manifests), `LifespanTable` (every node of a kind), `SpanBar` (branch or commits of a view), `SearchModal`, `CommitGraph` |
+| `src/components/` | Also `NodeDetails` (selected item), `MatrixGrid` (virtualised), `TimelineAxis`, `CensusChart` (stacked bars over their table), `CensusFilters` (which items count), `CensusItems` (what is behind a number), `ReferenceList` (since when something refers to a node: the `refs` of the manifests), `LifespanTable` (every node of a kind), `SpanBar` (branch or commits of a view), `SearchModal`, `CommitGraph` |
 | `src/composables/` | `useInspectorRoute` and `useSpanRoute` (the state in the URL, and the links to every view), `useListing` (paging, opened items), `usePages`, `useAsync` |
 | `src/queries.graphql` | Every GraphQL operation |
 | `src/graphql-types.ts` | Generated, do not edit |
@@ -96,6 +96,8 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `nocase` | The names of `at` match others that differ by case (`WINDOWS/system32` on old Windows) |
 | `commit` (repeated) | Selected commits on `/`, columns of `/compare` instead of `branch` |
 | `set`, `sort` | Matrix: `STABLE`/`COMMON`/`UNIQUE` rows, `churn` or `first` appearance |
+| `also` (repeated) | Census: other directories to count the same thing in |
+| `where` (repeated) | Census: only the items with this value, `prop:value`, or without one, `prop`. It is the base of the shares |
 | `below`, `prop` | Census: `at` is a directory and an entry point (`/usr/bin::RELATIONSHIP`). Names below each item, and the property of what they lead to. Without `prop`, it counts what is there |
 | `as=shares`, `all` | Census: shares instead of counts, a row for every value |
 | `known` | Census: leaves out the items without a value |
@@ -120,7 +122,8 @@ Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
   fewer commits.
 - A census is limited to 100 commits and 20,000 numbers by the API. It gives a colour to 8 values, and groups the
   others in grey; the many values of a number are in up to 8 ranges. A commit that was not fully analyzed by the current
-  version of the extractor has no numbers: its bar is a grey box, "Partly analyzed".
+  version of the extractor has no numbers: its bar is a grey box, "Partly analyzed". The given commits are grouped by
+  branch when they are of several, whole branches included (`Add commits`).
 - A list with more than 7 columns of properties puts them in one. A property that only repeats the name has none.
 - Keys of a matrix: arrows, Page Up/Down, Home/End (with Ctrl: first and last loaded row), Enter to open.
 - The rows of a matrix load as you scroll. Another order than by name loads them all.

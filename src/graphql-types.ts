@@ -25,8 +25,16 @@ export type BranchWhere = {
   name?: InputMaybe<Scalars['String']['input']>
 }
 
+export type CensusFilterInput = {
+  prop: Scalars['String']['input']
+  /** As text, whatever the type of the property is. Null for the items without one */
+  value?: InputMaybe<Scalars['String']['input']>
+}
+
 /** What a census counts */
 export type CensusInput = {
+  /** Other directories where the same thing is counted: `/usr/sbin`. One that is in another one counts once */
+  also?: Array<Scalars['String']['input']>
   /** The names of `items` and of `path` match others that differ by case */
   ignoreCase?: Scalars['Boolean']['input']
   /**
@@ -39,6 +47,8 @@ export type CensusInput = {
   path?: Array<Scalars['String']['input']>
   /** A property of that node. Without it, the value is `present` when the node is there */
   prop?: InputMaybe<Scalars['String']['input']>
+  /** Only the items that have all these values: the base of a share. About the items themselves, whatever `path` is */
+  where?: Array<CensusFilterInput>
 }
 
 /** Null for an item without a value */

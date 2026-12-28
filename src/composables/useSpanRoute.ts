@@ -22,6 +22,10 @@ export interface SpanState extends Span {
   filter: string
   set: MatrixSet | null
   sort: Sort
+  /** Census: other directories, where the same thing is counted as in the one of `at` */
+  also: string[]
+  /** Census: only the items that have all these values */
+  where: Filter[]
   /** Census: the names below an item, separated by `/` as in a selector */
   below: string
   /** Census: the property whose values are counted. Empty to count what is there */
@@ -43,6 +47,10 @@ export interface SpanState extends Span {
 }
 
 /** Null is for the items without a value */
+export interface Filter {
+  prop: string
+  value: string | null
+}
 export interface Cell {
   commit: string
   value: string | null
@@ -58,6 +66,15 @@ const SORTS: Sort[] = ['churn', 'first']
 const optional = (value: LocationQuery[string] | undefined) =>
   typeof value === 'string' ? value : null
 
+/** `prop:value`, or only the property for the items without a value. Its name has no `:` */
+function readFilter(text: string): Filter {
+  const cut = text.indexOf(':')
+  return cut < 0
+    ? { prop: text, value: null }
+    : { prop: text.slice(0, cut), value: text.slice(cut + 1) }
+}
+const writeFilter = ({ prop, value }: Filter) => (value === null ? prop : `${prop}:${value}`)
+
 const readSpan = (query: LocationQuery): SpanState => ({
   branch: text(query.branch),
   commits: texts(query.commit),
@@ -67,6 +84,8 @@ const readSpan = (query: LocationQuery): SpanState => ({
   filter: text(query.filter),
   set: Object.values(MatrixSet).find((set) => set === text(query.set)) ?? null,
   sort: SORTS.find((sort) => sort === text(query.sort)) ?? 'name',
+  also: texts(query.also),
+  where: texts(query.where).map(readFilter),
   below: text(query.below),
   prop: text(query.prop),
   shares: text(query.as) === 'shares',
@@ -91,6 +110,8 @@ const writeSpan = (state: Partial<SpanState>) => ({
   filter: state.filter || undefined,
   set: state.set ?? undefined,
   sort: state.sort && state.sort !== 'name' ? state.sort : undefined,
+  also: state.also?.length ? state.also : undefined,
+  where: state.where?.length ? state.where.map(writeFilter) : undefined,
   below: state.below || undefined,
   prop: state.prop || undefined,
   as: state.shares ? 'shares' : undefined,

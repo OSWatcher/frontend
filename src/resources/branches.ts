@@ -25,3 +25,25 @@ export function branchOfCommits({ branches, commits }: CommitGraphQuery): Map<st
   }
   return owner
 }
+
+export interface BranchGroup<Column> {
+  branch: string
+  columns: Column[]
+}
+
+/** By branch, in the order in which the branches come, then by date. */
+export function groupByBranch<Column>(
+  columns: Column[],
+  commitOf: (column: Column) => { hash: string; date: string },
+  owners: Map<string, string>
+): BranchGroup<Column>[] {
+  const groups = new Map<string, Column[]>()
+  for (const column of columns) {
+    const branch = owners.get(commitOf(column).hash) ?? 'No branch'
+    groups.set(branch, [...(groups.get(branch) ?? []), column])
+  }
+  return [...groups].map(([branch, columns]) => ({
+    branch,
+    columns: columns.sort((a, b) => commitOf(a).date.localeCompare(commitOf(b).date))
+  }))
+}

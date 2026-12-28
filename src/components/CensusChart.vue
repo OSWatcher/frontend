@@ -7,6 +7,8 @@ import { formatShare, layersOf, type CensusColumn, type Series } from '@/resourc
 /** Stacked bars, on top of the table of their numbers: the rows of the table are the legend. */
 const props = defineProps<{
   columns: CensusColumn[]
+  /** The branches of the columns, from the left. One alone is not named */
+  groups: { branch: string; size: number }[]
   /** The layers of the bars, from the bottom to the top */
   drawn: Series[]
   shares: boolean
@@ -72,10 +74,18 @@ const describe = (series: Series, column: number) =>
 const rows = computed(() =>
   props.drawn.flatMap((series) => (props.showAll ? [series, ...series.members] : [series]))
 )
+const firstOfGroup = computed(() => {
+  const firsts = new Set<number>()
+  props.groups.reduce((column, { size }) => {
+    if (column > 0) firsts.add(column)
+    return column + size
+  }, 0)
+  return firsts
+})
 /** Wide enough for the numbers, so that a long history of one file is seen at once. Few bars do not become walls */
 const width = computed(() => {
   const highest = max(props.columns, ({ total }) => total) ?? 0
-  const needed = props.shares ? 58 : 16 + 7 * highest.toLocaleString('en').length
+  const needed = props.shares ? 46 : 16 + 7 * highest.toLocaleString('en').length
   return `${Math.max(needed, Math.min(130, 1100 / props.columns.length))}px`
 })
 </script>
@@ -101,6 +111,7 @@ const width = computed(() => {
           <td
             v-for="(layers, column) in bars"
             :key="columns[column].commit.hash"
+            :class="{ first: firstOfGroup.has(column) }"
             :style="{ width }"
           >
             <svg :height="HEIGHT + 1" :style="{ width }">
@@ -135,8 +146,25 @@ const width = computed(() => {
         </tr>
         <tr class="names">
           <th class="side"><slot name="corner" /></th>
-          <th v-for="{ commit } in columns" :key="commit.hash" scope="col">
+          <th
+            v-for="({ commit }, column) in columns"
+            :key="commit.hash"
+            :class="{ first: firstOfGroup.has(column) }"
+            scope="col"
+          >
             <span :title="`${commit.name}, ${commit.date.slice(0, 10)}`">{{ commit.name }}</span>
+          </th>
+        </tr>
+        <tr v-if="groups.length > 1" class="groups">
+          <th class="side">Branch</th>
+          <th
+            v-for="({ branch, size }, i) in groups"
+            :key="branch"
+            :class="{ first: i > 0 }"
+            :colspan="size"
+            scope="colgroup"
+          >
+            <span :title="branch">{{ branch }}</span>
           </th>
         </tr>
       </thead>
@@ -160,7 +188,11 @@ const width = computed(() => {
               <template v-else>{{ nameOf(series) }}</template>
             </span>
           </th>
-          <td v-for="(count, column) in series.counts" :key="columns[column].commit.hash">
+          <td
+            v-for="(count, column) in series.counts"
+            :key="columns[column].commit.hash"
+            :class="{ first: firstOfGroup.has(column) }"
+          >
             <button
               v-if="count > 0 && series.members.length === 0"
               class="number"
@@ -179,7 +211,11 @@ const width = computed(() => {
       <tfoot>
         <tr>
           <th class="side" scope="row">All</th>
-          <td v-for="{ commit, analyzed, total } in columns" :key="commit.hash">
+          <td
+            v-for="({ commit, analyzed, total }, column) in columns"
+            :key="commit.hash"
+            :class="{ first: firstOfGroup.has(column) }"
+          >
             <span v-if="analyzed" class="number">{{ total.toLocaleString('en') }}</span>
             <span v-else class="number" role="img" aria-label="Partly analyzed">?</span>
           </td>
@@ -290,6 +326,24 @@ line {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   white-space: nowrap;
+}
+
+.first {
+  border-left: 2px solid #9ca3af;
+}
+
+.groups th {
+  max-width: 0;
+  padding: 6px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.groups .side {
+  max-width: none;
+  padding: 6px 12px;
 }
 
 tbody tr:hover > * {

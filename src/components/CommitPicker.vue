@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { NAlert, NModal, NSelect } from 'naive-ui'
+import { NAlert, NButton, NModal, NSelect } from 'naive-ui'
 import { useAsync } from '@/composables/useAsync'
 import {
   CommitHistoryDirection,
@@ -9,10 +9,10 @@ import {
 } from '@/graphql-types'
 import { query } from '@/resources/api'
 
-/** Chooses a commit of any branch. */
+/** Chooses a commit of any branch, or with `many` all of them. */
 const show = defineModel<boolean>('show', { required: true })
-const props = defineProps<{ branch: string }>()
-const emit = defineEmits<{ pick: [hash: string] }>()
+const props = defineProps<{ branch: string; many?: boolean }>()
+const emit = defineEmits<{ pick: [hashes: string[]] }>()
 
 const chosen = ref('')
 watch(show, () => (chosen.value = props.branch))
@@ -38,14 +38,19 @@ const commitOptions = computed(
   () => commits.value?.map(({ name, hash }) => ({ label: name, value: hash })) ?? []
 )
 
-function pick(hash: string) {
+function pick(hashes: string[]) {
   show.value = false
-  emit('pick', hash)
+  emit('pick', hashes)
 }
 </script>
 
 <template>
-  <NModal v-model:show="show" preset="card" title="Add a commit" :style="{ width: '440px' }">
+  <NModal
+    v-model:show="show"
+    preset="card"
+    :title="many ? 'Add commits' : 'Add a commit'"
+    :style="{ width: '440px' }"
+  >
     <NAlert v-if="branchesError || commitsError" type="error">
       {{ branchesError || commitsError }}
     </NAlert>
@@ -68,9 +73,16 @@ function pick(hash: string) {
         :disabled="!commits"
         placeholder="Choose a commit"
         filterable
-        @update:value="pick"
+        @update:value="(hash: string) => pick([hash])"
       />
     </label>
+    <NButton
+      v-if="many"
+      class="pick-all"
+      :disabled="!commits?.length"
+      @click="pick(commits!.map(({ hash }) => hash))"
+      >Add the whole branch{{ commits ? ` (${commits.length})` : '' }}</NButton
+    >
   </NModal>
 </template>
 
