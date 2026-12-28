@@ -287,6 +287,7 @@ describe('the census', () => {
       of: {
         items: '/usr::BOXES',
         also: [],
+        direct: false,
         where: [],
         path: ['top', 'car'],
         prop: 'unit_price',
@@ -426,6 +427,16 @@ describe('the census', () => {
       also: ['/a,b'],
       where: ['is_sold:1']
     })
+  })
+
+  it('leaves out what is further down', async () => {
+    const { router, wrapper } = await open(CensusView, path)
+    await wrapper.find('.form .n-checkbox').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({ at: '/usr::BOXES', direct: '1' })
+    expect(answers.Census).toHaveBeenLastCalledWith(
+      expect.objectContaining({ of: expect.objectContaining({ direct: true }) })
+    )
   })
 
   it('offers the values that the items have as a filter', async () => {

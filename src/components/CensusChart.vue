@@ -320,9 +320,10 @@ line {
 
 .names th:not(.side) span {
   display: inline-block;
-  max-height: 150px;
+  max-height: 320px;
   padding: 8px 0;
   overflow: hidden;
+  text-overflow: ellipsis;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   white-space: nowrap;

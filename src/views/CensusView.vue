@@ -65,6 +65,7 @@ const spec = computed(() => specs.value.find(({ name }) => name === state.value.
 const of = computed(() => ({
   items: state.value.at,
   also: state.value.also,
+  direct: state.value.direct,
   where: state.value.where,
   path: names.value,
   prop: state.value.prop || null,
@@ -248,6 +249,9 @@ function inspect(selector: string) {
             @change="setDirectories"
           />
         </label>
+        <NCheckbox :checked="state.direct" @update:checked="(direct: boolean) => ask({ direct })"
+          >Not further down</NCheckbox
+        >
         <label v-if="isDeep">
           Below each one
           <NInput

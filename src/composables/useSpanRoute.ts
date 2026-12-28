@@ -24,6 +24,8 @@ export interface SpanState extends Span {
   sort: Sort
   /** Census: other directories, where the same thing is counted as in the one of `at` */
   also: string[]
+  /** Census: without what is further down than these directories */
+  direct: boolean
   /** Census: only the items that have all these values */
   where: Filter[]
   /** Census: the names below an item, separated by `/` as in a selector */
@@ -85,6 +87,7 @@ const readSpan = (query: LocationQuery): SpanState => ({
   set: Object.values(MatrixSet).find((set) => set === text(query.set)) ?? null,
   sort: SORTS.find((sort) => sort === text(query.sort)) ?? 'name',
   also: texts(query.also),
+  direct: !!text(query.direct),
   where: texts(query.where).map(readFilter),
   below: text(query.below),
   prop: text(query.prop),
@@ -111,6 +114,7 @@ const writeSpan = (state: Partial<SpanState>) => ({
   set: state.set ?? undefined,
   sort: state.sort && state.sort !== 'name' ? state.sort : undefined,
   also: state.also?.length ? state.also : undefined,
+  direct: state.direct ? '1' : undefined,
   where: state.where?.length ? state.where.map(writeFilter) : undefined,
   below: state.below || undefined,
   prop: state.prop || undefined,

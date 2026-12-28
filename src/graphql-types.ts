@@ -35,6 +35,8 @@ export type CensusFilterInput = {
 export type CensusInput = {
   /** Other directories where the same thing is counted: `/usr/sbin`. One that is in another one counts once */
   also?: Array<Scalars['String']['input']>
+  /** Only what is in these directories themselves, and not further down: the libraries of `/usr/lib64` without the plugins */
+  direct?: Scalars['Boolean']['input']
   /** The names of `items` and of `path` match others that differ by case */
   ignoreCase?: Scalars['Boolean']['input']
   /**

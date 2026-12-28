@@ -97,6 +97,7 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `commit` (repeated) | Selected commits on `/`, columns of `/compare` instead of `branch` |
 | `set`, `sort` | Matrix: `STABLE`/`COMMON`/`UNIQUE` rows, `churn` or `first` appearance |
 | `also` (repeated) | Census: other directories to count the same thing in |
+| `direct` | Census: only what is in these directories themselves, not further down |
 | `where` (repeated) | Census: only the items with this value, `prop:value`, or without one, `prop`. It is the base of the shares |
 | `below`, `prop` | Census: `at` is a directory and an entry point (`/usr/bin::RELATIONSHIP`). Names below each item, and the property of what they lead to. Without `prop`, it counts what is there |
 | `as=shares`, `all` | Census: shares instead of counts, a row for every value |
