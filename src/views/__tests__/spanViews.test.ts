@@ -356,7 +356,7 @@ describe('the census', () => {
     expect(wrapper.text()).not.toContain('Nothing to count')
   })
 
-  it('puts the given commits in the order of their dates, a branch in its own', async () => {
+  it('puts the given commits in the order of their branch', async () => {
     const { wrapper } = await open(CensusView, path.replace('branch=main', 'commit=c2&commit=c1'))
     expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2'])
     expect(wrapper.find('.groups').exists()).toBe(false)
@@ -364,9 +364,11 @@ describe('the census', () => {
 
   it('groups the commits by branch, in the order of the branches', async () => {
     const other = { ...census[1], commit: { hash: 'c3', name: 'v3', date: '1999' } }
-    answers.Census = () => ({ census: [census[0], other, census[1]] })
-    const commits = 'commit=c2&commit=c3&commit=c1'
-    const { wrapper } = await open(CensusView, path.replace('branch=main', commits))
+    // An update of an old release, after the next one
+    const old = { ...census[1], commit: { ...commits[0], date: '2023' } }
+    answers.Census = () => ({ census: [census[0], other, old] })
+    const span = 'commit=c2&commit=c3&commit=c1'
+    const { wrapper } = await open(CensusView, path.replace('branch=main', span))
     expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2', 'v3'])
     expect(
       wrapper.findAll('.groups th').map((group) => [group.text(), group.attributes('colspan')])

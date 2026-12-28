@@ -31,12 +31,18 @@ export interface BranchGroup<Column> {
   columns: Column[]
 }
 
-/** By branch, in the order in which the branches come, then by date. */
+/**
+ * By branch, in the order in which the branches come. A branch has its own order, not the one of the
+ * dates: a security update of an old release comes before the next release.
+ */
 export function groupByBranch<Column>(
   columns: Column[],
   commitOf: (column: Column) => { hash: string; date: string },
   owners: Map<string, string>
 ): BranchGroup<Column>[] {
+  // The newest commit of each branch comes first
+  const ages = new Map([...owners.keys()].map((hash, age) => [hash, age]))
+  const age = (column: Column) => ages.get(commitOf(column).hash) ?? 0
   const groups = new Map<string, Column[]>()
   for (const column of columns) {
     const branch = owners.get(commitOf(column).hash) ?? 'No branch'
@@ -44,6 +50,8 @@ export function groupByBranch<Column>(
   }
   return [...groups].map(([branch, columns]) => ({
     branch,
-    columns: columns.sort((a, b) => commitOf(a).date.localeCompare(commitOf(b).date))
+    columns: columns.sort(
+      (a, b) => age(b) - age(a) || commitOf(a).date.localeCompare(commitOf(b).date)
+    )
   }))
 }

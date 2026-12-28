@@ -32,7 +32,7 @@ const branchOptions = computed(() => {
 })
 
 /** More tags of one branch than this are one */
-const MAX_TAGS = 4
+const MAX_TAGS = 3
 const { data: owners } = useAsync(() => state.value.commits.length > 0 || null, loadBranches)
 /** What a tag stands for, and removes */
 const tags = computed(() => {
