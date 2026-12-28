@@ -18,6 +18,7 @@ export function formatProp(spec: PropSpec, value: unknown, custom?: PropFormatte
   if (value === '') return '(empty)'
   const text = custom?.(spec.name, value)
   if (text !== undefined) return text
+  if (spec.format === 'flag') return Number(value) ? 'yes' : 'no'
   if (spec.format === 'hex' && /^\d+$/.test(String(value))) {
     const hex = BigInt(String(value)).toString(16).toUpperCase()
     // Stored as a string because it needs 64 bits: an address, not a size

@@ -14,7 +14,8 @@ describe('catalog', () => {
       ['MARKS', 'Symbols', 'table'],
       ['LAYOUTS', 'Structs', 'struct'],
       ['TYPE', '', null],
-      ['SEALS', 'Seals', 'table']
+      ['SEALS', 'Seals', 'table'],
+      ['CARS', 'Cars', 'tree']
     ])
   })
 
@@ -57,6 +58,20 @@ describe('properties', () => {
     expect(formatProp(price, 0)).toBe('0x0')
     expect(formatProp(price, undefined)).toBe('')
     expect(formatProp(price, 1, () => 'custom')).toBe('custom')
+  })
+
+  it('say a flag in words, and nothing when there is no value', () => {
+    const [sold] = catalog.propsOf(['Car'])
+    // A census has its values as text
+    expect([1, 0, '1', '0', undefined].map((value) => formatProp(sold, value))).toEqual([
+      'yes',
+      'no',
+      'yes',
+      'no',
+      ''
+    ])
+    const car = (is_sold: number) => ({ kind: 'Car', hash: `${is_sold}`, props: { is_sold } })
+    expect(summarize(catalog, car(0), car(1))).toBe('Is sold: no → yes')
   })
 
   it('show a change once', () => {

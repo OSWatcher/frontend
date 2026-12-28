@@ -218,6 +218,20 @@ describe('the census', () => {
     expect(answers.Census).toHaveBeenCalledTimes(1)
   })
 
+  it('says a flag in words, apart from no value', async () => {
+    const values = [
+      { value: '1', count: 2 },
+      { value: '0', count: 1 }
+    ]
+    answers.Census = () => ({ census: [{ commit: commits[0], total: 4, without: 1, values }] })
+    const { wrapper } = await open(CensusView, '/census?branch=main&at=/::CARS&prop=is_sold')
+    expect(rows(wrapper).map(([legend]) => legend)).toEqual([
+      'Is sold: yes',
+      'Is sold: no',
+      'No value'
+    ])
+  })
+
   it('puts the given commits in the order of their dates, a branch in its own', async () => {
     const { wrapper } = await open(CensusView, path.replace('branch=main', 'commit=c2&commit=c1'))
     expect(wrapper.findAll('.names th').map((name) => name.text())).toEqual(['', 'v1', 'v2'])

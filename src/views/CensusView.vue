@@ -138,10 +138,10 @@ const propOptions = computed(() => [
 
 const formatValue = (value: string | null) =>
   valueLabel(spec.value, value, entry.value && rendererOf(entry.value).formatProp)
-/** A legend that only says 0 or 1 would not be understood */
+/** A legend that only says yes or no would not be understood */
 const legendOf = (value: string | null) =>
-  spec.value?.type === 'int' && (value === '0' || value === '1')
-    ? `${propTitle(spec.value.name)} = ${value}`
+  spec.value?.format === 'flag' && value !== null
+    ? `${propTitle(spec.value.name)}: ${formatValue(value)}`
     : formatValue(value)
 
 const commitName = (hash: string) =>

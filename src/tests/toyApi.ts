@@ -51,6 +51,19 @@ export const MANIFESTS: ManifestsQuery['manifests'] = [
     name: 'seals',
     kinds: [{ name: 'Seal', props: [{ name: 'mode', type: 'string' }] }],
     edges: [edge('Dir', 'SEALS', 'Seal', 'table', 'Seals')]
+  },
+  {
+    name: 'cars',
+    kinds: [
+      { name: 'Car', props: [{ name: 'is_sold', type: 'int', format: 'flag' }] },
+      { name: 'CarSeat', props: [] },
+      { name: 'CarFrontDoor', props: [] }
+    ],
+    edges: [
+      edge('File', 'CARS', 'Car', 'tree', 'Cars'),
+      edge('Car', 'IN_CAR', 'CarSeat'),
+      edge('Car', 'ON_CAR', 'CarFrontDoor')
+    ]
   }
 ]
 
