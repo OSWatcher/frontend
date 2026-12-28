@@ -55,7 +55,8 @@ const isNamed = computed(() => items.value.some(({ name }) => name !== items.val
       <slot />
     </header>
     <p v-if="!state.cell">
-      Only what is at the same path in both is compared: a file that moved is not listed.
+      Only what is at the same path in both is compared, also through a directory that is now a link
+      to another one. A file that was renamed is not listed.
     </p>
     <NAlert v-if="error" type="error" title="The list could not be loaded">
       {{ error }} <NButton size="tiny" @click="reload">Retry</NButton>
