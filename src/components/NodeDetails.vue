@@ -1,24 +1,37 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { NAlert, NButton, NCard, NIcon, NSpin } from 'naive-ui'
 import { CloseOutline } from '@vicons/ionicons5'
 import { useAsync } from '@/composables/useAsync'
 import { useInspectorRoute } from '@/composables/useInspectorRoute'
-import { provenanceLink, timelineLink } from '@/composables/useSpanRoute'
+import {
+  inspectLink,
+  lifespansLink,
+  provenanceLink,
+  timelineLink
+} from '@/composables/useSpanRoute'
 import {
   ChildrenDocument,
   ReferencesDocument,
   ResolutionState,
-  ResolveDocument
+  ResolveDocument,
+  type ReferenceFieldsFragment
 } from '@/graphql-types'
-import { query, type Commits } from '@/resources/api'
-import type { Catalog, Entry } from '@/resources/catalog'
+import { reveal } from '@/renderers'
+import { inBase, query, type Commits } from '@/resources/api'
+import type { Catalog, Entry, PropSpec } from '@/resources/catalog'
 import { formatProp as format, propTitle, type PropFormatter } from '@/resources/format'
-import { collection, parseSelector } from '@/resources/selector'
+import {
+  childSelector,
+  collection,
+  parentSelector,
+  parseSelector,
+  splitPath
+} from '@/resources/selector'
 import ReferenceList from './ReferenceList.vue'
 
-/** All that is known about the selected item, in each commit. */
+/** All that is known about an item, in each commit: the selected one, or the container on screen. */
 const props = defineProps<{
   catalog: Catalog
   commits: Commits
@@ -26,11 +39,18 @@ const props = defineProps<{
   kind: string
   branch: string
   ignoreCase: boolean
+  closable: boolean
   formatProp?: PropFormatter
 }>()
 const { change, browse } = useInspectorRoute()
 
-const name = computed(() => parseSelector(props.selector).names.at(-1))
+const names = computed(() => parseSelector(props.selector).names)
+const name = computed(() => names.value.at(-1))
+/** The others of this kind: with the same name in their values, when it is not the only one of its file */
+const othersLink = (kind: string) =>
+  props.catalog.propsOf([kind]).length > 0
+    ? lifespansLink(kind, names.value.length > 1 ? name.value : '')
+    : null
 /** Enough of an attribute to identify the node: there is usually one */
 const MAX_ATTRIBUTES = 20
 
@@ -61,14 +81,42 @@ async function referencesOf({ kind, hash }: { kind: string; hash: string }) {
   return (await query(ReferencesDocument, { of: { kind, hash } })).references ?? []
 }
 
+/** What a value leads to in its commit, when the manifest says that it is the name of something */
+function linkOf(spec: PropSpec, value: unknown, commit: string, selector: string) {
+  if (typeof value !== 'string' || !value) return null
+  const { catalog, branch, ignoreCase } = props
+  if (spec.format === 'path') {
+    const path = splitPath(value).reduce(childSelector, '/')
+    return inspectLink(commit, { branch, ignoreCase: true, ...reveal(catalog.root, path) })
+  }
+  if (spec.format === 'sibling') {
+    const entry = catalog.entry(parseSelector(selector).rel)!
+    const sibling = childSelector(parentSelector(selector), value)
+    return inspectLink(commit, { branch, ignoreCase, ...reveal(entry, sibling) })
+  }
+  return null
+}
+
+interface Row {
+  title: string
+  text: string
+  to?: RouteLocationRaw | null
+  references: ReferenceFieldsFragment[]
+}
+
 /** What the node says, with what refers to it */
-async function describe(node: { kind: string; hash: string; props: Record<string, unknown> }) {
+async function describe(
+  node: { kind: string; hash: string; props: Record<string, unknown> },
+  commit: string,
+  selector: string
+): Promise<{ rows: Row[]; below: ReferenceFieldsFragment[] }> {
   const [attributes, references] = await Promise.all([attributesOf(node), referencesOf(node)])
   return {
     rows: [
       ...props.catalog.propsOf([node.kind]).map((spec) => ({
         title: propTitle(spec.name),
         text: format(spec, node.props[spec.name], props.formatProp),
+        to: linkOf(spec, node.props[spec.name], commit, selector),
         references: references.filter(({ names, prop }) => names.length === 0 && prop === spec.name)
       })),
       ...attributes.map((attribute) => ({ ...attribute, references: [] }))
@@ -84,18 +132,24 @@ const { data, error, loading } = useAsync(
     kind: props.kind,
     ignoreCase: props.ignoreCase
   }),
-  async ({ commits: { base, target }, selector, kind, ignoreCase }) => {
-    const hashes = base ? [base, target] : [target]
+  async ({ commits, selector, kind, ignoreCase }) => {
+    const { base, target } = commits
+    const places = [
+      ...(base ? [{ commit: base, selector: inBase(commits, selector) }] : []),
+      { commit: target, selector }
+    ]
     const { resolve } = await query(ResolveDocument, {
-      targets: hashes.map((commit) => ({ commit, selector, kind: kind || null })),
+      targets: places.map((place) => ({ ...place, kind: kind || null })),
       ignoreCase
     })
     return Promise.all(
       resolve.map(async ({ state, node }, i) => ({
-        title: hashes.length > 1 ? ['Before', 'After'][i] : '',
+        title: places.length > 1 ? ['Before', 'After'][i] : '',
         state,
         node,
-        ...(node ? await describe(node) : { rows: [], below: [] })
+        ...(node
+          ? await describe(node, places[i].commit, places[i].selector)
+          : { rows: [], below: [] })
       }))
     )
   }
@@ -114,6 +168,7 @@ const openResource = ({ rel }: Entry) => browse(collection(props.selector, rel!)
   <NCard size="small" class="details" :title="name || '(unnamed)'">
     <template #header-extra>
       <NButton
+        v-if="closable"
         quaternary
         size="tiny"
         aria-label="Close the details"
@@ -134,10 +189,19 @@ const openResource = ({ rel }: Entry) => browse(collection(props.selector, rel!)
         </p>
         <dl v-else-if="version.node">
           <dt>Kind</dt>
-          <dd>{{ version.node.kind }}</dd>
-          <template v-for="({ title, text, references }, i) in version.rows" :key="i">
+          <dd>
+            {{ version.node.kind }}
+            <RouterLink v-if="othersLink(version.node.kind)" :to="othersLink(version.node.kind)!"
+              >Which others?</RouterLink
+            >
+          </dd>
+          <template v-for="({ title, text, to, references }, i) in version.rows" :key="i">
             <dt>{{ title }}</dt>
-            <dd>{{ text }}<ReferenceList :references="references" /></dd>
+            <dd>
+              <RouterLink v-if="to" :to="to">{{ text }}</RouterLink>
+              <template v-else>{{ text }}</template>
+              <ReferenceList :references="references" />
+            </dd>
           </template>
           <template v-if="version.below.length > 0">
             <dt>Below it</dt>

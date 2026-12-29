@@ -254,10 +254,17 @@ function renderName(item: ListItem) {
     h(
       'button',
       { class: 'name-text', title: row.name, onClick: (event: Event) => openItem(row, event) },
-      row.name || '(unnamed)'
+      renderText(row.name || '(unnamed)')
     )
   ])
 }
+
+/** Long names that start the same differ at their end: the middle is cut */
+const TAIL = 30
+const renderText = (name: string) =>
+  name.length <= TAIL + 10
+    ? name
+    : [h('span', name.slice(0, -TAIL)), h('span', { class: 'tail' }, name.slice(-TAIL))]
 
 const specs = props.catalog.propsOf(
   expand === 'inline' ? props.catalog.kindsBelow(props.entry) : props.entry.kinds
@@ -303,7 +310,11 @@ const propColumns = computed<DataTableColumns<ListItem>>(() =>
 const columns = computed<DataTableColumns<ListItem>>(() => [
   {
     key: 'name',
-    title: 'Name',
+    // The items can also have a property of this name
+    title:
+      shownSpecs.value.length <= MAX_COLUMNS && shownSpecs.value.some(({ name }) => name === 'name')
+        ? 'Item'
+        : 'Name',
     minWidth: 280,
     width: propColumns.value.length > 0 ? '36%' : undefined,
     render: renderName
@@ -540,6 +551,21 @@ const count = computed(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+
+:deep(.name-text:has(.tail)) {
+  display: flex;
+  min-width: 0;
+}
+
+:deep(.name-text span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+:deep(.name-text .tail) {
+  flex: none;
 }
 
 :deep(.actions) {

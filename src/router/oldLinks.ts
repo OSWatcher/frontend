@@ -37,16 +37,14 @@ async function translate(to: RouteLocationNormalized): Promise<Partial<Inspector
 
   // A hive was given by the name of its file
   const hive = text('regHive').toLowerCase()
-  const sources = await listSources({
+  const commits = {
     base: (to.params.baseHash as string) || null,
     target: (to.params.diffeeHash ?? to.params.commitHash) as string
-  })
+  }
+  const sources = await listSources(commits, rel)
   const source = hive
-    ? sources.find(
-        ({ path, rel }) =>
-          rel === entry.rel && parseSelector(path).names.at(-1)?.toLowerCase() === hive
-      )
-    : defaultSource(sources, rel)
+    ? sources.find(({ path }) => parseSelector(path).names.at(-1)?.toLowerCase() === hive)
+    : defaultSource(sources)
   if (!source) return {}
   const at = below(sourceSelector(source, rendererOf(entry)), text('regPath'))
   const key = text('regHighlight')

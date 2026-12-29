@@ -16,7 +16,7 @@ import {
 import { ChangeStatus, MatrixDocument } from '@/graphql-types'
 import { rendererOf, reveal } from '@/renderers'
 import { query } from '@/resources/api'
-import { summarize } from '@/resources/format'
+import { describeProps, shortHash, summarize } from '@/resources/format'
 import {
   ABSENT,
   UNKNOWN,
@@ -52,6 +52,7 @@ const { data, error, loading, reload } = useAsync(
       ignoreCase: span.ignoreCase,
       withProps: true,
       withReferences,
+      withPlaces: true,
       first: 1
     })
     const line = toLine(matrix.rows[0])
@@ -83,22 +84,54 @@ const stateOf = ({ cell, status }: Moment) =>
       : cell === ABSENT || status !== ChangeStatus.Unchanged
         ? CHANGE_STYLES[status].label
         : 'Same'
-const whatChanged = ({ column, previous }: Moment) =>
-  summarize(manifests.catalog!, versionAt(previous), versionAt(column), formatProp.value)
+const whatChanged = ({ column, previous }: Moment) => {
+  const [before, after] = [versionAt(previous), versionAt(column)]
+  // Only what is next to it changed
+  if (before && before.hash === after?.hash) return ''
+  return summarize(manifests.catalog!, before, after, formatProp.value)
+}
+/** What tells the others that are there from it */
+const whatElse = ({ column }: Moment) => {
+  const version = versionAt(column)
+  return (version?.others ?? []).map((other) => {
+    const props = Object.entries(other.props).filter(
+      ([name, value]) => value !== version!.props[name]
+    )
+    return (
+      describeProps(
+        manifests.catalog!,
+        null,
+        { ...other, props: Object.fromEntries(props) },
+        formatProp.value
+      ) || shortHash(other.hash)
+    )
+  })
+}
+
+/** Where it is in a commit: the name of its file can change */
+const placeAt = (column: number) => data.value!.line.places[column] ?? state.value.at
 
 const inspect = (column: number, base: number | null = null) => {
-  const { branch, ignoreCase, at, kind } = state.value
+  const { branch, ignoreCase, kind } = state.value
   const hashOf = (i: number) => data.value!.columns[i].hash
+  const place = placeAt(column)
+  const old = base === null ? null : parseSelector(placeAt(base)).source
   return inspectLink(
     hashOf(column),
-    { branch, ignoreCase, kind, ...reveal(entry.value!, at) },
+    {
+      branch,
+      ignoreCase,
+      kind,
+      ...reveal(entry.value!, place),
+      old: old && old !== parseSelector(place).source ? old : ''
+    },
     base === null ? null : hashOf(base)
   )
 }
 
 const latest = computed(() => {
   const column = data.value?.line.cells.findLastIndex((cell) => cell >= 0) ?? -1
-  return column < 0 ? null : versionAt(column)
+  return column < 0 ? null : { ...versionAt(column)!, at: placeAt(column) }
 })
 </script>
 
@@ -115,7 +148,7 @@ const latest = computed(() => {
             :to="matrixLink(state, state.at)"
             >Heatmap of its content</RouterLink
           >
-          <RouterLink :to="provenanceLink(latest, state.at, state.branch)"
+          <RouterLink :to="provenanceLink(latest, latest.at, state.branch)"
             >Where else is its last version?</RouterLink
           >
         </template>
@@ -186,6 +219,9 @@ const latest = computed(() => {
                 />
                 <template v-if="isChange(moment)">
                   {{ whatChanged(moment) }}
+                  <div v-for="other in whatElse(moment)" :key="other" class="other">
+                    also there: {{ other }}
+                  </div>
                   <ReferenceList :references="versionAt(moment.column)?.references ?? []" />
                 </template>
               </td>
@@ -284,6 +320,10 @@ td:first-child {
 .values {
   font-family: monospace;
   overflow-wrap: anywhere;
+}
+
+.other {
+  color: #6b7280;
 }
 
 .version {

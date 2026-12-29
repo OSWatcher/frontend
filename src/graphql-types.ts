@@ -189,8 +189,15 @@ export type ManifestsQuery = {
   }>
 }
 
+export type EntryPointsQueryVariables = Exact<{
+  commit: Scalars['String']['input']
+}>
+
+export type EntryPointsQuery = { entryPoints: Array<string> }
+
 export type ResourcesQueryVariables = Exact<{
   commit: Scalars['String']['input']
+  rel: Scalars['String']['input']
   first: Scalars['Int']['input']
   after?: InputMaybe<Scalars['String']['input']>
 }>
@@ -276,6 +283,7 @@ export type ReferenceFieldsFragment = {
   prop: string
   value: string
   title: string
+  tone?: string | null
   targetKind: string
   current: boolean
   branch: string
@@ -293,6 +301,7 @@ export type ReferencesQuery = {
     prop: string
     value: string
     title: string
+    tone?: string | null
     targetKind: string
     current: boolean
     branch: string
@@ -303,12 +312,14 @@ export type ReferencesQuery = {
 
 export type LifespansQueryVariables = Exact<{
   kind: Scalars['String']['input']
+  words: Array<Scalars['String']['input']> | Scalars['String']['input']
   first: Scalars['Int']['input']
   after?: InputMaybe<Scalars['String']['input']>
 }>
 
 export type LifespansQuery = {
   lifespans: {
+    isComplete: boolean
     next?: string | null
     items: Array<{
       branch: string
@@ -323,6 +334,7 @@ export type LifespansQuery = {
         prop: string
         value: string
         title: string
+        tone?: string | null
         targetKind: string
         current: boolean
         branch: string
@@ -345,6 +357,7 @@ export type MatrixQueryVariables = Exact<{
   after?: InputMaybe<Scalars['String']['input']>
   withProps: Scalars['Boolean']['input']
   withReferences?: InputMaybe<Scalars['Boolean']['input']>
+  withPlaces: Scalars['Boolean']['input']
 }>
 
 export type MatrixQuery = {
@@ -366,11 +379,14 @@ export type MatrixQuery = {
         kind?: string | null
         hash?: string | null
         props?: Record<string, unknown> | null
+        selector?: string | null
+        others?: Array<{ kind: string; hash: string; props: Record<string, unknown> }>
         references?: Array<{
           names: Array<string>
           prop: string
           value: string
           title: string
+          tone?: string | null
           targetKind: string
           current: boolean
           branch: string
@@ -497,6 +513,7 @@ export const ReferenceFieldsFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
           { kind: 'Field', name: { kind: 'Name', value: 'value' } },
           { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tone' } },
           { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
           { kind: 'Field', name: { kind: 'Name', value: 'current' } },
           { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
@@ -772,6 +789,42 @@ export const ManifestsDocument = {
     }
   ]
 } as unknown as DocumentNode<ManifestsQuery, ManifestsQueryVariables>
+export const EntryPointsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'EntryPoints' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'commit' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+          }
+        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'entryPoints' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'commit' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'commit' } }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<EntryPointsQuery, EntryPointsQueryVariables>
 export const ResourcesDocument = {
   kind: 'Document',
   definitions: [
@@ -783,6 +836,14 @@ export const ResourcesDocument = {
         {
           kind: 'VariableDefinition',
           variable: { kind: 'Variable', name: { kind: 'Name', value: 'commit' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'rel' } },
           type: {
             kind: 'NonNullType',
             type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
@@ -813,6 +874,11 @@ export const ResourcesDocument = {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'commit' },
                 value: { kind: 'Variable', name: { kind: 'Name', value: 'commit' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rel' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'rel' } }
               },
               {
                 kind: 'Argument',
@@ -1317,6 +1383,7 @@ export const ReferencesDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
           { kind: 'Field', name: { kind: 'Name', value: 'value' } },
           { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tone' } },
           { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
           { kind: 'Field', name: { kind: 'Name', value: 'current' } },
           { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
@@ -1385,6 +1452,20 @@ export const LifespansDocument = {
         },
         {
           kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'words' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+              }
+            }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
           variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
           type: {
             kind: 'NonNullType',
@@ -1411,6 +1492,11 @@ export const LifespansDocument = {
               },
               {
                 kind: 'Argument',
+                name: { kind: 'Name', value: 'words' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'words' } }
+              },
+              {
+                kind: 'Argument',
                 name: { kind: 'Name', value: 'first' },
                 value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } }
               },
@@ -1423,6 +1509,7 @@ export const LifespansDocument = {
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'isComplete' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'next' } },
                 {
                   kind: 'Field',
@@ -1516,6 +1603,7 @@ export const LifespansDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
           { kind: 'Field', name: { kind: 'Name', value: 'value' } },
           { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tone' } },
           { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
           { kind: 'Field', name: { kind: 'Name', value: 'current' } },
           { kind: 'Field', name: { kind: 'Name', value: 'branch' } },
@@ -1650,6 +1738,14 @@ export const MatrixDocument = {
           variable: { kind: 'Variable', name: { kind: 'Name', value: 'withReferences' } },
           type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
           defaultValue: { kind: 'BooleanValue', value: false }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'withPlaces' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } }
+          }
         }
       ],
       selectionSet: {
@@ -1767,6 +1863,55 @@ export const MatrixDocument = {
                             },
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'selector' },
+                              directives: [
+                                {
+                                  kind: 'Directive',
+                                  name: { kind: 'Name', value: 'include' },
+                                  arguments: [
+                                    {
+                                      kind: 'Argument',
+                                      name: { kind: 'Name', value: 'if' },
+                                      value: {
+                                        kind: 'Variable',
+                                        name: { kind: 'Name', value: 'withPlaces' }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'others' },
+                              directives: [
+                                {
+                                  kind: 'Directive',
+                                  name: { kind: 'Name', value: 'include' },
+                                  arguments: [
+                                    {
+                                      kind: 'Argument',
+                                      name: { kind: 'Name', value: 'if' },
+                                      value: {
+                                        kind: 'Variable',
+                                        name: { kind: 'Name', value: 'withPlaces' }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'FragmentSpread',
+                                    name: { kind: 'Name', value: 'VersionFields' }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'references' },
                               directives: [
                                 {
@@ -1808,6 +1953,19 @@ export const MatrixDocument = {
     },
     {
       kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'VersionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'NodeVersion' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hash' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'props' } }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
       name: { kind: 'Name', value: 'ReferenceFields' },
       typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Reference' } },
       selectionSet: {
@@ -1817,6 +1975,7 @@ export const MatrixDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'prop' } },
           { kind: 'Field', name: { kind: 'Name', value: 'value' } },
           { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tone' } },
           { kind: 'Field', name: { kind: 'Name', value: 'targetKind' } },
           { kind: 'Field', name: { kind: 'Name', value: 'current' } },
           { kind: 'Field', name: { kind: 'Name', value: 'branch' } },

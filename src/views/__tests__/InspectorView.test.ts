@@ -14,6 +14,7 @@ const root = { name: 'top', node: { hasChildren: true } }
 const boxes = {
   resources: { next: null, items: [{ path: '/box', hash: 'h', rel: 'BOXES', root }] }
 }
+const hasBoxes = { entryPoints: ['BOXES'] }
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -38,7 +39,8 @@ async function open(path: string) {
 
 describe('InspectorView', () => {
   it('has a tab for what the commit contains, and starts it at its root', async () => {
-    answers.Resources = () => boxes
+    answers.EntryPoints = () => hasBoxes
+    answers.Resources = vi.fn(() => boxes)
     answers.Children = ({ of }) => ({
       children: {
         next: null,
@@ -50,9 +52,13 @@ describe('InspectorView', () => {
     })
     const { router, wrapper, tabs } = await open('/inspect/a?branch=b')
     expect(tabs()).toEqual(['Filesystem', 'Registry'])
+    expect(answers.Resources).not.toHaveBeenCalled()
 
     await wrapper.findAll('.n-tabs-tab')[1].trigger('click')
     await flushPromises()
+    expect(answers.Resources).toHaveBeenCalledWith(
+      expect.objectContaining({ rel: 'BOXES', first: 1 })
+    )
     expect(router.currentRoute.value.query).toEqual({ branch: 'b', at: '/box::BOXES/top' })
     expect(wrapper.text()).toContain('Unit price')
   })
@@ -84,8 +90,8 @@ describe('InspectorView', () => {
     const slow = (commit: string, answer: unknown) =>
       commit === 'slow'
         ? new Promise((resolve) => late.push(() => resolve(answer)))
-        : { resources: { next: null, items: [] } }
-    answers.Resources = ({ commit }) => slow(commit, boxes)
+        : { entryPoints: [] }
+    answers.EntryPoints = ({ commit }) => slow(commit, hasBoxes)
     const { router, tabs } = await open('/inspect/slow')
     await router.push('/inspect/fast')
     await flushPromises()
@@ -95,10 +101,10 @@ describe('InspectorView', () => {
   })
 
   it('offers to try again when the resources cannot be listed', async () => {
-    answers.Resources = () => Promise.reject(new Error('down'))
+    answers.EntryPoints = () => Promise.reject(new Error('down'))
     const { wrapper, tabs } = await open('/inspect/a')
     expect(wrapper.text()).toContain('could not be listed')
-    answers.Resources = () => boxes
+    answers.EntryPoints = () => hasBoxes
     await wrapper.find('.sources-status button').trigger('click')
     await flushPromises()
     expect(tabs()).toEqual(['Filesystem', 'Registry'])
@@ -132,6 +138,62 @@ describe('InspectorView', () => {
     )
     const links = details.findAll('a').map((a) => decodeURIComponent(a.attributes('href')!))
     expect(links).toContain('/timeline?branch=recalls&at=/list::RECALLS/X-1&kind=Recall')
+  })
+
+  it('compares a file with the one that had another name', async () => {
+    answers.Resources = () => boxes
+    answers.Diff = vi.fn(() => ({ diff: { next: null, totalCount: 0, items: [] } }))
+    answers.Resolve = vi.fn(() => ({ resolve: [{ state: 'ABSENT' }, { state: 'ABSENT' }] }))
+    const { router, wrapper } = await open(
+      '/inspect/a/vs/b?at=/box-2::BOXES/top&old=/box-1&select=car'
+    )
+    expect(answers.Diff).toHaveBeenCalledWith(
+      expect.objectContaining({
+        base: expect.objectContaining({ commit: 'a', selector: '/box-1::BOXES/top' }),
+        target: expect.objectContaining({ commit: 'b', selector: '/box-2::BOXES/top' })
+      })
+    )
+    expect(answers.Resolve).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targets: [
+          expect.objectContaining({ commit: 'a', selector: '/box-1::BOXES/top/car' }),
+          expect.objectContaining({ commit: 'b', selector: '/box-2::BOXES/top/car' })
+        ]
+      })
+    )
+    await wrapper.find('[aria-label="Stop comparing"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/inspect/a?at=/box-1::BOXES/top&select=car')
+  })
+
+  it('links a value that names a file, or the item next to it', async () => {
+    const seat = node('CarSeat', 'h', { maker: '/etc/a b.conf', belt: 'red/belt' })
+    answers.Resolve = () => ({ resolve: [{ state: 'FOUND', node: seat }] })
+    const { wrapper } = await open('/inspect/a?at=/f::CARS/car&select=seat')
+    const links = wrapper
+      .find('.details')
+      .findAll('a')
+      .map((a) => decodeURIComponent(a.attributes('href')!))
+    expect(links).toEqual(
+      expect.arrayContaining([
+        '/inspect/a?at=/etc&select=a+b.conf&nocase=1',
+        '/inspect/a?at=/f::CARS/car&select=red%2Fbelt',
+        '/provenance?kind=CarSeat&filter=seat'
+      ])
+    )
+  })
+
+  it('tells what the container on screen is', async () => {
+    answers.Resolve = vi.fn(() => ({
+      resolve: [{ state: 'FOUND', node: node('Car', 'h', { is_sold: 1 }, true) }]
+    }))
+    const { wrapper } = await open('/inspect/a?at=/f::CARS/car')
+    expect(wrapper.find('.details dl').text()).toMatch(/Is sold\s*yes/)
+    expect(wrapper.find('[aria-label="Close the details"]').exists()).toBe(false)
+    // Nothing to say about a container without values
+    expect((await open('/inspect/a?at=/box::BOXES/top')).wrapper.find('.details').exists()).toBe(
+      false
+    )
   })
 
   it('does not ask what refers to an item that nothing can refer to', async () => {

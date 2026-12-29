@@ -3,7 +3,8 @@ import {
   ChangeStatus,
   ResolutionState,
   type MatrixQuery,
-  type ReferenceFieldsFragment
+  type ReferenceFieldsFragment,
+  type VersionFieldsFragment
 } from '@/graphql-types'
 import type { Catalog } from './catalog'
 import { formatProp, propTitle, shortHash, type PropFormatter } from './format'
@@ -17,6 +18,8 @@ export interface Version {
   props: Record<string, unknown>
   /** What refers to it, when it was asked for */
   references?: ReferenceFieldsFragment[]
+  /** What is there next to it: older versions of the same item, or other nodes of the same name */
+  others?: VersionFieldsFragment[]
 }
 
 /** In a cell: nothing is there, or nobody looked */
@@ -30,8 +33,17 @@ export interface Line {
   /** In the order of their first column */
   versions: Version[]
   cells: number[]
+  /** In each column, where the item is when it is not at `selector` */
+  places: (string | null)[]
   distinctHashes: number
 }
+
+type Node = Pick<Version, 'kind' | 'hash' | 'others'>
+const isSame = (a: Node, b: Node): boolean =>
+  a.hash === b.hash &&
+  a.kind === b.kind &&
+  (a.others?.length ?? 0) === (b.others?.length ?? 0) &&
+  (a.others ?? []).every((other, i) => isSame(other, b.others![i]))
 
 export function toLine({ name, selector, distinctHashes, cells }: Matrix['rows'][number]): Line {
   const versions: Version[] = []
@@ -40,18 +52,15 @@ export function toLine({ name, selector, distinctHashes, cells }: Matrix['rows']
     selector,
     versions,
     distinctHashes,
-    cells: cells.map(({ state, kind, hash, props, references }) => {
+    places: cells.map(({ selector }) => selector ?? null),
+    cells: cells.map(({ state, kind, hash, props, references, others }) => {
       if (state === ResolutionState.NotExtracted) return UNKNOWN
       if (state === ResolutionState.Absent) return ABSENT
-      const known = versions.findIndex((v) => v.hash === hash && v.kind === kind)
+      const node = { kind: kind!, hash: hash!, others }
+      const known = versions.findIndex((version) => isSame(version, node))
       return known >= 0
         ? known
-        : versions.push({
-            kind: kind!,
-            hash: hash!,
-            props: props ?? {},
-            references: references ?? []
-          }) - 1
+        : versions.push({ ...node, props: props ?? {}, references: references ?? [] }) - 1
     })
   }
 }

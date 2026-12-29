@@ -82,7 +82,10 @@ export const MANIFESTS: ManifestsQuery['manifests'] = [
     name: 'cars',
     kinds: [
       { name: 'Car', props: [prop('is_sold', 'int', 'flag')] },
-      { name: 'CarSeat', props: [] },
+      {
+        name: 'CarSeat',
+        props: [prop('maker', 'string', 'path'), prop('belt', 'string', 'sibling')]
+      },
       { name: 'CarFrontDoor', props: [] }
     ],
     edges: [
@@ -107,6 +110,7 @@ export const recall = (names: string[], current: boolean) => ({
   prop: 'number',
   value: 'X-1',
   title: 'Recalled',
+  tone: null as string | null,
   targetKind: 'Recall',
   current,
   branch: 'recalls',
@@ -122,6 +126,7 @@ type Answer = (variables: any) => unknown
 const defaults: Record<string, Answer> = {
   Manifests: () => ({ manifests: MANIFESTS }),
   FetchCommit: ({ hash }) => ({ commits: [{ hash, name: `name of ${hash}` }] }),
+  EntryPoints: () => ({ entryPoints: [] }),
   Resources: () => ({ resources: { next: null, items: [] } }),
   Children: () => ({ children: { next: null, totalCount: 0, items: [] } })
 }

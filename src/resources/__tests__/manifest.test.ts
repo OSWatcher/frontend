@@ -47,6 +47,16 @@ describe('catalog', () => {
 })
 
 it('names the kinds that a list would mix up', () => {
+  const [cars] = MANIFESTS.filter(({ name }) => name === 'cars')
+  const [toLeaf] = cars.edges.slice(-1)
+  const trunk = { ...toLeaf, rel: 'BEHIND', to: 'CarTrunk' }
+  const withContainer = new Catalog([
+    MANIFESTS[0],
+    { ...cars, edges: [...cars.edges, trunk, { ...toLeaf, from: 'CarTrunk', to: 'CarFrontDoor' }] }
+  ])
+  // It looks like no other kind, but its group is after another one
+  expect(withContainer.groupOf('CarTrunk')).toEqual({ title: 'Trunk', rank: 2 })
+
   const kinds = ['CarSeat', 'CarFrontDoor', 'Car', 'Dir', 'File', 'Box', 'Toy']
   expect(kinds.map((kind) => catalog.groupOf(kind))).toEqual([
     { title: 'Seat', rank: 0 },

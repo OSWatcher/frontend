@@ -54,8 +54,12 @@ query Manifests {
   }
 }
 
-query Resources($commit: String!, $first: Int!, $after: String) {
-  resources(commit: $commit, first: $first, after: $after) {
+query EntryPoints($commit: String!) {
+  entryPoints(commit: $commit)
+}
+
+query Resources($commit: String!, $rel: String!, $first: Int!, $after: String) {
+  resources(commit: $commit, rel: $rel, first: $first, after: $after) {
     next
     items {
       path
@@ -152,6 +156,7 @@ fragment ReferenceFields on Reference {
   prop
   value
   title
+  tone
   targetKind
   current
   branch
@@ -177,8 +182,9 @@ query References($of: NodeRef!) {
   }
 }
 
-query Lifespans($kind: String!, $first: Int!, $after: String) {
-  lifespans(kind: $kind, first: $first, after: $after) {
+query Lifespans($kind: String!, $words: [String!]!, $first: Int!, $after: String) {
+  lifespans(kind: $kind, words: $words, first: $first, after: $after) {
+    isComplete
     next
     items {
       node {
@@ -216,6 +222,7 @@ query Matrix(
   $after: String
   $withProps: Boolean!
   $withReferences: Boolean = false
+  $withPlaces: Boolean!
 ) {
   matrix(
     rows: $rows
@@ -249,6 +256,10 @@ query Matrix(
         kind
         hash
         props @include(if: $withProps)
+        selector @include(if: $withPlaces)
+        others @include(if: $withPlaces) {
+          ...VersionFields
+        }
         references @include(if: $withReferences) {
           ...ReferenceFields
         }

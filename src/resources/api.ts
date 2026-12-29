@@ -5,6 +5,7 @@ import {
   ChildrenDocument,
   CommitGraphDocument,
   DiffDocument,
+  EntryPointsDocument,
   ResourcesDocument,
   type NodeRef,
   type ResourcesQuery,
@@ -21,6 +22,14 @@ export const MAX_PAGE = 5000
 export interface Commits {
   base: string | null
   target: string
+  /** What the file on screen is called in `base`, when it has another name there */
+  old?: string
+}
+
+/** The selector of the same thing in `base`. */
+export const inBase = ({ old }: Commits, selector: string) => {
+  const { source } = parseSelector(selector)
+  return old && source !== null ? old + selector.slice(source.length) : selector
 }
 
 /** An item of a list. With one commit, there is no status and `after` is the item. */
@@ -70,18 +79,20 @@ export const loadBranches = async () => branchOfCommits(await query(CommitGraphD
 /** The list of what is below a node: `parent` is a selector, or an item of another list. */
 export async function listRows(
   catalog: Catalog,
-  { base, target }: Commits,
+  commits: Commits,
   parent: string | Row,
   { first, after = null, filter = '', status, deep = false, ignoreCase = false }: ListOptions
 ): Promise<Page> {
+  const { base, target } = commits
   const selector = typeof parent === 'string' ? parent : parent.selector
   // A side where the parent does not exist is asked by name: the API compares with nothing
   const ref = (commit: string, side: 'before' | 'after'): NodeRef => {
-    if (typeof parent === 'string') return { commit, selector, ignoreCase }
+    const at = side === 'before' ? inBase(commits, selector) : selector
+    if (typeof parent === 'string') return { commit, selector: at, ignoreCase }
     const version = parent[side]
     return version
       ? { kind: version.kind, hash: version.hash }
-      : { commit, selector, kind: parent.kind }
+      : { commit, selector: at, kind: parent.kind }
   }
   const row = (name: string, kind: string, at: string, version: { hash: string }) => ({
     key: `${at} ${kind} ${version.hash}`,
@@ -151,31 +162,46 @@ export interface Source {
   after: Resource | null
 }
 
-async function resourcesOf(commit: string): Promise<Resource[]> {
+async function resourcesOf(commit: string, rel: string, count: number): Promise<Resource[]> {
   const items: Resource[] = []
   let after: string | null = null
   do {
     const { resources }: ResourcesQuery = await query(ResourcesDocument, {
       commit,
-      first: MAX_PAGE,
+      rel,
+      first: Math.min(count, MAX_PAGE),
       after
     })
     items.push(...resources.items)
     after = resources.next ?? null
-  } while (after)
+  } while (after && items.length < count)
   return items
 }
 
-export async function listSources({ base, target }: Commits): Promise<Source[]> {
-  const [before, after] = await Promise.all([base ? resourcesOf(base) : [], resourcesOf(target)])
+/** What an entry point is attached to: the first ones, or all of them. */
+export async function listSources(
+  { base, target }: Commits,
+  rel: string,
+  count = Infinity
+): Promise<Source[]> {
+  const [before, after] = await Promise.all([
+    base ? resourcesOf(base, rel, count) : [],
+    resourcesOf(target, rel, count)
+  ])
   const sources = new Map<string, Source>()
   const add = (side: 'before' | 'after', resource: Resource) => {
-    const { path, rel } = resource
-    const key = `${path} ${rel}`
-    const source = sources.get(key) ?? { path, rel, before: null, after: null }
-    sources.set(key, { ...source, [side]: resource })
+    const { path } = resource
+    const source = sources.get(path) ?? { path, rel, before: null, after: null }
+    sources.set(path, { ...source, [side]: resource })
   }
   before.forEach((resource) => add('before', resource))
   after.forEach((resource) => add('after', resource))
   return [...sources.values()]
+}
+
+/** The entry points that attach something in one of the commits. */
+export async function listEntryPoints({ base, target }: Commits): Promise<string[]> {
+  const commits = base ? [base, target] : [target]
+  const found = await Promise.all(commits.map((commit) => query(EntryPointsDocument, { commit })))
+  return found.flatMap(({ entryPoints }) => entryPoints)
 }

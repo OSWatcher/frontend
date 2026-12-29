@@ -41,7 +41,7 @@ import {
   type Line,
   type Sort
 } from '@/resources/matrix'
-import { collection, describeSelector, parseSelector } from '@/resources/selector'
+import { collection, describeSelector, parentSelector, parseSelector } from '@/resources/selector'
 import { trailOf } from '@/resources/trail'
 import { useManifestStore } from '@/stores/manifests'
 
@@ -80,6 +80,8 @@ const { pages, loading, error, count, next, reload } = usePages(
       ignoreCase: span.ignoreCase,
       set,
       withProps,
+      // In a file, whose name can change from one commit to the next
+      withPlaces: parseSelector(at).source !== null,
       first,
       after
     }
@@ -192,14 +194,16 @@ const attachedTo = ({ selector }: Line) =>
     return display ? [{ title: title!, to: below(collection(selector, rel)) }] : []
   })
 
-function openCell({ selector }: Line, column: number) {
+function openCell({ selector, places }: Line, column: number) {
   const { branch, ignoreCase } = state.value
-  const found = reveal(entry.value!, selector)
+  const found = reveal(entry.value!, places[column] ?? selector)
   router.push(inspectLink(columns.value[column].hash, { branch, ignoreCase, ...found }))
 }
 
 function openColumn(column: number) {
-  const { branch, ignoreCase, at } = state.value
+  const { branch, ignoreCase } = state.value
+  const moved = lines.value.find(({ places }) => places[column])?.places[column]
+  const at = moved ? parentSelector(moved) : state.value.at
   // Some renderers only list the items of the file: there, a container is an item to show
   const isPlace = rendererOf(entry.value!).expand === 'inline' || place.value.names.length === 0
   const shown = isPlace ? { at } : reveal(entry.value!, at)

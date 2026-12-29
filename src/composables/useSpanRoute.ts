@@ -171,10 +171,10 @@ export const provenanceLink = (
   query: { ...writeSpan({ branch, at, kind }), hash }
 })
 
-/** Every node of a kind, with when each branch has it. */
-export const lifespansLink = (kind: string): RouteLocationRaw => ({
+/** Every node of a kind, with when each branch has it. Or only the ones with some words. */
+export const lifespansLink = (kind: string, filter = ''): RouteLocationRaw => ({
   path: '/provenance',
-  query: { kind }
+  query: { kind, filter: filter || undefined }
 })
 
 export const inspectLink = (

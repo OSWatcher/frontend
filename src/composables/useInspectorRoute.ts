@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router'
 import { ChangeStatus } from '@/graphql-types'
 import type { Commits } from '@/resources/api'
-import { resolveFrom } from '@/resources/selector'
+import { parseSelector, resolveFrom } from '@/resources/selector'
 
 /** Everything the inspector shows. The URL holds it, and nothing else does. */
 export interface InspectorState {
@@ -18,6 +18,8 @@ export interface InspectorState {
   filter: string
   /** Changes to list when comparing. All of them when empty */
   status: ChangeStatus[]
+  /** When comparing: what the file of `at` is called in the first commit, if it has another name there */
+  old: string
   /** How many items were listed, when more than a page */
   rows: number
   /** Do the names of the URL match others that differ by case? */
@@ -39,6 +41,7 @@ export const readState = (query: LocationQuery): InspectorState => ({
   kind: text(query.kind),
   filter: text(query.filter),
   status: Object.values(ChangeStatus).filter((status) => texts(query.status).includes(status)),
+  old: text(query.old),
   rows: Number(text(query.rows)) || 0,
   ignoreCase: !!text(query.nocase)
 })
@@ -52,6 +55,7 @@ export const writeState = (state: Partial<InspectorState>): LocationQueryRaw => 
   kind: state.kind || undefined,
   filter: state.filter || undefined,
   status: state.status?.length ? state.status : undefined,
+  old: state.old || undefined,
   rows: state.rows || undefined,
   nocase: state.ignoreCase ? '1' : undefined
 })
@@ -65,7 +69,8 @@ export function useInspectorRoute() {
   const state = computed(() => readState(route.query))
   const commits = computed<Commits>(() => ({
     base: (route.params.baseHash as string) || null,
-    target: (route.params.diffeeHash ?? route.params.commitHash) as string
+    target: (route.params.diffeeHash ?? route.params.commitHash) as string,
+    old: state.value.old || undefined
   }))
   const selected = computed(() =>
     state.value.select ? resolveFrom(state.value.at, state.value.select) : null
@@ -78,7 +83,11 @@ export function useInspectorRoute() {
     })
   }
 
-  const browse = (at: string) => change({ ...FRESH, at })
+  /** The name that the file had is about this file only */
+  const browse = (at: string) => {
+    const isSameFile = parseSelector(at).source === parseSelector(state.value.at).source
+    return change({ ...FRESH, at, old: isSameFile ? state.value.old : '' })
+  }
 
   return { state, commits, selected, change, browse }
 }

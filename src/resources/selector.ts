@@ -18,6 +18,9 @@ function decode(name: string): string {
 export const childSelector = (parent: string, name: string) =>
   parent === '/' ? `/${encode(name)}` : `${parent}/${encode(name)}`
 
+/** The names of a path as a value has it: `/etc/app.conf`. */
+export const splitPath = (path: string) => path.split('/').filter(Boolean)
+
 export function parentSelector(selector: string): string {
   const end = selector.lastIndexOf('/')
   return end <= 0 ? '/' : selector.slice(0, end)

@@ -14,7 +14,11 @@ const linkOf = ({ first, branch, targetKind }: ReferenceFieldsFragment) =>
 
 <template>
   <ul v-if="references.length > 0">
-    <li v-for="(reference, i) in references" :key="i" :class="{ over: !reference.current }">
+    <li
+      v-for="(reference, i) in references"
+      :key="i"
+      :class="{ over: !reference.current, neutral: reference.tone === 'neutral' }"
+    >
       <span v-if="reference.names.length > 0">{{ reference.names.join('/') }}: </span>
       <strong>{{ reference.title }}</strong> since {{ day(reference.first.commit.date) }}
       <template v-if="!reference.current">
@@ -38,6 +42,10 @@ ul {
 li {
   font-family: sans-serif;
   color: #991b1b;
+}
+
+.neutral {
+  color: #374151;
 }
 
 .over {

@@ -137,6 +137,39 @@ it('the timeline lists every commit, and links a change to its diff', async () =
   expect(links()).toContain('/inspect/c2/vs/c3?branch=main&at=/box::BOXES/top&select=car&kind=Toy')
 })
 
+it('the timeline follows an item whose file has another name in each commit', async () => {
+  const toy = (hash: string, unit_price: number, more: object) => ({
+    ...found(hash, unit_price),
+    selector: null,
+    others: [],
+    ...more
+  })
+  const old = '/box-1::BOXES/top/car'
+  const cells = [
+    toy('a', 16, { selector: old }),
+    toy('b', 32, { others: [{ kind: 'Toy', hash: 'a', props: { unit_price: 16 } }] }),
+    toy('b', 32, {})
+  ]
+  answers.Matrix = () => ({ matrix: { ...matrix.matrix, rows: [{ ...car, cells }] } })
+  const { wrapper, links } = await open(
+    TimelineView,
+    '/timeline?branch=main&at=/box::BOXES/top/car'
+  )
+  const rows = wrapper.findAll('tbody tr')
+  expect(rows.map((row) => row.find('.state').text())).toEqual(['Modified', 'Modified', 'Added'])
+  expect(rows[1].text()).toContain('Unit price: 0x10 → 0x20')
+  expect(rows[1].text()).toContain('also there: Unit price: 0x10')
+  // The older one is gone
+  expect(rows[0].find('.values').text()).toBe('')
+  expect(links()).toEqual(
+    expect.arrayContaining([
+      '/inspect/c1?branch=main&at=/box-1::BOXES/top&select=car',
+      '/inspect/c1/vs/c2?branch=main&at=/box::BOXES/top&select=car&old=/box-1',
+      '/inspect/c2/vs/c3?branch=main&at=/box::BOXES/top&select=car'
+    ])
+  )
+})
+
 it('the timeline tells since when something refers to each version', async () => {
   const plate = (hash: string, number: string, references: unknown[]) => ({
     state: 'FOUND',
@@ -172,6 +205,7 @@ describe('every node of a kind', () => {
   beforeEach(() => {
     answers.Lifespans = ({ kind }) => ({
       lifespans: {
+        isComplete: true,
         next: null,
         items:
           kind === 'Plate'
@@ -204,6 +238,21 @@ describe('every node of a kind', () => {
     expect(referred.wrapper.text()).toContain('1 of 2')
     expect(referred.wrapper.text()).toContain('Number: N-a')
   })
+})
+
+it('asks for words when a kind has too many nodes, and lets the API look for them', async () => {
+  answers.Lifespans = vi.fn(({ words }) => ({
+    lifespans: { isComplete: words.length > 0, next: null, items: [] }
+  }))
+  const { router, wrapper } = await open(ProvenanceView, '/provenance?kind=Plate')
+  expect(wrapper.text()).toContain('There are too many to list them all')
+  await router.push('/provenance?kind=Plate&filter=/a/B  c')
+  await flushPromises()
+  expect(answers.Lifespans).toHaveBeenLastCalledWith(
+    expect.objectContaining({ kind: 'Plate', words: ['/a/b', 'c'] })
+  )
+  expect(wrapper.text()).not.toContain('There are too many')
+  expect(wrapper.text()).toContain('0 of 0')
 })
 
 it('the provenance groups the places by branch', async () => {

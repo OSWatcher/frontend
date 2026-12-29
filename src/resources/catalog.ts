@@ -69,12 +69,13 @@ export class Catalog {
 
   /**
    * What tells this kind from the others that are below the same one: a list shows containers and
-   * leaves differently, but not two kinds of leaves. Null when there is no such other kind.
+   * leaves differently, but not two kinds of leaves. Null when none of them look the same.
    */
   groupOf(kind: string): { title: string; rank: number } | null {
     for (const [parent, kinds] of this.children) {
-      const alike = kinds.filter((other) => this.isContainer(other) === this.isContainer(kind))
-      if (alike.length < 2 || !alike.includes(kind)) continue
+      const containers = kinds.filter((other) => this.isContainer(other))
+      const areAlike = containers.length > 1 || kinds.length - containers.length > 1
+      if (!areAlike || !kinds.includes(kind)) continue
       // `BoxLargeLid` below `Box` → `Large lid`
       const words = (kind.startsWith(parent) && kind.slice(parent.length)) || kind
       return {

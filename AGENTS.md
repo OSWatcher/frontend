@@ -67,6 +67,11 @@ Changing the API URL of a container needs a restart, not a rebuild. The containe
 - `src/__tests__/genericity.test.ts` fails when a resource is named outside of `src/renderers/struct/`.
 - Below an opened item, or in its own page, two kinds that would look the same (both containers, or both leaves) are
   in groups named after their kind: `Catalog.groupOf`.
+- A timeline or a heatmap follows an item whose file is named after its version, when the manifest has an `identity`: the API
+  tells where it is in each commit (`selector` of a cell, `places` of a `Line`). A link to a commit goes there, not to the
+  selector of the URL.
+- `NodeDetails` is about the selected item, or without one about the container on screen when it has values. A value with the
+  format `path` or `sibling` is a link: to a file of the commit, or to the item of this name in the same list.
 - To add a display mode, write a component that takes `RendererProps` and add one line to `renderers`
   in `src/renderers/index.ts`. A list with something more is `ResourceListing` and its `panels` slot, as
   in `StructRenderer.vue`. An unknown display is shown as a tree.
@@ -93,6 +98,7 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `at` | Selector of what is listed: `/etc`, `/bin/app::RELATIONSHIP`, `/bin/app::RELATIONSHIP/name`. It gives the tab |
 | `open` (repeated) | Opened items, from `at` |
 | `select`, `kind` | Selected item, from `at`, and its kind |
+| `old` | When comparing: the path that the file of `at` has in the first commit, if it has another name there |
 | `nocase` | The names of `at` match others that differ by case (`WINDOWS/system32` on old Windows) |
 | `commit` (repeated) | Selected commits on `/`, columns of `/compare` instead of `branch` |
 | `set`, `sort` | Matrix: `STABLE`/`COMMON`/`UNIQUE` rows, `churn` or `first` appearance |
@@ -104,7 +110,7 @@ The URL is the only view state. Read and change it through `useInspectorRoute`, 
 | `known` | Census: leaves out the items without a value |
 | `in`, `value` | Census: lists the items of a commit with this value, or without a value when there is no `value` |
 | `base`, `target`, `was`, `now` | Census: lists the items whose value changed between two commits, from `was` to `now` only when one is there |
-| `filter`, `referred` | `/provenance` without `hash`: words of any column, and only what something refers to |
+| `filter`, `referred` | `/provenance` without `hash`: words of any column, or of the values only for a kind with too many nodes to list them all, and only what something refers to |
 | `filter`, `status` (repeated), `rows` | Part of a name, `ADDED`/`MODIFIED`/`REMOVED`, number of listed items |
 | `search`, `in` (repeated), `case` | Search modal: term, titles of the tabs to search, case sensitive |
 
@@ -127,6 +133,8 @@ Example: `/inspect/<hash>?branch=main&at=/etc/ssh&select=sshd_config`
   branch when they are of several, whole branches included (`Add commits`).
 - A list with more than 7 columns of properties puts them in one. A property that only repeats the name has none.
 - Keys of a matrix: arrows, Page Up/Down, Home/End (with Ctrl: first and last loaded row), Enter to open.
+- A census counts the items of an entry point, not what is below them: the components, not their files.
+- The list of files of a tab (`From`) comes after what is on screen: there can be 30,000.
 - The rows of a matrix load as you scroll. Another order than by name loads them all.
 - A commit is in one group of the provenance only: the main branch, or the branch of its updates.
 - Search covers one commit inside its inspector, and the whole branch elsewhere, where it can run for

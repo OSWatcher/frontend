@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h } from 'vue'
+import { computed, h, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   NAlert,
@@ -45,9 +45,21 @@ const filter = useDebounced(
 )
 const isReferredOnly = computed(() => !!text(route.query.referred))
 
-const { pages, loading, error, reload } = usePages(
+const words = computed(() => text(route.query.filter).toLowerCase().split(/\s+/).filter(Boolean))
+/** Too many to list them all: then the API looks for the words, in the values only */
+const areMany = ref(false)
+watch(
   () => props.kind,
-  async (kind, first, after) => (await query(LifespansDocument, { kind, first, after })).lifespans,
+  () => (areMany.value = false)
+)
+
+const { pages, loading, error, reload } = usePages(
+  () => ({ kind: props.kind, words: areMany.value ? words.value : [] }),
+  async ({ kind, words }, first, after) => {
+    const { lifespans } = await query(LifespansDocument, { kind, words, first, after })
+    if (!lifespans.isComplete) areMany.value = true
+    return lifespans
+  },
   ({ items }) => items.length,
   () => MAX_PAGE
 )
@@ -80,14 +92,15 @@ const rows = computed(() =>
     })
   )
 )
-const shown = computed(() => {
+const shown = computed(() =>
   // Every word, in any order: `centos 0.9`
-  const words = text(route.query.filter).toLowerCase().split(/\s+/)
-  return rows.value.filter(
+  rows.value.filter(
     ({ text, references }) =>
-      (!isReferredOnly.value || references.length > 0) && words.every((word) => text.includes(word))
+      (!isReferredOnly.value || references.length > 0) &&
+      words.value.every((word) => text.includes(word))
   )
-})
+)
+const isRefused = computed(() => pages.value.some(({ isComplete }) => !isComplete))
 
 const inspect = ({ node, selectors, branch, first }: Lifespan) => {
   const entry = props.catalog.entry(parseSelector(selectors[0]).rel)!
@@ -172,7 +185,7 @@ const columns: DataTableColumns<Row> = [
         v-model:value="filter"
         class="filter"
         size="small"
-        placeholder="Filter: words of any column"
+        :placeholder="`Filter: words of ${areMany ? 'the values' : 'any column'}`"
         :input-props="{ 'aria-label': 'Filter' }"
         clearable
       />
@@ -182,13 +195,17 @@ const columns: DataTableColumns<Row> = [
         >Only what something refers to</NCheckbox
       >
       <NSpin v-if="loading" :size="16" />
-      <span v-else>
+      <span v-else-if="!isRefused">
         {{ shown.length.toLocaleString('en') }} of {{ rows.length.toLocaleString('en') }}, one row
         per branch
       </span>
     </div>
     <NAlert v-if="error" type="error" title="The list could not be loaded">
       {{ error }} <NButton size="tiny" @click="reload">Retry</NButton>
+    </NAlert>
+    <NAlert v-else-if="isRefused && !loading" type="info">
+      There are too many to list them all. Filter them by {{ words.length > 0 ? 'more' : 'the' }}
+      words of their values: a name, a path, a hash.
     </NAlert>
     <NDataTable
       v-else

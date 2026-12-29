@@ -30,6 +30,22 @@ describe('a row of the matrix', () => {
     expect(versions.map(({ hash }) => hash)).toEqual(['a', 'b'])
   })
 
+  it('is another version when something else is next to it', () => {
+    const found = (hash: string, others: string[], selector: string | null = null) => ({
+      state: ResolutionState.Found,
+      kind: 'Toy',
+      hash,
+      props: {},
+      selector,
+      others: others.map((hash) => ({ kind: 'Toy', hash, props: {} }))
+    })
+    const cells = [found('a', [], '/old'), found('b', ['a']), found('b', []), found('b', ['a'])]
+    const { distinctHashes, ...row } = line('car', '')
+    expect(
+      toLine({ ...row, distinctHashes, presentIn: 4, cells } as Parameters<typeof toLine>[0])
+    ).toMatchObject({ cells: [0, 1, 2, 1], places: ['/old', null, null, null] })
+  })
+
   it('is drawn with one bar for the neighbours that are the same', () => {
     expect(runsOf(line('car', 'aab.?').cells)).toEqual([
       { start: 0, length: 2, cell: 0 },

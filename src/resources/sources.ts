@@ -3,13 +3,8 @@ import type { Source } from './api'
 import { childSelector, collection } from './selector'
 
 /** The one to show first: something that differs, when comparing. */
-export function defaultSource(sources: Source[], rel: string): Source | undefined {
-  const candidates = sources.filter((source) => source.rel === rel)
-  return (
-    candidates.find(({ before, after }) => before && after && before.hash !== after.hash) ??
-    candidates[0]
-  )
-}
+export const defaultSource = (sources: Source[]): Source | undefined =>
+  sources.find(({ before, after }) => before && after && before.hash !== after.hash) ?? sources[0]
 
 /** Where to start in a source: at its only item, if there is something to browse in it. */
 export function sourceSelector({ path, rel, before, after }: Source, { expand }: Renderer): string {
